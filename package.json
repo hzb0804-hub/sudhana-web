@@ -1,0 +1,1 @@
+{"description":"善才童子参访记 — 塞尔达式像素参访游戏（华严经入法界品五十三参），零依赖 Node 实现","engines":{"node":">=18"},"license":"UNLICENSED","main":"server.js","name":"sudhana-web","private":true,"scripts":{"start":"node server.js","test":"node test/check-syntax.js && node test/test-server.js && node test/test-save-roundtrip.js"},"version":"1.0.0"}
