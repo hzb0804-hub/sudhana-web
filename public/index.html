@@ -590,17 +590,14 @@
             <h1>善财童子参访记</h1>
             <div class="sub">华严 · 入法界品 · 五十三参</div>
             <p>福城之中，文殊师利为众说法。善财童子进前请问：「我已发菩提心，但不知云何学菩萨行、云何修菩萨道？」</p>
-            <p>文殊告诉他：亲近善知识，是成就一切智的根本。于是善财辞别福城，一路向南，五十三位善知识，五十三处道场，遍布天、人、修罗、畜生、饿鬼、地狱六道之地。各人服饰形貌按身份分明：比丘剃发、比丘尼著长衣，优婆夷佩念珠、村妇包头巾围围裙，天女垂飘带、夜神披长发，女众皆是发髻长裙的女装。</p>
-            <p>民居楼阁都可以进去坐坐：走到门口按 E 进门，寺庙殿门尤其宽大。城镇与寺庙周边安稳无怪；野外白日只有零星烦恼，入夜鬼怪成群、高阶更多。参访领受咒语可净化一方，手杖也能驱散烦恼；它们散去化作光点、留下一朵小莲花。笔记本里记着地图、日记、物品、对话，末页还能存档，行程直接存进这台设备的浏览器里，关页重开点「继续行程」即可续玩；另可导出文件或存档码备份。</p>
-            <p>启程先看一段出场：善财出生得名、文殊莅临福城、善财众中顶礼求法（可跳过）。六道各有一段因缘任务，天人五衰、修罗止戈、贫女一灯、白鹿王退卫队、盂兰施食、铁围救拔；福城西北还有一泓池塘，同一池水，天人、饿鬼、人、鱼各看各的，池边似还藏着什么，等细心人夜里去探。</p>
-            <p>路上还散着十则佛典故事，都标了出处：福城西野冢地的「两鬼夺身」出《众经撰杂譬喻经》，须入夜去看；山间精舍有忍辱仙人自述歌利王节节支解的往事，出《金刚经》；海潮林边有猕猴献蜜，东海渡口清晨有盲龟浮木，出《杂阿含经》；市集说书人讲《百喻经》三则；西南林里鹦鹉衔水灭火，林边尸毗王以肉换鸽，塔畔有人讲萨埵太子舍身饲虎，出《金光明经》；溪边沙弥救蚁，出《杂宝藏经》；湖畔雁王不弃同伴；福城长者宅外，则是《法华经·信解品》的穷子除粪。故事里的地图细部与小任务是游戏拟补的，典故本身条条有据。这些故事不入五十三参之数，听完做完，笔记本日记里都记着标题与出处。</p>
+            <p>文殊告诉他：亲近善知识，是成就一切智的根本。于是善财辞别福城，一路向南——五十三位善知识，五十三处道场，等他一一参访。</p>
+            <p>笔记本里记着地图、日记、物品与对话，末页可以存档：行程直接存进这台设备的浏览器里，关页重开点「继续行程」即可续玩；另可导出文件或存档码备份。</p>
             <div class="keys">
               移动：方向键 / WASD（手机用方向键盘）<br />
               对话・进门・出门・休整：E 或空格（手机 A 键）&nbsp;·&nbsp; 挥杖：J（手机 B 键）<br />
               咒语：K 施放已装备的咒（手机点「咒」键）；换装备在笔记本物品页，数字键 1–4 也可直放<br />
               笔记本：N 键或右上角按钮 &nbsp;·&nbsp; 服食草药：H 键<br />
-              氛围乐：右上角可单独开关。磬、木鱼、风铃随所在场景与昼夜自动变换，殿内木鱼声声、池边风铃阵阵、夜里只余疏朗磬音。<br />
-              体力五颗心、十点血：受击少一点（半颗心），扣了不会自己回；靠草药、红心、药师咒、寺庙休整回复。体力耗尽回福城重来，参访进度不丢。
+              体力五颗心、十点血：受击少一点（半颗心），靠草药、红心、药师咒、寺庙休整回复。体力耗尽回福城重来，参访进度不丢。
             </div>
             <button class="go" id="startBtn" type="button">启程参访</button>
             <button class="go" id="continueBtn" type="button" style="display:none">继续行程</button>
@@ -687,7 +684,7 @@
 /* ============================================================
    善财童子参访记：像素参访小游戏（五十三参 · 六道 · 昼夜）
    ============================================================ */
-var TILE = 16, MAP_W = 184, MAP_H = 102;
+var TILE = 16, MAP_W = 184, MAP_H = 118;   /* 南境扩幅：南山、河流与南泽在旧图之南（y 102–117），旧坐标一律不动 */
 var VIEW_W = 480, VIEW_H = 320;
 /* 人物放大（手游优先）：角色按脚底锚点放大绘制，手机窄屏／触屏再大一档，碰撞与坐标仍按一格算，玩法不变 */
 function charScale(){
@@ -1312,7 +1309,7 @@ function hiWen(){
   RR(g, 24, 24, 7, 2, HI_LEAF[3]); RR(g, 23, 26, 9, 2, HI_LEAF[2]); RR(g, 25, 26, 5, 1, HI_LEAF[5]);
   RR(g, 24, 14, 7, 10, BK[1]); RR(g, 25, 15, 5, 8, BK[4]); RR(g, 25, 15, 1, 8, BK[6]);
   RR(g, 24, 14, 7, 1, HI_GOLD[5]); RR(g, 24, 23, 7, 1, HI_GOLD[3]);
-  RR(g, 27, 17, 1, 1, HI_GOLD[5]); RR(g, 26, 18, 3, 1, HI_GOLD[5]); RR(g, 27, 19, 1, 1, HI_GOLD[6]); RR(g, 25, 18, 1, 1, HI_GOLD[4]); RR(g, 29, 18, 1, 1, HI_GOLD[4]);
+  RR(g, 27, 15, 1, 2, HI_GOLD[5]); RR(g, 25, 16, 1, 2, HI_GOLD[4]); RR(g, 29, 16, 1, 2, HI_GOLD[4]); RR(g, 26, 17, 1, 1, HI_GOLD[5]); RR(g, 28, 17, 1, 1, HI_GOLD[5]); RR(g, 25, 19, 5, 1, HI_GOLD[3]);
   RR(g, 25, 24, 4, 3, HI_SK[5]); RR(g, 25, 26, 4, 1, HI_SK[3]);
   return c;
 }
@@ -1378,7 +1375,7 @@ function hiMile(){
   RR(g, 13, 1, 6, 2, HI_GOLD[3]); RR(g, 14, 1, 4, 1, HI_GOLD[6]); RR(g, 15, 1, 2, 1, '#c8402a');
   return c;
 }
-/* ---------- 龙树菩萨：剃发戒疤、朱红田相袈裟（金缘），手持念珠 ---------- */
+/* ---------- 龙树比丘：剃发戒疤、朱红田相袈裟（金缘），手持念珠 ---------- */
 function hiLongshu(){
   var c = hiCv(), g = c.getContext('2d');
   var RB = ramp8('#7a2e35'), TR = HI_GOLD, BD = ramp8('#4a2c16');
@@ -1633,7 +1630,7 @@ function ptWen(){
   P(g, 76, 84, 16, 3, PLEAF[2]); P(g, 78, 82, 12, 2, PLEAF[5]); P(g, 74, 86, 20, 2, PLEAF[3]);
   P(g, 77, 56, 14, 26, BK[1]); P(g, 78, 57, 12, 24, BK[4]); P(g, 78, 57, 3, 24, BK[6]);
   P(g, 77, 56, 14, 2, PGOLD[5]); P(g, 77, 80, 14, 2, PGOLD[3]);
-  P(g, 83, 64, 2, 2, PGOLD[5]); P(g, 81, 66, 6, 2, PGOLD[5]); P(g, 83, 68, 2, 2, PGOLD[6]); P(g, 79, 66, 2, 2, PGOLD[4]); P(g, 87, 66, 2, 2, PGOLD[4]);
+  P(g, 83, 62, 2, 4, PGOLD[5]); P(g, 79, 64, 2, 4, PGOLD[4]); P(g, 87, 64, 2, 4, PGOLD[4]); P(g, 81, 66, 2, 2, PGOLD[5]); P(g, 85, 66, 2, 2, PGOLD[5]); P(g, 79, 70, 10, 2, PGOLD[3]);
   P(g, 78, 88, 11, 6, PSK[5]); P(g, 78, 92, 11, 2, PSK[3]);
   return c;
 }
@@ -1811,11 +1808,396 @@ function ptWuyan(){
   P(g, 7, 72, 9, 7, PSK[5]); P(g, 7, 77, 9, 2, PSK[3]);
   return c;
 }
-/* 说话人 → 立绘（按对话姓名查；名单外无立绘） */
+/* ================================================================
+   五十三参全员立绘：主角团十人之外，其余参访对象一律走下方
+   通用立绘工坊 ptGen——同一套像素工艺（96×112、ramp8 八阶
+   明暗、无纯黑描边，轮廓以本色最深一阶收），但每人的袍色与
+   饰缘色直接取自 TEACHERS 里该人的 robe / trim，冠服按身份
+   分流（比丘剃发、比丘尼剃发女相、菩萨宝冠、王通天冠、长者
+   束髻蓄须、优婆夷与女众发髻长发、童子童女双髻双鬟、夜神
+   长发及腰），手持法器按各人法门与住处一件一件配（医者葫芦
+   草药、船海者海螺、观月者月扇、婆罗门圣线法螺……），袍纹
+   再按法门点缀（海浪、云、星、月、花、叶）。冠服法器不串位：
+   剃发者不戴冠、女众不蓄须、王者不持僧物。
+   ================================================================ */
+/* 袍纹：按法门在袍身下半点缀小纹样，皆用饰缘色阶，不抢法器 */
+function pPattern(g, pat, TR){
+  var i, pts;
+  if (pat === 'wave'){
+    for (i = 0; i < 5; i++){ P(g, 18 + i * 13, 98, 7, 2, TR[4]); P(g, 20 + i * 13, 96, 3, 2, TR[6]); P(g, 18 + i * 13, 105, 7, 2, TR[3]); }
+  } else if (pat === 'cloud'){
+    pts = [[22,92],[40,100],[62,94],[76,102],[30,106],[54,108]];
+    for (i = 0; i < pts.length; i++){ P(g, pts[i][0], pts[i][1], 6, 2, TR[5]); P(g, pts[i][0] + 2, pts[i][1] - 2, 3, 2, TR[6]); }
+  } else if (pat === 'star'){
+    pts = [[22,88],[36,98],[58,92],[72,100],[28,104],[50,106],[66,84]];
+    for (i = 0; i < pts.length; i++) P(g, pts[i][0], pts[i][1], 2, 2, TR[6]);
+    P(g, 44, 96, 2, 2, '#fdf6e3'); P(g, 62, 102, 2, 2, TR[7]);
+  } else if (pat === 'leaf'){
+    pts = [[24,94],[42,102],[64,96],[76,106],[34,108]];
+    for (i = 0; i < pts.length; i++){ P(g, pts[i][0], pts[i][1], 4, 2, PLEAF[4]); P(g, pts[i][0] + 1, pts[i][1] - 2, 2, 2, PLEAF[5]); }
+  } else if (pat === 'flower'){
+    pts = [[24,96],[44,104],[66,98],[78,108],[34,88]];
+    for (i = 0; i < pts.length; i++){ P(g, pts[i][0], pts[i][1], 3, 3, '#e88bb0'); P(g, pts[i][0] + 1, pts[i][1] + 1, 1, 1, '#f2c14e'); }
+  } else if (pat === 'moon'){
+    P(g, 44, 94, 8, 8, TR[6]); P(g, 47, 93, 7, 8, TR[1]); P(g, 24, 102, 2, 2, TR[5]); P(g, 68, 104, 2, 2, TR[5]);
+  } else if (pat === 'check'){
+    var gx, gy;
+    for (gx = 24; gx <= 68; gx += 11) P(g, gx, 80, 1, 30, TR[0]);
+    for (gy = 88; gy <= 104; gy += 8) P(g, 10, gy, 76, 1, TR[0]);
+  }
+}
+/* 法器：side 以右手边为主位（x≈74–93），少数在左（x≈2–20），中央捧物居中 */
+function pProp(g, prop, TR){
+  var BD = ramp8('#4a2c16'), PK = ramp8('#e88bb0'), i, bd;
+  function handR(x, y){ P(g, x, y, 10, 7, PSK[5]); P(g, x, y + 5, 10, 2, PSK[3]); }
+  function handL(x, y){ P(g, x, y, 9, 7, PSK[5]); P(g, x, y + 5, 9, 2, PSK[3]); }
+  switch (prop){
+    case 'beads': case 'bigBeads': {
+      bd = [[79,90],[83,92],[84,96],[82,100],[78,101],[75,98],[75,94],[77,91]];
+      var bs = prop === 'bigBeads' ? 4 : 3;
+      for (i = 0; i < bd.length; i++){ P(g, bd[i][0], bd[i][1], bs, bs, BD[1]); P(g, bd[i][0], bd[i][1], 1, 1, BD[4]); }
+      P(g, 77, 102, 3, 6, PGOLD[4]); P(g, 77, 102, 1, 4, PGOLD[6]);
+      handR(74, 84); break;
+    }
+    case 'scroll': case 'book': {
+      if (prop === 'scroll'){
+        P(g, 79, 34, 12, 52, '#f3e9cf'); P(g, 80, 35, 10, 50, '#f8f2df'); P(g, 80, 35, 3, 50, '#fffaf0');
+        P(g, 83, 44, 5, 2, '#8a7a52'); P(g, 83, 54, 5, 2, '#8a7a52'); P(g, 83, 64, 5, 2, '#8a7a52');
+        P(g, 78, 30, 14, 4, '#5a4028'); P(g, 78, 86, 14, 4, '#5a4028'); P(g, 83, 28, 4, 4, PGOLD[4]); P(g, 83, 90, 4, 4, PGOLD[4]);
+        P(g, 84, 72, 4, 4, '#c22e2e');
+      } else {
+        var BK = ramp8('#2c4a7a');
+        P(g, 76, 84, 16, 3, PLEAF[2]); P(g, 78, 82, 12, 2, PLEAF[5]);
+        P(g, 77, 56, 14, 26, BK[1]); P(g, 78, 57, 12, 24, BK[4]); P(g, 78, 57, 3, 24, BK[6]);
+        P(g, 77, 56, 14, 2, PGOLD[5]); P(g, 77, 80, 14, 2, PGOLD[3]);
+        P(g, 83, 62, 2, 4, PGOLD[5]); P(g, 79, 64, 2, 4, PGOLD[4]); P(g, 87, 64, 2, 4, PGOLD[4]); P(g, 81, 66, 2, 2, PGOLD[5]); P(g, 85, 66, 2, 2, PGOLD[5]); P(g, 79, 70, 10, 2, PGOLD[3]);
+      }
+      handR(76, 88); break;
+    }
+    case 'gourd': case 'medicineGourd': {
+      var big = prop === 'medicineGourd', GD = ramp8('#c86a2e');
+      var gx = big ? 74 : 3, gw = big ? 18 : 13;
+      P(g, gx + gw / 2 - 1, 44, 3, 6, '#5a4028');
+      P(g, gx + 2, 48, gw - 4, 12, GD[2]); P(g, gx + 3, 49, gw - 6, 10, GD[4]); P(g, gx + 3, 49, 3, 8, GD[6]);
+      P(g, gx, 60, gw, 4, PGOLD[3]);
+      P(g, gx - 1, 64, gw + 2, 20, GD[2]); P(g, gx + 1, 65, gw - 2, 18, GD[4]); P(g, gx + 1, 65, 4, 14, GD[6]); P(g, gx + gw - 4, 68, 3, 12, GD[1]);
+      P(g, gx + 4, 40, 3, 5, PLEAF[4]); P(g, gx + 9, 38, 3, 5, PLEAF[3]); P(g, gx + 6, 42, 6, 2, PLEAF[5]);
+      if (big){ P(g, gx + 2, 88, 10, 7, PSK[5]); P(g, gx + 2, 93, 10, 2, PSK[3]); } else handL(4, 82);
+      break;
+    }
+    case 'mirror': {
+      P(g, 76, 36, 16, 16, PGOLD[2]); P(g, 77, 37, 14, 14, PGOLD[4]); P(g, 79, 39, 10, 10, '#bfe0f2'); P(g, 80, 40, 5, 5, '#eaf6fd'); P(g, 86, 45, 3, 3, '#7fc4de');
+      P(g, 82, 52, 4, 14, PGOLD[3]); P(g, 82, 52, 4, 2, PGOLD[6]);
+      P(g, 80, 66, 8, 4, '#c22e2e');
+      handR(78, 68); break;
+    }
+    case 'vajra': {
+      P(g, 82, 30, 3, 6, PGOLD[3]); P(g, 78, 34, 4, 4, PGOLD[4]); P(g, 85, 34, 4, 4, PGOLD[4]); P(g, 80, 36, 7, 5, PGOLD[5]);
+      P(g, 81, 41, 5, 16, PGOLD[2]); P(g, 82, 41, 2, 16, PGOLD[6]);
+      P(g, 80, 57, 7, 5, PGOLD[5]); P(g, 78, 62, 4, 4, PGOLD[4]); P(g, 85, 62, 4, 4, PGOLD[4]); P(g, 82, 66, 3, 6, PGOLD[3]);
+      handR(78, 46); break;
+    }
+    case 'banner': {
+      P(g, 5, 20, 2, 84, '#5a4028'); P(g, 5, 20, 2, 10, PGOLD[3]);
+      P(g, 7, 24, 18, 30, TR[1]); P(g, 8, 25, 16, 28, TR[4]); P(g, 8, 25, 4, 28, TR[6]);
+      P(g, 13, 32, 6, 6, PGOLD[5]); P(g, 14, 33, 4, 4, PGOLD[7]); P(g, 15, 42, 2, 8, PGOLD[4]);
+      P(g, 7, 54, 18, 3, TR[2]); P(g, 10, 57, 2, 5, TR[3]); P(g, 15, 57, 2, 5, TR[3]); P(g, 20, 57, 2, 5, TR[3]);
+      handL(4, 72); break;
+    }
+    case 'staff': {
+      P(g, 4, 26, 8, 8, PGOLD[3]); P(g, 5, 27, 6, 6, PGOLD[5]); P(g, 7, 29, 2, 2, '#5a4028');
+      P(g, 7, 34, 2, 70, '#5a4028'); P(g, 7, 48, 2, 2, '#33231a'); P(g, 7, 66, 2, 2, '#33231a'); P(g, 7, 84, 2, 2, '#33231a');
+      P(g, 2, 56, 5, 10, '#7ab648'); P(g, 1, 60, 4, 8, '#5da34c'); P(g, 3, 58, 2, 4, '#a8d488');
+      handL(6, 74); break;
+    }
+    case 'lotus': {
+      P(g, 80, 62, 2, 30, PLEAF[3]); P(g, 77, 74, 2, 18, PLEAF[4]);
+      P(g, 68, 34, 8, 16, PK[2]); P(g, 88, 34, 8, 16, PK[2]);
+      P(g, 71, 30, 22, 20, PK[3]); P(g, 74, 30, 16, 18, PK[5]); P(g, 78, 28, 8, 18, PK[6]); P(g, 81, 30, 2, 12, PK[7]);
+      P(g, 78, 40, 8, 4, PGOLD[5]); P(g, 80, 38, 3, 3, PGOLD[7]);
+      P(g, 70, 50, 24, 3, PLEAF[2]); P(g, 75, 50, 14, 2, PLEAF[5]);
+      handR(76, 88); break;
+    }
+    case 'lampRound': {
+      P(g, 8, 52, 2, 10, '#5a4028');
+      P(g, 3, 62, 12, 4, '#8a6a1c'); P(g, 2, 66, 14, 16, '#c23b2a'); P(g, 4, 67, 10, 14, '#e86a3a'); P(g, 6, 69, 6, 10, '#f7dc8a'); P(g, 8, 71, 2, 6, '#fff3c4');
+      P(g, 3, 82, 12, 4, '#8a6a1c'); P(g, 7, 86, 4, 5, PGOLD[3]);
+      handL(10, 74); break;
+    }
+    case 'lotusLamp': {
+      P(g, 74, 84, 20, 4, PLEAF[2]); P(g, 76, 82, 16, 2, PLEAF[5]);
+      P(g, 76, 72, 5, 12, PK[2]); P(g, 87, 72, 5, 12, PK[2]); P(g, 79, 70, 10, 14, PK[4]); P(g, 81, 70, 6, 12, PK[6]);
+      P(g, 82, 58, 4, 12, '#f2c14e'); P(g, 83, 60, 2, 8, '#fff3c4'); P(g, 81, 64, 6, 2, '#f7dc8a');
+      handR(78, 90); break;
+    }
+    case 'conch': {
+      P(g, 74, 62, 18, 10, '#e9e6f2'); P(g, 75, 63, 15, 8, '#f8f6fd'); P(g, 75, 63, 5, 5, '#ffffff');
+      P(g, 78, 52, 13, 10, '#ddd6ea'); P(g, 79, 53, 10, 8, '#f0edf8'); P(g, 82, 44, 9, 8, '#cfc8e2'); P(g, 83, 45, 6, 6, '#e9e6f2');
+      P(g, 86, 38, 5, 6, PGOLD[4]); P(g, 74, 62, 18, 2, PGOLD[3]);
+      P(g, 80, 56, 6, 2, '#b9a5e8'); P(g, 81, 48, 5, 2, '#b9a5e8');
+      handR(76, 72); break;
+    }
+    case 'grain': {
+      P(g, 82, 50, 2, 46, PLEAF[3]); P(g, 82, 50, 1, 46, PLEAF[5]);
+      var gy2;
+      for (gy2 = 0; gy2 < 5; gy2++){
+        P(g, 76, 48 + gy2 * 7, 6, 4, PGOLD[4]); P(g, 84, 48 + gy2 * 7, 6, 4, PGOLD[4]);
+        P(g, 77, 49 + gy2 * 7, 2, 2, PGOLD[6]); P(g, 85, 49 + gy2 * 7, 2, 2, PGOLD[6]);
+      }
+      P(g, 80, 38, 5, 10, PGOLD[5]); P(g, 81, 39, 3, 6, PGOLD[7]);
+      handR(78, 90); break;
+    }
+    case 'flower': {
+      P(g, 84, 52, 2, 44, '#5a4028'); P(g, 78, 62, 7, 2, '#5a4028'); P(g, 88, 70, 6, 2, '#5a4028');
+      var fl = [[72,54],[82,42],[88,62]];
+      for (i = 0; i < fl.length; i++){
+        P(g, fl[i][0], fl[i][1], 9, 9, PK[3]); P(g, fl[i][0] + 2, fl[i][1] + 2, 5, 5, PK[5]); P(g, fl[i][0] + 3, fl[i][1] + 3, 3, 3, '#f2c14e');
+      }
+      P(g, 76, 76, 5, 3, PLEAF[4]); P(g, 86, 84, 5, 3, PLEAF[4]);
+      handR(80, 92); break;
+    }
+    case 'moonPearl': {
+      P(g, 36, 92, 8, 9, PSK[5]); P(g, 52, 92, 8, 9, PSK[5]); P(g, 36, 99, 8, 2, PSK[3]); P(g, 52, 99, 8, 2, PSK[3]);
+      P(g, 40, 82, 16, 16, '#e9e6f2'); P(g, 42, 80, 12, 20, '#e9e6f2'); P(g, 42, 82, 12, 14, '#f8f6fd'); P(g, 43, 83, 5, 6, '#ffffff');
+      P(g, 62, 68, 10, 10, PGOLD[5]); P(g, 65, 67, 9, 10, TR[1]); P(g, 64, 76, 2, 2, PGOLD[6]);
+      break;
+    }
+    case 'ingot': {
+      P(g, 38, 92, 20, 4, PGOLD[5]); P(g, 40, 90, 16, 2, PGOLD[6]); P(g, 46, 86, 5, 5, '#c22e2e'); P(g, 46, 86, 2, 2, '#f2c4d8');
+      var BW = ramp8('#8a6a1c');
+      P(g, 34, 97, 28, 11, BW[1]); P(g, 36, 97, 24, 9, BW[4]); P(g, 36, 97, 6, 9, BW[6]);
+      P(g, 28, 98, 7, 8, PSK[5]); P(g, 61, 98, 7, 8, PSK[5]);
+      break;
+    }
+    case 'bagIngot': {
+      var SK2 = ramp8('#8a6a3e');
+      P(g, 2, 84, 13, 28, SK2[1]); P(g, 3, 86, 10, 24, SK2[4]); P(g, 3, 86, 3, 24, SK2[6]); P(g, 5, 80, 6, 5, SK2[2]);
+      P(g, 76, 84, 16, 8, PGOLD[3]); P(g, 78, 82, 12, 4, PGOLD[5]); P(g, 80, 80, 8, 4, PGOLD[6]); P(g, 82, 79, 4, 2, '#fff3c4');
+      P(g, 74, 92, 20, 3, PGOLD[2]);
+      handR(78, 94); break;
+    }
+    case 'ruyi': {
+      P(g, 80, 58, 4, 34, '#7fb6a8'); P(g, 81, 58, 2, 34, '#a8d8cc');
+      P(g, 72, 38, 18, 12, '#7fb6a8'); P(g, 74, 36, 14, 10, '#7fb6a8'); P(g, 75, 39, 12, 8, '#a8d8cc'); P(g, 78, 41, 6, 5, '#d8efe8');
+      P(g, 74, 50, 4, 4, PGOLD[4]); P(g, 84, 50, 4, 4, PGOLD[4]); P(g, 79, 92, 6, 8, '#c22e2e');
+      handR(78, 66); break;
+    }
+    case 'cloud': {
+      var cl = [[70,44],[78,38],[84,46],[72,54],[82,56]];
+      for (i = 0; i < cl.length; i++){ P(g, cl[i][0], cl[i][1], 10, 4, '#e9e6f2'); P(g, cl[i][0] + 2, cl[i][1] - 2, 5, 2, '#f8f6fd'); }
+      P(g, 74, 62, 14, 3, '#bfe0f2'); P(g, 78, 68, 10, 3, '#7fc4de');
+      handR(78, 76); break;
+    }
+    case 'fan': {
+      P(g, 72, 38, 22, 22, '#f3e9cf'); P(g, 74, 40, 18, 18, '#f8f2df'); P(g, 76, 42, 8, 8, PGOLD[5]); P(g, 79, 41, 7, 8, TR[1]);
+      P(g, 72, 38, 22, 2, '#8a6a42'); P(g, 81, 60, 3, 18, '#5a4028'); P(g, 80, 78, 5, 6, '#c22e2e');
+      handR(78, 72); break;
+    }
+    case 'herb': {
+      P(g, 78, 58, 3, 30, PLEAF[3]); P(g, 84, 62, 3, 26, PLEAF[2]);
+      P(g, 72, 48, 7, 10, PLEAF[4]); P(g, 82, 44, 7, 10, PLEAF[5]); P(g, 88, 54, 6, 9, PLEAF[4]); P(g, 74, 64, 6, 8, PLEAF[6]);
+      P(g, 76, 54, 4, 4, '#d8452e'); P(g, 88, 66, 4, 4, '#d8452e'); P(g, 77, 55, 2, 2, '#f2822e');
+      P(g, 76, 86, 14, 3, '#c22e2e');
+      handR(78, 88); break;
+    }
+    case 'brush': {
+      P(g, 84, 34, 4, 30, '#5a4028'); P(g, 84, 34, 2, 30, '#8a6a42');
+      P(g, 83, 64, 6, 10, PHAIR[1]); P(g, 84, 64, 4, 7, PHAIR[3]); P(g, 85, 74, 2, 4, PHAIR[0]);
+      P(g, 82, 30, 8, 4, PGOLD[3]);
+      P(g, 4, 78, 16, 22, '#f3e9cf'); P(g, 5, 79, 14, 20, '#f8f2df'); P(g, 7, 84, 8, 2, '#8a7a52'); P(g, 7, 90, 8, 2, '#8a7a52');
+      P(g, 3, 76, 18, 3, '#5a4028'); P(g, 3, 100, 18, 3, '#5a4028');
+      handR(80, 52); break;
+    }
+    case 'waterBowl': {
+      P(g, 36, 94, 24, 10, '#3d7ea6'); P(g, 37, 95, 22, 8, '#5d9ec4'); P(g, 37, 95, 22, 2, '#bfe0f2'); P(g, 40, 104, 16, 2, '#2c5a7a');
+      P(g, 44, 86, 8, 8, PLEAF[4]); P(g, 45, 84, 6, 4, '#e88bb0'); P(g, 46, 85, 4, 3, '#f2c4d8');
+      P(g, 30, 96, 7, 7, PSK[5]); P(g, 59, 96, 7, 7, PSK[5]);
+      break;
+    }
+    case 'sprout': {
+      P(g, 38, 98, 20, 8, '#6b4a2f'); P(g, 40, 96, 16, 4, '#8a6a42'); P(g, 42, 97, 4, 2, '#a5824f');
+      P(g, 47, 84, 2, 13, PLEAF[3]); P(g, 40, 80, 8, 6, PLEAF[4]); P(g, 48, 78, 8, 6, PLEAF[5]); P(g, 41, 81, 3, 3, PLEAF[6]); P(g, 52, 79, 3, 3, PLEAF[6]);
+      P(g, 32, 98, 7, 7, PSK[5]); P(g, 57, 98, 7, 7, PSK[5]);
+      break;
+    }
+    case 'torch': {
+      P(g, 82, 62, 4, 38, '#5a4028'); P(g, 80, 58, 8, 6, '#8a6a1c');
+      P(g, 78, 34, 12, 24, '#e86a28'); P(g, 80, 30, 8, 22, '#f2822e'); P(g, 82, 26, 4, 18, '#f2c14e'); P(g, 83, 30, 2, 10, '#fff3c4');
+      P(g, 76, 44, 3, 8, '#c23b2a'); P(g, 89, 42, 3, 8, '#c23b2a');
+      handR(79, 78); break;
+    }
+    default: { /* 念珠兜底 */
+      bd = [[79,90],[83,92],[84,96],[82,100],[78,101],[75,98],[75,94],[77,91]];
+      for (i = 0; i < bd.length; i++){ P(g, bd[i][0], bd[i][1], 3, 3, BD[1]); P(g, bd[i][0], bd[i][1], 1, 1, BD[4]); }
+      handR(74, 84);
+    }
+  }
+}
+/* 通用立绘工坊：cfg = { robe, trim, head, face, beard, prop, pattern, necklace, pin } */
+function ptGen(cfg){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8(cfg.robe), TR = ramp8(cfg.trim);
+  var head = cfg.head || 'topknot';
+  if (head === 'night' || cfg.longHair){
+    P(g, 14, 8, 68, 104, PHAIR[1]); P(g, 14, 8, 6, 104, PHAIR[3]); P(g, 76, 8, 6, 104, PHAIR[0]);
+  }
+  if (head === 'hairF' || head === 'queen' || head === 'crownF'){
+    /* 女众长发后层：自头顶垂至肩下，先铺在袍后，免得只剩一枚发髻望之如男髻 */
+    P(g, 18, 10, 60, 66, PHAIR[1]); P(g, 18, 10, 6, 66, PHAIR[3]); P(g, 72, 10, 6, 66, PHAIR[0]);
+    P(g, 24, 12, 3, 60, PHAIR[2]);
+  }
+  pRobe(g, RB, TR, {});
+  if (cfg.pattern) pPattern(g, cfg.pattern, TR);
+  if (cfg.sacredThread){
+    var stp;
+    for (stp = 0; stp < 9; stp++) P(g, 30 + stp * 4, 74 + stp * 4, 5, 3, '#f8f2df');
+    for (stp = 0; stp < 9; stp++) P(g, 30 + stp * 4, 74 + stp * 4, 5, 1, PGOLD[5]);
+  }
+  if (cfg.necklace) pNecklace(g);
+  var fo = cfg.face || {};
+  if (head === 'shaved' || head === 'nun'){
+    P(g, 26, 38, 4, 16, PSK[4]); P(g, 66, 38, 4, 16, PSK[3]);
+    pFace(g, fo);
+    P(g, 33, 12, 30, 9, PSK[4]); P(g, 30, 16, 36, 6, PSK[4]); P(g, 34, 13, 12, 5, PSK[6]); P(g, 58, 15, 6, 6, PSK[3]);
+    P(g, 38, 14, 2, 2, PSK[2]); P(g, 47, 12, 2, 2, PSK[2]); P(g, 55, 14, 2, 2, PSK[2]);
+    P(g, 35, 34, 9, 2, PSK[2]); P(g, 52, 34, 9, 2, PSK[2]);
+  } else if (head === 'crown' || head === 'god'){
+    P(g, 26, 20, 4, 24, PHAIR[2]); P(g, 66, 20, 4, 24, PHAIR[1]);
+    pFace(g, fo);
+    if (cfg.beard) pBeard(g, cfg.beard === 'grey' ? PGREY : PHAIR, cfg.beardLong);
+    pCrown(g, cfg.jewel || cfg.trim);
+    if (head === 'god'){
+      P(g, 34, 0, 3, 4, '#e8912d'); P(g, 47, 0, 3, 5, '#c23b2a'); P(g, 59, 0, 3, 4, '#e8b93e');
+    }
+  } else if (head === 'crownF' || head === 'queen'){
+    pFace(g, fo);
+    P(g, 24, 20, 5, 46, PHAIR[2]); P(g, 67, 20, 5, 46, PHAIR[1]); P(g, 24, 20, 2, 46, PHAIR[4]); P(g, 70, 20, 2, 46, PHAIR[0]);
+    pHairF(g);
+    if (head === 'queen'){
+      P(g, 24, 2, 48, 6, PGOLD[1]); P(g, 24, 2, 48, 2, PGOLD[6]); P(g, 26, 4, 44, 2, PGOLD[4]);
+      P(g, 45, 2, 6, 5, cfg.jewel || '#c22e2e'); P(g, 45, 2, 2, 2, '#f2c4d8');
+      P(g, 33, 4, 4, 3, '#3d7ea6'); P(g, 59, 4, 4, 3, '#4c8a3d');
+      P(g, 20, 10, 4, 22, '#e9e6f2'); P(g, 72, 10, 4, 22, '#e9e6f2'); P(g, 20, 10, 1, 22, '#f8f6fd');
+    } else {
+      P(g, 40, 0, 16, 7, PGOLD[3]); P(g, 40, 0, 16, 2, PGOLD[6]); P(g, 46, 1, 4, 4, cfg.jewel || '#c22e2e'); P(g, 46, 1, 2, 2, '#f2c4d8');
+    }
+  } else if (head === 'childM' || head === 'childF'){
+    pFace(g, { smile: true });
+    var CB = ramp8(cfg.trim);
+    P(g, 13, 5, 16, 16, PHAIR[2]); P(g, 67, 5, 16, 16, PHAIR[2]);
+    P(g, 15, 7, 5, 5, PHAIR[4]); P(g, 69, 7, 5, 5, PHAIR[4]);
+    P(g, 13, 18, 16, 3, CB[3]); P(g, 67, 18, 16, 3, CB[3]); P(g, 13, 18, 16, 1, CB[5]);
+    P(g, 29, 14, 38, 9, PHAIR[2]); P(g, 31, 13, 12, 4, PHAIR[4]); P(g, 60, 15, 5, 7, PHAIR[0]);
+    if (head === 'childF'){
+      P(g, 17, 2, 4, 4, '#e88bb0'); P(g, 75, 2, 4, 4, '#e88bb0'); P(g, 18, 3, 2, 2, '#f2c4d8'); P(g, 76, 3, 2, 2, '#f2c4d8');
+      P(g, 24, 22, 3, 24, CB[4]); P(g, 69, 22, 3, 24, CB[4]);
+    } else {
+      P(g, 47, 26, 2, 3, '#c22e2e');
+    }
+  } else if (head === 'king'){
+    pFace(g, fo);
+    if (cfg.beard) pBeard(g, cfg.beard === 'grey' ? PGREY : PHAIR, cfg.beardLong);
+    /* 通天冠：高梁金冠、红缨，与无厌足王的平天冠冕旒分开 */
+    P(g, 36, 10, 24, 5, '#2e2a20'); P(g, 36, 10, 24, 2, PGOLD[5]);
+    P(g, 40, 2, 16, 8, PGOLD[2]); P(g, 40, 2, 16, 2, PGOLD[6]); P(g, 42, 4, 12, 3, PGOLD[4]);
+    P(g, 46, 0, 4, 3, '#c22e2e'); P(g, 46, 0, 2, 2, '#f2c4d8');
+    P(g, 34, 12, 3, 10, '#c23b2a'); P(g, 59, 12, 3, 10, '#c23b2a');
+    P(g, 29, 16, 38, 6, PHAIR[2]); P(g, 31, 15, 12, 3, PHAIR[4]);
+  } else if (head === 'night'){
+    pFace(g, fo);
+    P(g, 22, 16, 6, 62, PHAIR[2]); P(g, 68, 16, 6, 62, PHAIR[1]); P(g, 22, 16, 2, 62, PHAIR[4]); P(g, 72, 16, 2, 62, PHAIR[0]);
+    P(g, 29, 13, 38, 8, PHAIR[2]); P(g, 31, 12, 12, 4, PHAIR[4]); P(g, 60, 14, 5, 6, PHAIR[0]);
+    if (cfg.pin === 'flower'){
+      P(g, 68, 4, 9, 9, '#e88bb0'); P(g, 70, 6, 5, 5, '#f2c4d8'); P(g, 71, 7, 3, 3, '#f2c14e');
+      P(g, 62, 10, 5, 4, PLEAF[4]);
+    } else if (cfg.pin === 'flame'){
+      P(g, 71, 2, 3, 5, '#e8912d'); P(g, 74, 4, 3, 6, PGOLD[5]); P(g, 72, 6, 2, 4, '#f2c14e');
+    } else {
+      P(g, 71, 4, 3, 3, PGOLD[6]); P(g, 75, 6, 3, 6, PGOLD[5]); P(g, 75, 13, 3, 3, PGOLD[6]); P(g, 73, 8, 2, 4, PHAIR[1]);
+    }
+  } else if (head === 'hairF'){
+    pFace(g, fo);
+    P(g, 24, 20, 5, 46, PHAIR[2]); P(g, 67, 20, 5, 46, PHAIR[1]); P(g, 24, 20, 2, 46, PHAIR[4]); P(g, 70, 20, 2, 46, PHAIR[0]);
+    pHairF(g);
+    if (cfg.pin === 'flower'){
+      P(g, 62, 6, 8, 8, '#e88bb0'); P(g, 64, 8, 4, 4, '#f2c4d8'); P(g, 65, 9, 2, 2, '#f2c14e');
+    } else if (cfg.pin === 'grain'){
+      P(g, 63, 2, 3, 10, PGOLD[4]); P(g, 61, 4, 3, 3, PGOLD[5]); P(g, 66, 4, 3, 3, PGOLD[5]); P(g, 61, 8, 3, 3, PGOLD[4]); P(g, 66, 8, 3, 3, PGOLD[4]);
+    }
+  } else { /* topknot 长者 / 居士 / 仙人 / 婆罗门 */
+    var HB = cfg.beard === 'grey' || cfg.beard === 'white' ? PGREY : PHAIR;
+    pFace(g, fo);
+    if (cfg.beard) pBeard(g, HB, cfg.beardLong);
+    P(g, 29, 14, 38, 9, HB[2]); P(g, 31, 13, 12, 4, HB[4]); P(g, 60, 15, 5, 7, HB[0]);
+    P(g, 42, 4, 12, 10, HB[2]); P(g, 43, 3, 10, 3, HB[3]); P(g, 44, 5, 4, 4, HB[4]);
+    P(g, 41, 12, 14, 3, TR[3]); P(g, 41, 12, 14, 1, TR[5]);
+    if (cfg.jewel) { P(g, 46, 5, 4, 4, cfg.jewel); P(g, 46, 5, 2, 2, '#f2c4d8'); }
+    P(g, 27, 22, 3, 18, HB[2]); P(g, 66, 22, 3, 18, HB[1]);
+  }
+  if (cfg.prop) pProp(g, cfg.prop, TR);
+  return c;
+}
+/* 说话人 → 立绘（按对话姓名查；名单外无立绘，非参访 NPC 维持原样） */
 var PORTRAITS = {
   '善财': ptShancai(), '文殊菩萨': ptWen(), '观自在菩萨': ptGuan(), '普贤菩萨': ptPuxian(),
-  '弥勒菩萨': ptMile(), '龙树菩萨': ptLongshu(), '龙女': ptLongnv(), '大吉祥天女': ptJixiang(),
-  '婆珊婆演底主夜神': ptPoshan(), '无厌足王': ptWuyan()
+  '弥勒菩萨': ptMile(), '龙树比丘': ptLongshu(), '龙女': ptLongnv(), '大吉祥天女': ptJixiang(),
+  '婆珊婆演底主夜神': ptPoshan(), '无厌足王': ptWuyan(),
+  /* —— 比丘三位：剃发无冠，手物各随其门 —— */
+  '德云比丘': ptGen({ robe:'#8a6d4f', trim:'#5a4028', head:'shaved', face:{ down:true }, prop:'staff', pattern:'cloud' }),
+  '海云比丘': ptGen({ robe:'#4a7a8c', trim:'#2c4a56', head:'shaved', face:{ down:true }, prop:'conch', pattern:'wave' }),
+  '善住比丘': ptGen({ robe:'#a8842c', trim:'#7a5c1a', head:'shaved', face:{ smile:true }, prop:'ruyi' }),
+  '海幢比丘': ptGen({ robe:'#6a5a8e', trim:'#443a5e', head:'shaved', face:{ down:true }, prop:'scroll', pattern:'check' }),
+  /* —— 菩萨诸位：宝冠璎珞，法器随门 —— */
+  '金刚藏菩萨': ptGen({ robe:'#7a7a8e', trim:'#e8b93e', head:'crown', jewel:'#7a7a8e', necklace:true, prop:'vajra' }),
+  '功德林菩萨': ptGen({ robe:'#4c8a3d', trim:'#e8b93e', head:'crown', jewel:'#4c8a3d', necklace:true, prop:'flower', pattern:'leaf' }),
+  '金刚幢菩萨': ptGen({ robe:'#5e6e8e', trim:'#e8b93e', head:'crown', jewel:'#5e6e8e', necklace:true, prop:'banner', pattern:'check' }),
+  '法慧菩萨': ptGen({ robe:'#8e6e2e', trim:'#e8b93e', head:'crownF', jewel:'#3d7ea6', necklace:true, prop:'book' }),
+  '正趣菩萨': ptGen({ robe:'#2e6e8e', trim:'#e8b93e', head:'crown', jewel:'#2e6e8e', necklace:true, prop:'cloud', pattern:'wave' }),
+  /* —— 长者 · 居士 · 大士：束髻蓄须，年齿分明 —— */
+  '弥伽大士': ptGen({ robe:'#4c8a3d', trim:'#2f5c26', head:'topknot', beard:'black', prop:'medicineGourd', pattern:'leaf' }),
+  '解脱长者': ptGen({ robe:'#7a4a8e', trim:'#4c2c5c', head:'topknot', beard:'grey', beardLong:true, prop:'bigBeads', pattern:'cloud' }),
+  '遍行外道': ptGen({ robe:'#8e5a2e', trim:'#5c3a1a', head:'topknot', beard:'black', prop:'staff' }),
+  '普眼长者': ptGen({ robe:'#4a8e6a', trim:'#2c5e44', head:'topknot', beard:'grey', prop:'mirror', pattern:'flower' }),
+  '鞞瑟胝罗居士': ptGen({ robe:'#a8842c', trim:'#6e5514', head:'topknot', beard:'black', prop:'bagIngot' }),
+  '坚固解脱长者': ptGen({ robe:'#5e5e6e', trim:'#3a3a46', head:'topknot', beard:'grey', beardLong:true, face:{ down:true }, prop:'mirror' }),
+  '妙月长者': ptGen({ robe:'#4a5e8e', trim:'#2c3a5e', head:'topknot', beard:'grey', face:{ down:true }, prop:'fan', pattern:'moon' }),
+  '无上胜长者': ptGen({ robe:'#7a3a5e', trim:'#4c2440', head:'topknot', beard:'black', face:{ stern:true }, prop:'banner' }),
+  '明智居士': ptGen({ robe:'#6e6e4a', trim:'#46462c', head:'topknot', beard:'black', prop:'scroll' }),
+  '法宝髻长者': ptGen({ robe:'#8e2f22', trim:'#e8b93e', head:'topknot', beard:'grey', jewel:'#c22e2e', prop:'beads' }),
+  '最寂静婆罗门': ptGen({ robe:'#e8e3f2', trim:'#8a8474', head:'topknot', beard:'white', beardLong:true, face:{ down:true }, sacredThread:true, prop:'conch' }),
+  /* —— 王：大光王通天冠持如意，与无厌足王冕旒金节分开 —— */
+  '大光王': ptGen({ robe:'#c8a028', trim:'#8e6e14', head:'king', face:{ smile:true }, prop:'ruyi' }),
+  /* —— 优婆夷四位：发髻长衣、念珠随身，神情各异 —— */
+  '休舍优婆夷': ptGen({ robe:'#b06a8a', trim:'#7a4460', head:'hairF', face:{ down:true }, necklace:false, prop:'beads', pattern:'flower' }),
+  '不动优婆夷': ptGen({ robe:'#5c7a8e', trim:'#3a4f5e', head:'hairF', face:{ stern:true, down:true }, prop:'sprout' }),
+  '贤胜优婆夷': ptGen({ robe:'#8e7a2e', trim:'#5e5018', head:'hairF', prop:'waterBowl' }),
+  '具足优婆夷': ptGen({ robe:'#2e7a7a', trim:'#1a4f4f', head:'hairF', face:{ down:true }, prop:'beads', pattern:'wave' }),
+  /* —— 女众：发髻女装，各随其门 —— */
+  '婆须密多女': ptGen({ robe:'#c23b6a', trim:'#8e2448', head:'hairF', pin:'flower', necklace:true, prop:'mirror', pattern:'flower' }),
+  '释迦瞿波女': ptGen({ robe:'#4a7a5e', trim:'#2c4f3c', head:'hairF', pin:'flower', face:{ down:true }, prop:'flower' }),
+  '师子频呻比丘尼': ptGen({ robe:'#b8862e', trim:'#7a5c1a', head:'nun', face:{ stern:true }, prop:'banner' }),
+  /* —— 童子童女：双髻双鬟，年少笑颜 —— */
+  '遍友童子师': ptGen({ robe:'#3d7ea6', trim:'#e8e3f2', head:'childM', prop:'book' }),
+  '善知众艺童子': ptGen({ robe:'#c86a2e', trim:'#8e4418', head:'childM', prop:'brush' }),
+  '德生童子': ptGen({ robe:'#7ab648', trim:'#4c7a2c', head:'childM', prop:'moonPearl', pattern:'cloud' }),
+  '有德童女': ptGen({ robe:'#e88bb0', trim:'#4c7a2c', head:'childF', prop:'moonPearl', pattern:'flower' }),
+  /* —— 天神 · 地神 · 药神：神格冠服 —— */
+  '大天神': ptGen({ robe:'#c8402a', trim:'#e8b93e', head:'god', jewel:'#c8402a', face:{ stern:true }, necklace:true, prop:'cloud', pattern:'cloud' }),
+  '安住地神': ptGen({ robe:'#7a5a34', trim:'#4a3620', head:'hairF', pin:'grain', face:{ down:true }, prop:'grain' }),
+  '坚固地神': ptGen({ robe:'#6e5636', trim:'#3f2f1a', head:'hairF', face:{ stern:true }, prop:'sprout' }),
+  '主药神': ptGen({ robe:'#3a8e5e', trim:'#e8e3f2', head:'crown', jewel:'#3a8e5e', necklace:true, prop:'medicineGourd', pattern:'leaf' }),
+  /* —— 夜神六位：长发及腰，月簪花簪各异，灯器随门 —— */
+  '普德净光主夜神': ptGen({ robe:'#4a4a7a', trim:'#e8e3f2', head:'night', face:{ down:true }, prop:'lotusLamp', pattern:'star' }),
+  '喜目观察众生主夜神': ptGen({ robe:'#5e4a7a', trim:'#e8b93e', head:'night', face:{ smile:true }, prop:'banner', pattern:'star' }),
+  '普救众生妙德夜神': ptGen({ robe:'#6e3a5e', trim:'#e8e3f2', head:'night', prop:'herb', pattern:'star' }),
+  '寂静音海主夜神': ptGen({ robe:'#2e4a6e', trim:'#b9a5e8', head:'night', face:{ down:true }, prop:'conch', pattern:'wave' }),
+  '守护一切众生主夜神': ptGen({ robe:'#4a3a5e', trim:'#e8b93e', head:'night', prop:'lampRound', pattern:'star' }),
+  '开敷一切树华主夜神': ptGen({ robe:'#5e7a3a', trim:'#e88bb0', head:'night', pin:'flower', prop:'flower', pattern:'flower' }),
+  '大愿精进力救护夜神': ptGen({ robe:'#7a2e3a', trim:'#e8b93e', head:'night', pin:'flame', face:{ stern:true }, prop:'torch', pattern:'star' }),
+  /* —— 天女 · 夫人 · 王女：宝冠高髻，贵气分明 —— */
+  '妙德圆满神': ptGen({ robe:'#b03a6a', trim:'#e8b93e', head:'queen', jewel:'#b03a6a', necklace:true, prop:'ruyi', pattern:'flower' }),
+  '摩耶夫人': ptGen({ robe:'#e8e3f2', trim:'#b8862e', head:'queen', jewel:'#4c8a3d', necklace:true, prop:'flower' }),
+  '王女天主光': ptGen({ robe:'#e8b93e', trim:'#7a4a8e', head:'queen', jewel:'#7a4a8e', necklace:true, prop:'moonPearl' })
 };
 
 /* ---------- creatures ---------- */
@@ -2659,7 +3041,7 @@ var CARVE_SPOTS = []; /* 由数据段填充：老师/任务点，生成时清场
   fillRect(80, 80, 17, 7, 'F');
   for (x = 97; x <= 114; x++){ set(x, 76, 'B'); set(x, 77, 'B'); }
   set(96, 76, 'S'); set(96, 77, 'S');
-  fillRect(12, 43, 13, 9, 'P');
+  fillRect(12, 43, 13, 9, '.');   /* 旧福城广场：聚落已迁入独立小镇地图，此处还原野地 */
 })();
 
 function carvePath(x1, y1, x2, y2){
@@ -2717,10 +3099,20 @@ var POND_C = { x: 58, y: 33 };
   T.ellipse(180, 30, 2, 1, 'S'); T.set(180, 30, '.');          /* 海上小岛 */
   T.ellipse(174, 70, 2, 2, 'S'); T.ellipse(174, 70, 1, 1, '.');
   T.set(173, 44, 'M'); T.set(181, 64, 'M');                    /* 礁石 */
-  T.fillRect(146, 50, 18, 13, 'F');              /* 市集广场 */
+  T.fillRect(146, 50, 18, 13, '.');              /* 旧市集广场：聚落已迁入独立小镇地图，此处还原野地 */
   T.fillRect(140, 55, 31, 2, 'P');               /* 东西大街：旧图东缘→市集→渡口 */
   T.set(143, 55, 'P'); T.set(143, 56, 'P');      /* 旧图东缘开口 */
   T.fillRect(154, 20, 2, 43, 'P');               /* 南北街：市集→书院 */
+  /* 南境扩幅（y 102–117）：南山林带、丘陵、南河与南泽，把野外间隔拉开，新场景落位于此 */
+  T.scatter(16, 103, 34, 12, 'T', 0.30);         /* 南山林带 */
+  T.scatter(20, 103, 24, 10, 'H', 0.10);         /* 南山丘陵 */
+  T.scatter(52, 104, 26, 10, 'T', 0.18);         /* 河东林 */
+  T.fillRect(66, 102, 3, 15, 'W');               /* 南河：北来之水，南下入泽 */
+  T.fillRect(65, 102, 1, 15, 'S'); T.fillRect(69, 102, 1, 15, 'S');
+  T.ellipse(84, 110, 7, 4, 'W');                 /* 南泽 */
+  T.ellipseRim(84, 110, 7, 4, 'S');
+  T.fillRect(30, 99, 2, 9, 'P');                 /* 南下山道（往石窟） */
+  T.fillRect(46, 99, 2, 8, 'P');                 /* 南下山道（往王宫） */
   T.fillRect(171, 55, 6, 2, 'B');                /* 渡口栈桥 */
   clearing(141, 55, 2); clearing(167, 50, 2); clearing(170, 53, 1); clearing(169, 58, 1); clearing(166, 52, 1);
   clearing(38, 24, 1); clearing(47, 22, 1); clearing(41, 35, 1); clearing(42, 29, 2);   /* 王城旧地：亡魂立足处 */
@@ -2748,12 +3140,6 @@ function onPondIsland(){ var pt = tileAt(player.x + 8, player.y + 8); var pk = p
 
 /* ---------- buildings & interiors ---------- */
 var BUILDINGS = [
-  { id:'house1', x:7,  y:29, w:4, h:3, roof:'#a03a24', label:'民居', interior:{ name:'福城民居', npcs:[
-      { name:'老妇人', x:3, y:3, kind:'oldwoman', robe:'#8a6d8e', trim:'#5c4660',
-        lines:null, questRole:'none' } ], items:[ {kind:'page', x:8, y:3} ] } },
-  { id:'house2', x:22, y:39, w:4, h:3, roof:'#7a4a8e', label:'民居', interior:{ name:'渔翁家', npcs:[
-      { name:'渔翁', x:8, y:3, kind:'sage', robe:'#4a6a7a', trim:'#2c4450', questRole:'none',
-        lines:null } ], items:[] } },
   { id:'shenguang', x:63, y:42, w:4, h:3, roof:'#a03a24', label:'胜光城', interior:{ name:'铁匠铺', npcs:[
       { name:'铁匠', x:3, y:3, kind:'villager', robe:'#6b4a2f', trim:'#3d2a18', questRole:'letterTarget', lines:null } ], items:[ {kind:'beadItem', x:8, y:6} ] } },
   { id:'chusheng', x:63, y:8, w:4, h:3, roof:'#3d7ea6', label:'出生城', interior:{ name:'商号', npcs:[
@@ -2766,25 +3152,48 @@ var BUILDINGS = [
   { id:'house3', x:76, y:43, w:3, h:3, roof:'#7a4a8e', label:'民居', interior:{ name:'农家', npcs:[
       { name:'农妇', x:5, y:3, kind:'villagerf', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', lines:null },
       { name:'农家娃', x:3, y:6, kind:'child', robe:'#7a9e43', trim:'#4f5e30', questRole:'none', lines:null } ], items:[ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] } },
-  { id:'fosi', x:14, y:41, w:6, h:4, roof:'#a03a24', label:'大慈寺', temple:true, interior:{ name:'大慈寺 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[], items:[ {kind:'page', x:3, y:8} ] } },
-  { id:'zhangzhe', x:25, y:41, w:4, h:3, roof:'#b8862e', label:'长者宅', hut:true },
+  { id:'fosi', x:14, y:41, w:6, h:4, roof:'#a03a24', label:'大慈寺', temple:true, interior:{ name:'大慈寺 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[ { name:'鬼子母', x:4, y:6, kind:'goddess', robe:'#b05a80', trim:'#7a3a56', questRole:'none', vigNpc:true, vigId:'guizimu', lines:null } ], items:[ {kind:'page', x:3, y:8} ] } },
   { id:'chaoyin', x:117, y:73, w:5, h:4, roof:'#2e7a7a', label:'潮音寺', temple:true, interior:{ name:'潮音寺 · 圆通殿', hall:true, w:14, h:11, doorX:7, npcs:[], items:[] } },
-  { id:'puxian', x:15, y:81, w:6, h:4, roof:'#7a4a8e', label:'普贤寺', temple:true, interior:{ name:'普贤寺 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[], items:[ {kind:'page', x:10, y:8} ] } },
+  { id:'puxian', x:15, y:81, w:6, h:4, roof:'#7a4a8e', label:'普贤寺', temple:true, interior:{ name:'普贤寺 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[ { name:'周利槃特', x:5, y:6, kind:'monk', robe:'#8a6d4f', trim:'#5a4028', questRole:'none', vigNpc:true, vigId:'zhouli', lines:null } ], items:[ {kind:'page', x:10, y:8} ] } },
   { id:'deyun_an', x:118, y:6, w:3, h:3, roof:'#8a6f4d', label:'妙峰庵', hut:true },
   { id:'haichuang_an', x:52, y:65, w:3, h:3, roof:'#8a6f4d', label:'海幢庵', hut:true },
   { id:'jiezhai', x:70, y:8, w:4, h:3, roof:'#5c6e46', label:'长者宅', interior:{ name:'解脱长者宅', npcs:[], items:[ {kind:'herbItem', x:8, y:6, herb:'lingzhi'} ] } },
-  { id:'chayizhan', x:152, y:58, w:4, h:3, roof:'#2e7a7a', label:'茶棚驿站', interior:{ name:'茶棚驿站', npcs:[
-      { name:'茶博士', x:3, y:3, kind:'villager', robe:'#4a7a5c', trim:'#2c4a38', questRole:'teaRest', lines:null } ], items:[] } },
   { id:'shuyuan', x:149, y:15, w:5, h:3, roof:'#3d6ea5', label:'临溪书院', interior:{ name:'临溪书院 · 讲堂', npcs:[
       { name:'山长', x:3, y:3, kind:'sage', robe:'#4a5e7a', trim:'#2c3a4a', questRole:'none', lines:null },
       { name:'学子', x:8, y:6, kind:'child', robe:'#7a9e43', trim:'#4f5e30', questRole:'none', lines:null } ], items:[ {kind:'page', x:9, y:3} ] } },
   { id:'zangjing', x:157, y:15, w:4, h:3, roof:'#7a4a8e', label:'藏经阁', tower:true, interior:{ name:'藏经阁', npcs:[
       { name:'守经僧', x:3, y:3, kind:'monk', robe:'#6e5a7a', trim:'#463a50', questRole:'none', lines:null } ], items:[ {kind:'page', x:9, y:6} ] } },
-  { id:'longgong', x:177, y:53, w:4, h:3, roof:'#3d7ea6', label:'龙宫', gate:true, interior:{ name:'龙宫 · 水晶宝殿', w:16, h:12, doorX:8, npcs:[
-      { name:'龙王', x:8, y:3, kind:'king', robe:'#b8862e', trim:'#e8b93e', questRole:'dragonKing', lines:null },
-      { name:'龙女', x:5, y:4, kind:'goddess', robe:'#e88bb0', trim:'#bfe0f2', questRole:'dragonGirlIn', lines:null },
-      { name:'蚌精', x:3, y:7, kind:'woman', robe:'#7fb6cf', trim:'#e8e3f2', questRole:'none', lines:null },
-      { name:'虾兵', x:12, y:7, kind:'villager', robe:'#c2481d', trim:'#7a2c10', questRole:'none', lines:null } ], items:[] } }
+  { id:'longgong', x:177, y:53, w:4, h:3, roof:'#3d7ea6', label:'龙宫', gate:true, interior:{ name:'龙宫 · 水晶宝殿', w:30, h:22, doorX:15, npcs:[
+      { name:'龙王', x:15, y:4, kind:'king', robe:'#b8862e', trim:'#e8b93e', questRole:'dragonKing', lines:null },
+      { name:'龙女', x:6, y:17, kind:'goddess', robe:'#e88bb0', trim:'#bfe0f2', questRole:'dragonGirlIn', lines:null },
+      { name:'蚌精', x:10, y:12, kind:'woman', robe:'#7fb6cf', trim:'#e8e3f2', questRole:'none', lines:null },
+      { name:'虾兵', x:20, y:12, kind:'villager', robe:'#c2481d', trim:'#7a2c10', questRole:'none', lines:null },
+      { name:'蟹将', x:24, y:16, kind:'villager', robe:'#7a4a3a', trim:'#4a2c20', questRole:'none', lines:null },
+      { name:'珊瑚婆婆', x:12, y:18, kind:'oldwoman', robe:'#b06a8a', trim:'#7a4258', questRole:'none', lines:null } ], items:[ {kind:'candleItem', x:7, y:19} ] } },
+  /* 两镇镇口：大地图上只留城门作出入口，按 E 入镇（小镇为独立地图，见 TOWNS） */
+  { id:'gate_fucheng', x:27, y:48, w:4, h:3, roof:'#8a6f4d', label:'福城', town:'fucheng' },
+  { id:'gate_shiji', x:141, y:53, w:4, h:3, roof:'#8a6f4d', label:'市集', town:'shiji' },
+  /* 鹿苑王宫：国王之宫（与无厌足王严格分开），九色鹿当廷自陈之地 */
+  { id:'wangong', x:46, y:60, w:6, h:4, roof:'#b8862e', label:'鹿苑王宫', interior:{ name:'王宫 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[
+      { name:'悅頭檀王', x:7, y:3, kind:'king', robe:'#8e2f22', trim:'#e8b93e', questRole:'jiuseKing', lines:null },
+      { name:'国王夫人', x:9, y:3, kind:'queen', robe:'#b05a80', trim:'#e8b93e', questRole:'jiuseQueen', lines:null },
+      { name:'宫人', x:3, y:6, kind:'woman', robe:'#7fb6cf', trim:'#4a7a9e', questRole:'none',
+        lines:[ L('宫人','（宫人捧着茶盘，轻声）王上这几日总问起山里的鹿，娘娘也是。我们当下人的，只管把茶温好、把话听好。') ] },
+      { name:'宫人', x:11, y:6, kind:'woman', robe:'#a8842c', trim:'#7a5c1a', questRole:'none',
+        lines:[ L('宫人','（宫人整理着幔帐）宫里规矩大，可王上是个讲理的人，谁对谁错，他要听个明白才发话。') ] },
+      { name:'宫中侍卫', x:5, y:8, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
+        lines:[ L('宫中侍卫','（侍卫按刀而立，目不斜视）宫门之内，止语止步。小师父是客，王上吩咐过，以礼相待。') ] },
+      { name:'宫中侍卫', x:9, y:8, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
+        lines:[ L('宫中侍卫','（侍卫压低声音）听说山里的白鹿会说话……真的假的？我们当差的，只盼着别真有开猎那一天。') ] } ], items:[ {kind:'page', x:3, y:8} ] } },
+  /* 南山石窟：山贼据点之侧的洞窟，洞中住着几位外道修行者（人物画廊，只对话，不可击杀） */
+  { id:'shandong', x:30, y:108, w:4, h:3, roof:'#6e675c', label:'南山石窟', hut:true, interior:{ name:'南山石窟', w:16, h:12, doorX:8, npcs:[
+      { name:'苦行外道', x:3, y:3, kind:'sage', robe:'#8a8172', trim:'#5c564a', questRole:'none', lines:null },
+      { name:'断见外道', x:7, y:3, kind:'sage', robe:'#4a5e6e', trim:'#2c3a46', questRole:'none', lines:null },
+      { name:'乐行外道', x:11, y:3, kind:'villager', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', lines:null },
+      { name:'占星外道', x:5, y:7, kind:'sage', robe:'#5c4a6e', trim:'#382c46', questRole:'none', lines:null },
+      { name:'拜火外道', x:9, y:7, kind:'villager', robe:'#a03a24', trim:'#5c1f12', questRole:'none', lines:null },
+      { name:'指鬘外道', x:13, y:3, kind:'sage', robe:'#6e3b2a', trim:'#3a1f14', questRole:'none', vigNpc:true, vigId:'anguli', lines:null },
+      { name:'雪山童子', x:2, y:7, kind:'child', robe:'#e8e3f2', trim:'#8a8172', questRole:'none', vigNpc:true, vigId:'xueshan', lines:null } ], items:[ {kind:'herbItem', x:13, y:9, herb:'lingzhi'} ] } }
 ];
 /* ---------- 室内陈设：民居有家具与佛龛，殿内有佛像格局（皆避开门道与对话站位） ---------- */
 var ARHAT = [
@@ -2938,28 +3347,46 @@ var DECOR = {
     { k:'censer', x:6, y:2, name:'香炉', text:'炉里燃的是防蠹的香，经香混着药香，是这间阁子独有的味道。' }
   ],
   longgong: [
-    { k:'shelf', x:1, y:1, name:'经藏宝库', text:'经柜经函层叠而上，望不到头：下本十万偈、中本四十九万八千偈的《华严》诸部，都在这里。函套上的宝光浮动，像深海里静止的一片星群。' },
-    { k:'shelf', x:2, y:1 },
-    { k:'shelf', x:3, y:1 },
-    { k:'shelf', x:4, y:1, name:'经藏宝库', text:'这一函的函套上落着细尘，不是海尘，是千年。龙王说，藏经在此，是为将来弘传而存，只等有缘人来开。' },
-    { k:'shelf', x:11, y:1, name:'经藏宝库', text:'经函的标签是龙宫自己的文字，弯弯曲曲，如水如纹。守库的蚌精说，她擦了八百年，还没擦完一遍。' },
-    { k:'shelf', x:12, y:1 },
-    { k:'shelf', x:13, y:1 },
-    { k:'shelf', x:14, y:1 },
-    { k:'throne', x:7, y:1, w:2, name:'龙王宝座', text:'宝座是整块珊瑚雕的，上嵌明珠九颗。龙王坐在这里，守着经藏，也守着海。' },
-    { k:'pearllamp', x:6, y:1, name:'明珠灯', text:'灯不是油灯，是一颗明珠：珠光过处，水都是暖的。' },
-    { k:'pearllamp', x:9, y:1 },
-    { k:'pearllamp', x:1, y:5 },
-    { k:'pearllamp', x:14, y:5 },
-    { k:'crystal', x:2, y:4, name:'水晶柱', text:'水晶柱通体透明，柱心里封着一缕千年前的月光，海底没有月亮，月光是这样存下来的。' },
-    { k:'crystal', x:13, y:4 },
-    { k:'coral', x:1, y:8, name:'珊瑚', text:'红珊瑚一丛，枝枝如鹿角。蚌精说，这是她小时候种的，她今年八百岁了。' },
-    { k:'coral', x:14, y:8 },
-    { k:'coral', x:5, y:9 },
-    { k:'coral', x:10, y:9 },
-    { k:'dragonpearl', x:7, y:8, w:2, name:'镇宫明珠', text:'镇宫明珠悬在殿心，珠光一殿。龙女说，这颗珠子照过许多个有缘人合掌的样子，你是最新的一位。' },
-    { k:'cushion', x:7, y:6, solid:false },
-    { k:'cushion', x:8, y:6, solid:false }
+    /* 殿北东：经藏宝库（龙树开库处） */
+    { k:'shelf', x:21, y:1, name:'经藏宝库', text:'经柜经函层叠而上，望不到头：下本十万偈、中本四十九万八千偈的《华严》诸部，都在这里。函套上的宝光浮动，像深海里静止的一片星群。' },
+    { k:'shelf', x:22, y:1 },
+    { k:'shelf', x:23, y:1 },
+    { k:'shelf', x:24, y:1, name:'经藏宝库', text:'这一函的函套上落着细尘，不是海尘，是千年。龙王说，藏经在此，是为将来弘传而存，只等有缘人来开。' },
+    { k:'shelf', x:25, y:1 },
+    { k:'shelf', x:26, y:1, name:'经藏宝库', text:'经函的标签是龙宫自己的文字，弯弯曲曲，如水如纹。守库的蚌精说，她擦了八百年，还没擦完一遍。' },
+    { k:'shelf', x:27, y:1 },
+    { k:'shelf', x:28, y:1 },
+    { k:'shelf', x:28, y:3, name:'经藏宝库', text:'库门边挂着一册开库簿，最新一页是空的，墨已经研好了，就等龙树比丘来题名。' },
+    /* 殿北中：龙王宝座 */
+    { k:'throne', x:14, y:1, w:2, name:'龙王宝座', text:'宝座是整块珊瑚雕的，上嵌明珠九颗。龙王坐在这里，守着经藏，也守着海。' },
+    { k:'pearllamp', x:13, y:1, name:'明珠灯', text:'灯不是油灯，是一颗明珠：珠光过处，水都是暖的。' },
+    { k:'pearllamp', x:16, y:1 },
+    { k:'pearllamp', x:2, y:5 },
+    { k:'pearllamp', x:27, y:5 },
+    { k:'pearllamp', x:8, y:11, name:'明珠灯', text:'宫道两旁的明珠灯，一颗挨着一颗，是龙宫的街灯。海底没有日夜，灯就是龙宫人的日头。' },
+    { k:'pearllamp', x:15, y:11 },
+    { k:'pearllamp', x:22, y:11 },
+    { k:'pearllamp', x:15, y:19 },
+    { k:'crystal', x:4, y:4, name:'水晶柱', text:'水晶柱通体透明，柱心里封着一缕千年前的月光，海底没有月亮，月光是这样存下来的。' },
+    { k:'crystal', x:25, y:4 },
+    { k:'crystal', x:4, y:14 },
+    { k:'crystal', x:25, y:14 },
+    { k:'coral', x:2, y:8, name:'珊瑚', text:'红珊瑚一丛，枝枝如鹿角。蚌精说，这是她小时候种的，她今年八百岁了。' },
+    { k:'coral', x:27, y:8 },
+    { k:'coral', x:9, y:9 },
+    { k:'coral', x:20, y:9 },
+    { k:'coral', x:18, y:16, name:'珊瑚', text:'这一丛珊瑚是粉色的，珊瑚婆婆说，是龙女小时候最喜欢躲在后面捉迷藏的地方。' },
+    { k:'coral', x:26, y:19 },
+    { k:'dragonpearl', x:14, y:8, w:2, name:'镇宫明珠', text:'镇宫明珠悬在殿心，珠光一殿。龙女说，这颗珠子照过许多个有缘人合掌的样子，你是最新的一位。' },
+    { k:'cushion', x:14, y:6, solid:false },
+    { k:'cushion', x:15, y:6, solid:false },
+    /* 殿西南：龙女居所 */
+    { k:'bed', x:3, y:18, h:2, name:'龙女的床', text:'床帐是鲛绡织的，薄得像一层水。床头放着一面小镜，镜面是磨光的贝壳。' },
+    { k:'table', x:5, y:19, w:2, name:'梳妆台', text:'台上有一支鲛人烛：鲛人泣泪成珠、沥血成烛，燃之经久不灭。龙女说，岸上人夜行不易，这支烛，就放在这里等有缘人自取。' },
+    { k:'lamp', x:8, y:17, name:'明珠灯', text:'龙女居所的灯格外亮些，她读书写字，都在这一盏灯下。' },
+    { k:'plant', x:3, y:16, name:'海草盆', text:'盆里种的不是花，是海草，顺着水势轻轻摆，像在听谁说话。' },
+    { k:'cabinet', x:10, y:19, name:'衣柜', text:'柜里是龙女的衣裳，一件一件，都是水色的。她说岸上的红色好看，可惜海底穿不久。' },
+    { k:'shrine', x:26, y:16, name:'小佛龛', text:'宫墙角的小佛龛，是蟹将自己攒贝壳搭的，粗是粗些，香火不断。蟹将说，守宫门的人，也得有个说话的地方。' }
   ]
 };
 /* 寺庙大殿格局：主尊居中、胁侍两侧、罗汉列壁、香炉蒲团幢幡经架，三寺主尊各从其主 */
@@ -2992,6 +3419,28 @@ function hallDecor(mainName, mainText, sideName){
 DECOR.fosi = hallDecor('文殊菩萨像', '大慈寺主尊文殊菩萨像，结跏趺坐，右手持剑、左手托经，剑断烦恼，经载智慧。文殊菩萨平日就在像前道场中说法。', '胁侍菩萨');
 DECOR.chaoyin = hallDecor('观自在菩萨像', '圆通殿主尊观自在菩萨像，净瓶杨柳，垂目听世间音声，听见哪里有苦，瓶里的水就往哪里倾。观自在菩萨就在像前道场中。', '胁侍菩萨');
 DECOR.puxian = hallDecor('普贤菩萨像', '普贤寺主尊普贤菩萨像，坐莲华台，手持如意，十大愿王，愿愿都落到实处。普贤菩萨就在像前道场中，静候有缘人。', '胁侍菩萨');
+DECOR.wangong = [
+  { k:'throne', x:6, y:1, w:2, name:'王座', text:'王座上铺着虎皮，座后一幅山水屏风，画的正是鹿苑山林。国王说，坐在座上看山水，就想起坐在山水里的人与兽。' },
+  { k:'shrine', x:2, y:1, name:'佛龛', text:'宫中也供着一龛佛。国王夫人说，王上理事，先在龛前静一静，气顺了，话才不偏。' },
+  { k:'censer', x:7, y:4, name:'香炉', text:'殿中香炉烟气袅袅，是朝议时点的，叫人心定。' },
+  { k:'banner', x:4, y:1, name:'幢幡', text:'幡上绣着「鹿苑」二字。此地旧时是鹿苑，王宫是就着苑墙起的，人与鹿，本是一墙之隔的邻居。' },
+  { k:'banner', x:9, y:1 },
+  { k:'table', x:3, y:8, w:2, name:'案几', text:'案上摊着山川图，鹿苑山那一圈，被朱笔轻轻圈着，不知是谁的手笔。' },
+  { k:'table', x:9, y:8, w:2, name:'案几', text:'案上是各处送来的文书，最上头一份，是请开春猎的旧例，王上压了很久，没有批。' },
+  { k:'cushion', x:6, y:6, solid:false },
+  { k:'cushion', x:7, y:6, solid:false }
+];
+DECOR.shandong = [
+  { k:'stove', x:7, y:5, name:'火塘', text:'洞中一塘火，终年不熄。拜火外道守着它，说火里住着一位老神，看了人间一万年。' },
+  { k:'bed', x:2, y:1, h:2, name:'石床', text:'石床上只铺一层干草。苦行外道说，身子受的苦，是替来世赎的债。' },
+  { k:'bed', x:12, y:1, h:2, name:'石床', text:'这张石床空着，草铺得整齐。洞里的人说，那是留给过路人的，山里夜凉，洞里暖和。' },
+  { k:'cushion', x:4, y:9, solid:false },
+  { k:'cushion', x:7, y:9, solid:false },
+  { k:'cushion', x:10, y:9, solid:false },
+  { k:'jar', x:1, y:9, name:'水缸', text:'缸里的水是洞顶滴下来的，一滴一滴，接了半缸。占星外道说，听滴水，能数出自己的心跳乱不乱。' },
+  { k:'shelf', x:13, y:5, name:'石龛', text:'龛里供着些奇奇怪怪的东西：一块像兽的石头、一截雷击木、一把不知谁留下的旧扇。洞里的人各拜各的，互不相扰。' },
+  { k:'plant', x:13, y:9, name:'洞口草', text:'洞口一丛草，见着一点天光，长得格外精神。乐行外道说，你看，做草也不必往深山里钻，有光就长。' }
+];
 
 BUILDINGS.forEach(function(b){
   b.doorX = b.x + (b.w >> 1);
@@ -3005,9 +3454,7 @@ BUILDINGS.forEach(function(b){
     b.interior.items.forEach(function(it){ it.taken = false; });
   }
 });
-function interiorOf(id){  for (var i = 0; i < BUILDINGS.length; i++) if (BUILDINGS[i].id === id) return BUILDINGS[i].interior;
-  return null;
-}
+function interiorOf(id){ var b = buildingById(id); return b ? b.interior : null; }
 var YAOLU = null;
 BUILDINGS.forEach(function(b){ if (b.id === 'yaolu') YAOLU = b; });
 
@@ -3160,14 +3607,6 @@ function roofProfile(g, cx, baseY, eaveHalf, slopeH, ridgeHalf, col, dark, lite,
 }
 /* ---------- 地标建筑（东扩新区）：牌坊、钟楼、鼓楼、经幢、临水亭、市集摊位，各有形制，各有匾额 ---------- */
 var LANDMARKS = [
-  { id:'paifang', kind:'paifang', x:145, y:53, w:1, h:6, name:'市集牌坊', solidTiles:[[145,53],[145,58]] },
-  { id:'zhonglou', kind:'zhonglou', x:150, y:50, w:2, h:3, name:'钟楼' },
-  { id:'gulou', kind:'gulou', x:159, y:50, w:2, h:3, name:'鼓楼' },
-  { id:'stall1', kind:'stall', x:147, y:52, w:2, h:1, name:'绸缎摊', hue:'#a03a24' },
-  { id:'stall2', kind:'stall', x:161, y:52, w:2, h:1, name:'瓷器摊', hue:'#3d7ea6' },
-  { id:'stall3', kind:'stall', x:147, y:60, w:2, h:1, name:'香烛摊', hue:'#c8a028' },
-  { id:'stall4', kind:'stall', x:161, y:60, w:2, h:1, name:'果子摊', hue:'#4c8a3d' },
-  { id:'jingchuang', kind:'jingchuang', x:166, y:52, w:1, h:1, name:'陀罗尼经幢' },
   { id:'ting', kind:'ting', x:168, y:46, w:2, h:2, name:'临水亭' },
   { id:'ting2', kind:'ting', x:162, y:4, w:2, h:2, name:'望海亭' }
 ];
@@ -3376,19 +3815,21 @@ function interiorDoorTiles(b){
   return [int.doorX];
 }
 function buildingAtDoor(tx, ty){
-  for (var i = 0; i < BUILDINGS.length; i++){
-    var b = BUILDINGS[i];
-    if (b.interior && b.doorY === ty && doorTilesOf(b).indexOf(tx) >= 0) return b;
+  var bs = curBuildings();
+  for (var i = 0; i < bs.length; i++){
+    var b = bs[i];
+    if ((b.interior || b.town || b.townExit) && b.doorY === ty && doorTilesOf(b).indexOf(tx) >= 0) return b;
   }
   return null;
 }
 /* 门口范围：站到门前一格半内即可（按 E 进门／出门，不必踩准门格） */
 function doorNearBuilding(){
-  if (world !== 'out') return null;
+  if (world !== 'out' && !isTownWorld()) return null;
   var pcx = player.x + 8, pcy = player.y + 8;
-  for (var i = 0; i < BUILDINGS.length; i++){
-    var b = BUILDINGS[i];
-    if (!b.interior) continue;
+  var bs = curBuildings();
+  for (var i = 0; i < bs.length; i++){
+    var b = bs[i];
+    if (!b.interior && !b.town && !b.townExit) continue;
     var tiles = doorTilesOf(b);
     for (var j = 0; j < tiles.length; j++){
       var cx = tiles[j] * TILE + 8, cy = b.doorY * TILE + 8;
@@ -3398,9 +3839,8 @@ function doorNearBuilding(){
   return null;
 }
 function interiorDoorNear(){
-  if (world === 'out') return false;
-  var b = null;
-  BUILDINGS.forEach(function(x){ if (x.id === world) b = x; });
+  if (world === 'out' || isTownWorld()) return false;
+  var b = buildingById(world);
   var int = interiorOf(world);
   if (!b || !int) return false;
   var pcx = player.x + 8, pcy = player.y + 8;
@@ -3445,7 +3885,7 @@ function drawDragonGate(g, px, py, w, h){
 function drawBuilding(g, b, camX, camY){
   var px = b.x * TILE - camX, py = b.y * TILE - camY;
   var w = b.w * TILE, h = b.h * TILE;
-  if (b.gate){ drawDragonGate(g, px, py, w, h); return; }
+  if (b.gate && b.id === 'longgong'){ drawDragonGate(g, px, py, w, h); return; }
   var wallTop = py + h * 0.42, wallH = py + h - 2 - wallTop;
   var roofDark = shadeHex(b.roof, 0.7), roofLite = shadeHex(b.roof, 1.15);
   /* 檐：带瓦垄与翘角的一层檐（寺、民居、楼阁共用） */
@@ -4062,7 +4502,7 @@ var TEACHERS = [
       L('弥勒菩萨','但菩萨行愿的究竟，不在我这里。你当重谒文殊师利，他已回到福城等你；然后往西南莲华台，普贤菩萨在那里。')
     ],
     done:[ L('弥勒菩萨','先回福城重谒文殊，再往莲华台见普贤。') ] }),
-  T({ id:'wen2', name:'文殊菩萨', place:'福城 · 重谒', x:22, y:46, kind:'bodhi', robe:'#3d6ea5', trim:'#e8b93e', halo:'#ffe9a8', reuse:'wen', dharma:'文殊印证',
+  T({ id:'wen2', name:'文殊菩萨', place:'福城 · 重谒', x:17, y:6, town:'fucheng', kind:'bodhi', robe:'#3d6ea5', trim:'#e8b93e', halo:'#ffe9a8', reuse:'wen', dharma:'文殊印证',
     main:[
       L('文殊菩萨','善财，你回来了。五十二参走下来，脚可还疼？'),
       L(SC,'疼。但心里亮了许多。'),
@@ -4093,8 +4533,6 @@ TEACHERS.forEach(function(t, i){
 
 /* ---------- villagers & ambient ---------- */
 var VILLAGERS = [
-  { name:'福城老者', x:13, y:50, kind:'sage', robe:'#7a6a4f', trim:'#4a3b28', questRole:'letterGiver',
-    lines:[ L('福城老者','文殊菩萨正在城中说法，童子，你也是来听法的么？'), L('福城老者','听说南方善知识多得很哩，就是路远，你这双小脚，怕不怕？') ] },
   { name:'浣纱女', x:94, y:81, kind:'villagerf', robe:'#3d7ea6', trim:'#e8e3f2', questRole:'lostGiver',
     lines:[ L('浣纱女','湖心岛上住着观自在菩萨。过桥的时候小心些，桥板滑。'), L('浣纱女','我阿婆说，诚心的人过桥，桥下会有莲花开。') ] },
   { name:'樵夫', x:56, y:63, kind:'villager', robe:'#6b4a2f', trim:'#3d2a18', questRole:'none',
@@ -4104,8 +4542,6 @@ var VILLAGERS = [
   { name:'小沙弥', x:21, y:51, kind:'child', robe:'#c8a028', trim:'#8e6e14', questRole:'escortee',
     lines:[ L('小沙弥','师父让我去药庐取药，我、我有点怕林子里的游魄……') ] },
   { name:'船夫', x:169, y:58, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', questRole:'boatman', noClear:true,
-    lines:null },
-  { name:'货郎', x:155, y:53, kind:'villager', robe:'#8e5a2e', trim:'#5c3a1a', questRole:'none', noClear:true,
     lines:null }
 ];
 VILLAGERS.forEach(function(v){ v.sprite = npcSprite(v.kind, v.robe, v.trim); });
@@ -4143,12 +4579,9 @@ var STORY_NPCS = [
             L('有德童女','幻不是空。水中月捞不着，月光却真照在你手上。知幻而不废行，才是幻住。') ] },
   /* 佛典故事常驻人物（逻辑见 storyTalk；不入五十三参） */
   { name:'忍辱仙人', x:86, y:38, kind:'sage', robe:'#8a8172', trim:'#5c564a', story:'renru', lines:null },
-  { name:'说书人', x:154, y:53, kind:'sage', robe:'#7a4a8e', trim:'#4a2c5c', story:'baiyu', lines:null },
   { name:'守塔人', x:93, y:73, kind:'monk', robe:'#6e5a7a', trim:'#463a50', story:'sata', lines:null },
   { name:'小沙弥', x:107, y:46, kind:'child', robe:'#c8a028', trim:'#8e6e14', story:'ants', lines:null },
   { name:'猎人', x:99, y:75, kind:'villager', robe:'#5c4a3a', trim:'#33261a', story:'geeseHunter', lines:null },
-  { name:'富长者', x:28, y:45, kind:'sage', robe:'#b8862e', trim:'#7a5c1a', story:'qiongziElder', lines:null },
-  { name:'穷子', x:24, y:46, kind:'villager', robe:'#7a6a58', trim:'#4a3f30', story:'qiongzi', lines:null },
   { name:'尸毗王', x:52, y:72, kind:'king', robe:'#8e6e2e', trim:'#e8b93e', story:'shibi', lines:null }
 ];
 STORY_NPCS.forEach(function(v){ v.sprite = npcSprite(v.kind, v.robe, v.trim); });
@@ -4185,6 +4618,568 @@ REALM_NPCS.forEach(function(a){ if (!a.hungry && !a.fish) clearing(a.x, a.y, 1);
 STORY_NPCS.forEach(function(a){ clearing(a.x, a.y, 1); });
 clearing(128, 98, 1); clearing(72, 87, 1); clearing(58, 92, 1);
 clearing(52, 27, 1); clearing(50, 35, 1); clearing(66, 35, 1);
+
+/* ================================================================
+   独立小镇：福城、市集为独立地图（world === 'fucheng' / 'shiji'）。
+   大地图上只留镇口城门（BUILDINGS 中的 gate_fucheng / gate_shiji），
+   按 E 入镇；镇内南门/西门按 E 出镇，回到大地图镇口前。
+   镇内不刷怪；原聚落的建筑、NPC、善知识、任务一并迁入，坐标皆为镇内坐标。
+   ================================================================ */
+var townQ = {};      /* 小镇任务的阶段旗标（随存档保存） */
+var vigState = {};   /* 旅途小品的完成旗标（随存档保存） */
+
+DECOR.fcH1 = [
+  { k:'shrine', x:2, y:1, name:'佛龛', text:'佛龛擦得发亮，供着一碟自家腌的梅子。王婆婆说，佛不嫌供薄，嫌心粗。' },
+  { k:'bed', x:10, y:1, h:2, name:'床榻', text:'床头叠着给陈木匠家小子做的虎头鞋，做到一半，针还别在鞋帮上。' },
+  { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上两副碗筷。王婆婆说，一副是给过路人留的，出门人到了饭点，就是自家人。' },
+  { k:'chair', x:4, y:6 },
+  { k:'stove', x:1, y:8, name:'灶台', text:'灶上煨着一罐萝卜汤，香气淡淡的，是过日子的味道。' },
+  { k:'cabinet', x:10, y:8, name:'柜子', text:'柜里是纳了一半的鞋底，一层一层，针脚密得像日子。' },
+  { k:'lamp', x:10, y:5, name:'油灯', text:'灯油只剩小半盏，王婆婆说省着点，够照着做完手里的活。' },
+  { k:'plant', x:1, y:5, name:'盆栽', text:'一盆薄荷，掐尖炒蛋，是王婆婆的拿手菜。' }
+];
+DECOR.fcH2 = [
+  { k:'table', x:4, y:4, w:3, name:'木匠案', text:'案上刨子、凿子、墨斗一字排开，木屑扫得干干净净。陈木匠说，家伙什齐整，活才齐整。' },
+  { k:'shrine', x:9, y:1, name:'佛龛', text:'龛旁挂着一幅鲁班像。木匠人家，祖师与佛，一并敬着。' },
+  { k:'bed', x:1, y:1, h:2, name:'床榻', text:'床边小凳上放着给王婆婆修的板凳，凳腿已换了新榫。' },
+  { k:'chair', x:5, y:6 },
+  { k:'cabinet', x:10, y:8, name:'料柜', text:'柜里是阴干的木料，按软硬分格。陈木匠说，木头跟人一样，得先晾干了脾气。' },
+  { k:'stove', x:1, y:8, name:'灶台', text:'灶上温着一壶粗茶，干活的人，茶比饭还金贵。' },
+  { k:'lamp', x:10, y:5, name:'油灯', text:'灯下摊着一张凳子的图样，线条是炭条画的，粗，却准。' },
+  { k:'plant', x:10, y:1, name:'盆栽', text:'窗边一盆文竹，是他婆娘生前种的，他天天浇水。' }
+];
+DECOR.fcH3 = [
+  { k:'table', x:4, y:5, w:2, name:'绣绷', text:'绣绷上是一幅未完的并蒂莲，针脚细得像春雨。刘绣娘说，绣花跟修行一样，急一针，乱一片。' },
+  { k:'shrine', x:2, y:1, name:'佛龛', text:'龛前供着一束干了的莲蓬。绣娘说，她绣莲，先敬莲。' },
+  { k:'bed', x:10, y:1, h:2, name:'床榻', text:'枕边放着顶针与线笸箩，顶针的那一枚不见了，她正为这事发愁。' },
+  { k:'chair', x:4, y:6 },
+  { k:'cabinet', x:10, y:8, name:'线柜', text:'线柜里丝线按色排着，红是红、青是青，一如她的人，清清爽爽。' },
+  { k:'stove', x:1, y:8, name:'灶台', text:'灶上坐着水，预备着染线。' },
+  { k:'lamp', x:1, y:5, name:'油灯', text:'绣娘的灯比别家亮些，她说，针脚要在灯下才认得清。' },
+  { k:'plant', x:10, y:5, name:'盆栽', text:'一盆茉莉，开了小白花，满屋都是香。' }
+];
+DECOR.sjH1 = [
+  { k:'table', x:4, y:5, w:2, name:'书案', text:'案上摊着账册与一封没写完的家信。柳先生南来北往做买卖，信却总写一半。' },
+  { k:'shrine', x:9, y:1, name:'佛龛', text:'客商的龛小，却供着清水鲜花。柳先生说，在外的人，敬佛就是敬个平安。' },
+  { k:'bed', x:1, y:1, h:2, name:'床榻', text:'床头挂着行囊，水火棍靠在墙边，是走惯了远路的人。' },
+  { k:'chair', x:5, y:6 },
+  { k:'cabinet', x:10, y:8, name:'货柜', text:'柜里几匹绸、两匣茶，是还没出手的货，码得齐整。' },
+  { k:'stove', x:10, y:4, name:'茶炉', text:'炉上煨着茶，茶香里有一股远路的尘土气。' },
+  { k:'lamp', x:1, y:8, name:'油灯', text:'灯下压着一张路引，边角都磨毛了。' },
+  { k:'plant', x:1, y:5, name:'盆栽', text:'一盆兰草，是故乡带来的，他说闻着像家里的山。' }
+];
+DECOR.sjH2 = [
+  { k:'shrine', x:2, y:1, name:'佛龛', text:'龛里供着观音，前面一碟炒豆。陶婆婆说，菩萨不挑供，挑的是心诚不诚。' },
+  { k:'bed', x:10, y:1, h:2, name:'床榻', text:'床上铺着粗布被，叠得方方正正，像块豆腐。' },
+  { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上有半碗咸菜、一壶凉茶。陶婆婆的日子，简单，却不潦草。' },
+  { k:'chair', x:4, y:6 },
+  { k:'stove', x:1, y:8, name:'灶台', text:'灶膛里煨着红薯，甜香一阵一阵往外冒。' },
+  { k:'cabinet', x:10, y:8, name:'柜子', text:'柜里是给孙子攒的布头，她说攒够了，给他做件新棉袄。' },
+  { k:'lamp', x:10, y:5, name:'油灯', text:'灯芯挑得很小，陶婆婆过日子，一分一厘都仔细。' },
+  { k:'jar', x:1, y:5, name:'陶缸', text:'缸里腌着雪里蕻，是她过冬的底气。' }
+];
+DECOR.sjH3 = [
+  { k:'bed', x:1, y:1, h:2, name:'床榻', text:'小满的床边放着一双跑鞋，鞋帮上全是泥点子，这孩子，一天要在镇里跑八趟。' },
+  { k:'table', x:5, y:5, w:2, name:'饭桌', text:'桌上留着半块桂花糕，是小满给他娘留的。' },
+  { k:'shrine', x:9, y:1, name:'佛龛', text:'小满家的龛前供着一颗糖。他说，佛也要吃甜的，才有力气保佑人。' },
+  { k:'chair', x:5, y:6 },
+  { k:'cabinet', x:10, y:8, name:'柜子', text:'柜里是小满收集的「宝贝」：一枚铜钱、三颗石子、一片好看的树叶。' },
+  { k:'stove', x:10, y:4, name:'灶台', text:'灶上煮着粥，咕嘟咕嘟，是等孩子回家的声音。' },
+  { k:'lamp', x:1, y:8, name:'油灯', text:'灯下有一本翻烂的画册，是小满的全部书房。' },
+  { k:'plant', x:10, y:1, name:'盆栽', text:'窗台上一棵小葱，是小满自己种的，宝贝得很。' }
+];
+
+var TOWNS = {
+  fucheng: { name:'福城', w:34, h:24, spawn:{ x:17, y:19 },
+    buildings:[
+      { id:'house1', x:3, y:3, w:4, h:3, roof:'#a03a24', label:'民居', interior:{ name:'福城民居', npcs:[
+          { name:'老妇人', x:3, y:3, kind:'oldwoman', robe:'#8a6d8e', trim:'#5c4660', lines:null, questRole:'fcBoxGiver' } ], items:[ {kind:'page', x:8, y:3} ] } },
+      { id:'house2', x:26, y:3, w:4, h:3, roof:'#7a4a8e', label:'民居', interior:{ name:'渔翁家', npcs:[
+          { name:'渔翁', x:8, y:3, kind:'sage', robe:'#4a6a7a', trim:'#2c4450', questRole:'fcBoxTarget', lines:null } ], items:[] } },
+      { id:'zhangzhe', x:27, y:13, w:4, h:3, roof:'#b8862e', label:'长者宅', hut:true },
+      { id:'fcH1', x:3, y:13, w:4, h:3, roof:'#5c7a3a', label:'王婆婆家', interior:{ name:'王婆婆家', npcs:[
+          { name:'王婆婆', x:3, y:3, kind:'oldwoman', robe:'#7a5c6e', trim:'#4f3a46', questRole:'fcMedGiver', lines:null },
+          { name:'玉耶女', x:8, y:3, kind:'villagerf', robe:'#e88bb0', trim:'#b05a80', questRole:'none', vigNpc:true, vigId:'yuye', lines:null } ], items:[] } },
+      { id:'fcH2', x:10, y:3, w:4, h:3, roof:'#6b4a2f', label:'陈木匠家', interior:{ name:'陈木匠家', npcs:[
+          { name:'陈木匠', x:3, y:3, kind:'villager', robe:'#6b4a2f', trim:'#3d2a18', questRole:'fcMedTarget', lines:null } ], items:[ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] } },
+      { id:'fcH3', x:20, y:16, w:4, h:3, roof:'#b05a80', label:'刘绣娘家', interior:{ name:'刘绣娘家 · 绣坊', npcs:[
+          { name:'刘绣娘', x:3, y:3, kind:'villagerf', robe:'#b05a80', trim:'#7a3a56', questRole:'fcThimbleGiver', lines:null } ], items:[] } },
+      { id:'fc_gate', x:15, y:20, w:5, h:3, roof:'#8a6f4d', label:'福城南门', townExit:true }
+    ],
+    landmarks:[],
+    npcs:[
+      { name:'福城老者', x:17, y:11, kind:'sage', robe:'#7a6a4f', trim:'#4a3b28', questRole:'letterGiver',
+        lines:[ L('福城老者','文殊菩萨正在城中说法，童子，你也是来听法的么？'), L('福城老者','听说南方善知识多得很哩，就是路远，你这双小脚，怕不怕？') ] },
+      { name:'富长者', x:28, y:16, kind:'sage', robe:'#b8862e', trim:'#7a5c1a', story:'qiongziElder', lines:null },
+      { name:'穷子', x:26, y:17, kind:'villager', robe:'#7a6a58', trim:'#4a3f30', story:'qiongzi', lines:null },
+      { name:'赵大娘', x:14, y:12, kind:'villagerf', robe:'#8e5a2e', trim:'#5c3a1a', questRole:'none',
+        lines:[ L('赵大娘','（赵大娘挎着菜篮，嗓门亮堂）今儿的菜水灵！童子，参访是大事，吃饭也是大事，两样都别耽误。') ] },
+      { name:'阿莲', x:20, y:10, kind:'girl', robe:'#e88bb0', trim:'#b05a80', questRole:'none',
+        lines:[ L('阿莲','（卖花女阿莲把花篮往你面前一送）买花供佛么？今晨的茉莉，香得正好。……不买也成，闻闻香，沾沾喜气。') ] },
+      { name:'更夫老周', x:17, y:17, kind:'sage', robe:'#4a4a5e', trim:'#2c2c3a', questRole:'none',
+        lines:[ L('更夫老周','（老周抱着梆子打盹，惊醒了）天干物燥，小心火烛——哦，是参访的童子。夜里我巡街，你巡你的心，咱俩一样。') ] },
+      { name:'须达长者', x:8, y:8, kind:'sage', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', vigNpc:true, vigId:'sudatta', lines:null },
+      { name:'维摩诘居士', x:24, y:8, kind:'sage', robe:'#e8e3f2', trim:'#b8862e', questRole:'none', vigNpc:true, vigId:'weimo', lines:null }
+    ],
+    lamps:[ {x:17,y:11,r:85}, {x:17,y:19,r:85}, {x:7,y:7,r:70}, {x:26,y:7,r:70}, {x:7,y:17,r:70}, {x:27,y:17,r:70} ]
+  },
+  shiji: { name:'市集', w:38, h:26, spawn:{ x:5, y:13 },
+    buildings:[
+      { id:'chayizhan', x:18, y:3, w:4, h:3, roof:'#2e7a7a', label:'茶棚驿站', interior:{ name:'茶棚驿站', npcs:[
+          { name:'茶博士', x:3, y:3, kind:'villager', robe:'#4a7a5c', trim:'#2c4a38', questRole:'teaRest', lines:null } ], items:[] } },
+      { id:'sjH1', x:5, y:4, w:4, h:3, roof:'#3d6ea5', label:'柳先生家', interior:{ name:'柳先生家', npcs:[
+          { name:'柳先生', x:3, y:3, kind:'sage', robe:'#4a5e7a', trim:'#2c3a4a', questRole:'none', lines:null } ], items:[ {kind:'page', x:8, y:6} ] } },
+      { id:'sjH2', x:5, y:19, w:4, h:3, roof:'#8a6d8e', label:'陶婆婆家', interior:{ name:'陶婆婆家', npcs:[
+          { name:'陶婆婆', x:3, y:3, kind:'oldwoman', robe:'#8a6d8e', trim:'#5c4660', questRole:'none', lines:null } ], items:[] } },
+      { id:'sjH3', x:29, y:19, w:4, h:3, roof:'#7a9e43', label:'小满家', interior:{ name:'小满家', npcs:[
+          { name:'小满', x:3, y:3, kind:'child', robe:'#7a9e43', trim:'#4f5e30', questRole:'none', lines:null } ], items:[] } },
+      { id:'sj_gate', x:1, y:11, w:4, h:3, roof:'#8a6f4d', label:'市集西门', townExit:true }
+    ],
+    landmarks:[
+      { id:'paifang', kind:'paifang', x:7, y:11, w:1, h:6, name:'市集牌坊', solidTiles:[[7,11],[7,16]] },
+      { id:'zhonglou', kind:'zhonglou', x:17, y:5, w:2, h:3, name:'钟楼' },
+      { id:'gulou', kind:'gulou', x:24, y:5, w:2, h:3, name:'鼓楼' },
+      { id:'stall1', kind:'stall', x:13, y:9, w:2, h:1, name:'绸缎摊', hue:'#a03a24' },
+      { id:'stall2', kind:'stall', x:26, y:9, w:2, h:1, name:'瓷器摊', hue:'#3d7ea6' },
+      { id:'stall3', kind:'stall', x:13, y:16, w:2, h:1, name:'香烛摊', hue:'#c8a028' },
+      { id:'stall4', kind:'stall', x:26, y:16, w:2, h:1, name:'果子摊', hue:'#4c8a3d' },
+      { id:'jingchuang', kind:'jingchuang', x:34, y:11, w:1, h:1, name:'陀罗尼经幢' }
+    ],
+    npcs:[
+      { name:'货郎', x:20, y:13, kind:'villager', robe:'#8e5a2e', trim:'#5c3a1a', questRole:'sjTagGiver',
+        lines:null },
+      { name:'说书人', x:22, y:15, kind:'sage', robe:'#7a4a8e', trim:'#4a2c5c', story:'baiyu', lines:null },
+      { name:'钱有余', x:14, y:10, kind:'villager', robe:'#7a6a2f', trim:'#4a3f1a', questRole:'sjScaleGiver',
+        lines:[ L('钱有余','（钱有余擦着秤杆，眼睛盯着街口）我这秤，十六两一斤，童叟无欺！谁要说它短了一钱，我跟谁急。') ] },
+      { name:'吴三娘', x:25, y:15, kind:'villagerf', robe:'#a03a24', trim:'#5c1f12', questRole:'sjScaleTarget',
+        lines:[ L('吴三娘','（吴三娘把布匹抖得哗哗响）我这布，织一寸是一寸。做买卖，先得对得起自己的手。') ] },
+      { name:'阿泉', x:33, y:13, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', questRole:'sjWaterTarget',
+        lines:[ L('阿泉','（阿泉挑着空水桶，扁担压得吱呀响）东井的水甜，西井的水浑，挑水这行，也得认水。') ] },
+      { name:'善光女', x:30, y:13, kind:'villagerf', robe:'#e8b93e', trim:'#a8842c', questRole:'none', vigNpc:true, vigId:'shanguang', lines:null },
+      { name:'阿福', x:28, y:12, kind:'villager', robe:'#5c4a3a', trim:'#33261a', questRole:'banditGiver',
+        lines:[ L('阿福','（阿福是商队的脚夫，搓着手，满脸是汗）唉，这趟货……不提了，不提了。') ] }
+    ],
+    lamps:[ {x:20,y:13,r:85}, {x:4,y:13,r:85}, {x:12,y:13,r:75}, {x:28,y:13,r:75}, {x:20,y:7,r:75}, {x:20,y:20,r:75}, {x:34,y:13,r:70} ]
+  }
+};
+function genTownTiles(tw){
+  var rows = [];
+  for (var y = 0; y < tw.h; y++){
+    var row = '';
+    for (var x = 0; x < tw.w; x++){
+      var c = '.';
+      if (x === 0 || y === 0 || x === tw.w - 1 || y === tw.h - 1) c = 'T';
+      row += c;
+    }
+    rows.push(row.split(''));
+  }
+  function rect(x, y, w, h, c){ for (var j = y; j < y + h; j++) for (var i = x; i < x + w; i++) if (rows[j] && rows[j][i] !== undefined) rows[j][i] = c; }
+  if (tw === TOWNS.fucheng){
+    rect(12, 8, 11, 7, 'P'); rect(16, 15, 3, 5, 'P'); rect(2, 10, 30, 2, 'P'); rect(17, 23, 1, 1, 'P');
+    rect(5, 6, 3, 2, ','); rect(24, 20, 4, 2, ','); rect(29, 8, 3, 2, ',');
+  } else {
+    rect(1, 12, 36, 3, 'F'); rect(15, 8, 11, 10, 'F'); rect(19, 2, 3, 22, 'F'); rect(30, 19, 5, 3, ','); rect(8, 20, 4, 2, ',');
+  }
+  tw.tiles = rows;
+}
+Object.keys(TOWNS).forEach(function(tid){
+  var tw = TOWNS[tid];
+  genTownTiles(tw);
+  tw.buildings.forEach(function(b){
+    b.doorX = b.x + (b.w >> 1);
+    b.doorY = b.y + b.h - 1;
+    if (b.interior){
+      b.interior.w = b.interior.w || 12; b.interior.h = b.interior.h || 10;
+      if (b.interior.doorX === undefined) b.interior.doorX = 6;
+      b.interior.doorY = b.interior.h - 1;
+      b.interior.decor = DECOR[b.id] || [];
+      b.interior.npcs.forEach(function(n){ n.sprite = npcSprite(n.kind, n.robe, n.trim); n.inside = b.id; });
+      b.interior.items.forEach(function(it){ it.taken = false; });
+    }
+  });
+  tw.npcs.forEach(function(n){ n.sprite = npcSprite(n.kind, n.robe, n.trim); });
+});
+function isTownWorld(){ return !!TOWNS[world]; }
+function townOf(w){ return TOWNS[w] || null; }
+function curTiles(){ var tw = townOf(world); return tw ? tw.tiles : map; }
+function curW(){ var tw = townOf(world); return tw ? tw.w : MAP_W; }
+function curH(){ var tw = townOf(world); return tw ? tw.h : MAP_H; }
+function curBuildings(){ var tw = townOf(world); return tw ? tw.buildings : BUILDINGS; }
+function curLandmarks(){ var tw = townOf(world); return tw ? tw.landmarks : LANDMARKS; }
+function buildingById(id){
+  for (var i = 0; i < BUILDINGS.length; i++) if (BUILDINGS[i].id === id) return BUILDINGS[i];
+  var ids = Object.keys(TOWNS);
+  for (var k = 0; k < ids.length; k++){
+    var bs = TOWNS[ids[k]].buildings;
+    for (var j = 0; j < bs.length; j++) if (bs[j].id === id) return bs[j];
+  }
+  return null;
+}
+function allBuildingsList(){
+  var out = BUILDINGS.slice();
+  Object.keys(TOWNS).forEach(function(tid){ TOWNS[tid].buildings.forEach(function(b){ out.push(b); }); });
+  return out;
+}
+/* 小镇新住户的日常对白（昼夜有别，经 residentTalk 记入笔记本对话页） */
+function townResidentLines(name){
+  var night = isNight();
+  if (name === '王婆婆'){
+    var a = [ L(name,'（王婆婆纳着鞋底，针脚一上一下）我这双手，纳了一辈子鞋底。陈木匠那老倔头，前儿把我晾衣的竹竿弄折了，也不来赔个不是，哼。'),
+              L(name,'不是婆婆小气。一根竹竿不值钱，我气的是那句话：他说是我自己没插牢。你说说，这叫什么话？') ];
+    a.push(night ? L(name,'天黑了，针眼看不清了。童子，夜里城外不太平，你在镇里歇下吧，镇上有灯，有人气。')
+                 : L(name,'你年纪小小就出门求法，我那孙子跟你一般大，还只知道掏鸟窝。人跟人，差的就是这颗心。'));
+    return a;
+  }
+  if (name === '陈木匠'){
+    var b = [ L(name,'（陈木匠推着刨子，木花卷成一朵朵）手艺人的活，慢工出细。催？催不得，木头有木头的性子。'),
+              L(name,'王婆婆那根晾衣竿……唉，是我借去量料，顺手折的。我这张嘴硬，赔不是的话到嘴边就拐弯，活该她生气。') ];
+    b.push(night ? L(name,'收工喽。夜里刨子歇了，耳朵倒清净，听得见自己心里那点响动。')
+                 : L(name,'新打的这条凳子，是给绣娘的。她眼睛不好，我给她把凳面加宽了，坐着稳。'));
+    return b;
+  }
+  if (name === '刘绣娘'){
+    var c = [ L(name,'（刘绣娘对着光看绣线，眼睛眯成一条缝）这幅并蒂莲，是给人家闺女出嫁绣的，误不得日子。'),
+              L(name,'就是我那枚顶针，前儿不知丢哪儿去了。没顶针，针针都扎手，唉。') ];
+    c.push(night ? L(name,'夜里绣花最伤眼，可这莲瓣就差最后几针了。灯油钱，我认了。')
+                 : L(name,'绣花先绣心。心里静，莲才开得静，你看这瓣，是不是像刚睡醒的？'));
+    return c;
+  }
+  if (name === '赵大娘'){
+    return [ L(name,'（赵大娘把菜篮换了只手）我儿子在茶棚驿站帮工，人勤快，就是嘴笨。童子你说，嘴笨的人，是不是心实？'),
+             L(name, night ? '天快黑了，我得赶着回去做饭。镇里的灯都亮起来了，这一路，不黑。' : '福城这地方，人熟、地熟，住着踏实。你参访回来，记得还从这门进来，认认门。') ];
+  }
+  if (name === '阿莲'){
+    return [ L(name,'（阿莲护着花篮，怕风吹落了花瓣）这花是清早在城外坡上采的，沾着露水呢，供佛最好。'),
+             L(name, night ? '夜里的花不卖了，留着明早供到大慈寺去。花也睡一觉，明儿才新鲜。' : '婆婆们说，买花的人家里都有喜事。你家呢？……你出门求法，就是天大的喜事。') ];
+  }
+  if (name === '更夫老周'){
+    return [ L(name,'（老周敲了敲梆子）我打更三十年，这镇里的夜，就没出过大岔子。灯油足、人心齐，夜就短。'),
+             L(name, night ? '三更喽——童子，夜里赶路，跟着灯走，有灯的地方，就有人家。' : '白日里我补觉，你别看我眯着眼，耳朵醒着呢，谁家鸡叫、谁家娃哭，我都听得见。') ];
+  }
+  if (name === '柳先生'){
+    var d = [ L(name,'（柳先生拨着算盘对货单）这趟货走到半路，遇上山雨，在驿站困了三天。做买卖的人，半辈子在路上。'),
+              L(name,'我那封家信写了三个月了，还没写完。不是没话，是话太多，不知从哪句说起。') ];
+    d.push(night ? L(name,'夜里我把货单再对一遍。在外头，账清，心才清。')
+                 : L(name,'市集上消息灵通。北边山道近来不太平，商队都绕着走，你夜里莫往那边去。'));
+    return d;
+  }
+  if (name === '陶婆婆'){
+    var e = [ L(name,'（陶婆婆择着菜，择得慢，择得净）人老了，活计就慢了，可慢有慢的好处：择菜的时候，能想想年轻时候的事。'),
+              L(name,'我那孙子在外做工，年年说回来，年年没回来。我给他攒的布头，够做两件棉袄了。') ];
+    e.push(night ? L(name,'天黑了，我这眼就花了。童子，你年轻，眼睛亮，替婆婆看看，今晚的月亮圆不圆？')
+                 : L(name,'灶上煨了红薯，你走时带一个。路上饿了，甜一甜嘴，出门人的苦，甜一口是一口。'));
+    return e;
+  }
+  if (name === '小满'){
+    return [ L(name,'（小满跑得满头汗，怀里抱着个纸包）我替东头张婶送针线，西头李伯送膏药，一天跑八趟，腿都细了！'),
+             L(name, night ? '天黑我就不出门了。娘说，夜里有会发光的坏东西，专等小孩子……你见过吗？真有吗？' : '哥哥，你从城门外头来，外头好玩吗？等我长大了，我也要出去，走得比你还远！') ];
+  }
+  if (name === '钱有余'){
+    return [ L(name,'（钱有余把秤砣擦了又擦）我这人，钱上精，心不精。一杆秤，用了二十年，星子都磨平了，可它没短过谁一钱。'),
+             L(name, night ? '收摊了收摊了。钟楼一响，各回各家，钱这东西，赚不完的。' : '吴三娘那布是好布，就是脾气跟我一样，犟。') ];
+  }
+  if (name === '吴三娘'){
+    return [ L(name,'（吴三娘量着布，手起尺落）我织的布，一匹是一匹，谁也别想在我这儿讨便宜，我也不占谁便宜。'),
+             L(name, night ? '夜里织布，梭子声陪着我。一个人过日子，也得把日子过出响动来。' : '钱有余那秤……哼，前儿的事，我还记着呢。') ];
+  }
+  if (name === '阿泉'){
+    return [ L(name,'（阿泉歇下担子，捶了捶腰）茶棚驿站一天用八担水，都是我一担一担挑的。肩上的茧，就是我的功名。'),
+             L(name, night ? '最后一担水挑完喽。夜里的井水凉，映着月亮，像面镜子。' : '挑水要诀：步子稳，桶不晃，心不急。三样齐了，水一滴不洒。跟你们修行，怕是一个理。') ];
+  }
+  if (name === '阿福'){
+    return [ L(name,'（阿福蹲在墙根，抱着头）商队在南山道上叫山贼劫了，人扣在石窟洞口……我跑出来报信，腿都跑断了。'),
+             L(name,'童子，你是有本事的。求你去南山看看吧，过了南河往西，石窟就在山脚下。贼首凶得很，你可千万小心。') ];
+  }
+  if (name === '悅頭檀王'){
+    var kg = [ L(name,'（国王坐在王座上，案头的春猎文书压了很久）朕治这鹿苑之地，靠的不是弓马，是一个「理」字。谁对谁错，朕要听当面说清。'),
+               L(name,'宫后就是鹿苑山。朕的祖辈与鹿群约过：人不入山猎，鹿不下山扰田。这约，老了，可还没废。') ];
+    kg.push(night ? L(name,'夜里批文书，眼睛花。朕这王座坐得久了，倒羡慕山里那些自在的生灵。')
+                  : L(name,'小师父远来，宫里粗茶淡饭，莫嫌。山里的事，你若知道什么，尽管对朕直说。'));
+    return kg;
+  }
+  if (name === '国王夫人'){
+    var qu = [ L(name,'（国王夫人望着屏风上的鹿苑山水）我自小就喜欢鹿，宫里绣的、画的，都是鹿。活生生的鹿，我却只在图上见过。'),
+               L(name,'王上说我心软。可心软有什么不好？这宫里，硬的东西太多了。') ];
+    qu.push(night ? L(name,'昨儿夜里睡得沉，今儿精神好。宫里的夜，静得能听见苑里鹿叫，你听，是不是？')
+                  : L(name,'小师父，你见过真鹿么？九色鹿……世上真有那样的鹿么？'));
+    return qu;
+  }
+  if (name === '苦行外道'){
+    return [ L(name,'（苦行外道瘦得只剩一把骨头，盘坐在石床上，眼睛却亮）我断食三年了。身子是债主，饿它一分，债就少一分。等债还清了，我就解脱了。'),
+             L(name,'你们佛家讲中道？哼，苦都不肯吃，要什么解脱。……不过，你这娃娃眼神干净，我不讨厌。坐，听听洞里的水声，它比我的道理好听。') ];
+  }
+  if (name === '断见外道'){
+    return [ L(name,'（断见外道摊着手，语气轻快）人死如灯灭，哪有什么来世？我劝你，趁活着，多看看花，多喝喝茶，别替死后的事发愁。'),
+             L(name,'你说因果？我说偶然。种子落哪儿是偶然，长不长是偶然，你我今日说话，也是偶然。偶然有什么不好？偶然才自在。') ];
+  }
+  if (name === '乐行外道'){
+    return [ L(name,'（乐行外道正烤着一串野果，笑呵呵地递你一颗）修行修行，把脸修苦了，那是修错了。我这一门，讲的是顺天应命、乐在其中。'),
+             L(name,'苦行那老哥断食，我烤果子，我俩吵了一辈子，谁也没说服谁。可这洞里，少了谁都不行，你说怪不怪？') ];
+  }
+  if (name === '占星外道'){
+    return [ L(name,'（占星外道仰着头，洞顶只有一线天光）我看星五十年了。人的命，七分在星，三分在己。那三分，够你走很远了。'),
+             L(name,'你头顶那颗星，近来亮得很，是文曲的伴星。出门求学的人，带着它，迷不了路。') ];
+  }
+  if (name === '拜火外道'){
+    return [ L(name,'（拜火外道往火塘里添了一根柴，火苗蹿起来，照亮他的脸）这塘火，我师父的师父点起来的，传到我手上，一百多年没熄过。'),
+             L(name,'火不骗人：你给它柴，它给你光；你给它水，它就灭。世上的道理，要是都像火这么直，就好了。') ];
+  }
+  if (name === '蟹将'){
+    return [ L(name,'（蟹将横着挪了两步，钳子抱拳）俺是龙宫的蟹将，管着宫墙巡哨。走路横着走，是俺们这一族的老规矩，不是没礼貌。'),
+             L(name, night ? '夜里宫里更静，珍珠灯一盏盏亮着，像海底落了星星。俺巡夜三百年，没睡过一个整觉，也不困。' : '龙女娘娘的居所在西南角，她喜静，你们说话轻些。宝库在殿北，龙王有令，无诏不得近。') ];
+  }
+  if (name === '珊瑚婆婆'){
+    return [ L(name,'（珊瑚婆婆坐在礁石上，慢慢梳着一头银发）我在龙宫住了九百年了，看着小龙女长成大姑娘，看着经函一函一函落灰。'),
+             L(name, night ? '海底的夜，是蓝的。鱼睡了，虾睡了，只有经库的宝光还醒着，替龙王守着那一库字。' : '龙女那孩子，心善。她那颗明珠，是她娘留给她的，她肯送人，是真把你当了自己人。') ];
+  }
+  return null;
+}
+
+/* ---------- 照明：石灯、灯柱、灯塔（入夜自动亮起，灯下有光晕；不改变怪物安全区规矩） ---------- */
+var LAMPS = [];
+(function(){
+  function addLamp(x, y, w, r, kind){ LAMPS.push({ x:x, y:y, world:w, r:r, kind:kind || 'stone' }); }
+  addLamp(29, 47, 'out', 95, 'stone');     /* 福城镇口 */
+  addLamp(143, 52, 'out', 95, 'stone');    /* 市集镇口 */
+  addLamp(169, 54, 'out', 95, 'post');      /* 东海渡口 */
+  addLamp(17, 39, 'out', 90, 'post');       /* 大慈寺门前 */
+  addLamp(66, 45, 'out', 85, 'stone');      /* 胜光城口 */
+  addLamp(66, 9, 'out', 85, 'stone');       /* 出生城口 */
+  addLamp(152, 13, 'out', 85, 'stone');     /* 书院门前 */
+  addLamp(90, 75, 'out', 85, 'stone');      /* 湖桥西头 */
+  addLamp(119, 71, 'out', 85, 'post');      /* 潮音寺前 */
+  addLamp(26, 70, 'out', 80, 'stone');      /* 药庐门前 */
+  addLamp(82, 33, 'out', 80, 'stone');      /* 精舍门前 */
+  addLamp(42, 27, 'out', 85, 'stone');      /* 王城旧地 */
+  addLamp(171, 43, 'out', 165, 'light');    /* 海边灯塔 */
+  TOWERS.forEach(function(t){ addLamp(t.x + 1, t.y + 1, 'out', 78, 'stone'); });   /* 诸塔之侧 */
+  Object.keys(TOWNS).forEach(function(tid){ TOWNS[tid].lamps.forEach(function(l){ addLamp(l.x, l.y, tid, l.r, 'stone'); }); });
+})();
+
+/* ================================================================
+   旅途小品：散在各场景的小段剧情（相遇、对白、小事），篇幅短、量多。
+   有佛典出处的在日记里标注出处；纯衔接小品注明「本作小品」。
+   不计入五十三参，不挡主线，谈完即记入日记（vigState 随存档保存）。
+   ================================================================ */
+var SPR_CROW = makeSprite([
+"................",
+"......kk........",
+".....kkkkk......",
+"....kkkkkkky....",
+"...kkkkkkkk.....",
+"..kkkkkkk.......",
+"...kk.kk........",
+"...k...k........"], { k:'#3a3f4a', y:'#e8b93e' }, 16, 8);
+var SPR_RABBIT = makeSprite([
+"....w....w......",
+"....w....w......",
+"....w....w......",
+"...wwwwwwww.....",
+"..wwwwwwwwww....",
+"..wewwwwwww.....",
+"...wwwwwwww.....",
+"....w....w......"], { w:'#e8e3da', e:'#4a4438' }, 16, 8);
+var VIGNETTES = [
+  { id:'heshen', name:'河神', x:70, y:108, kind:'sage', robe:'#3d7ea6', trim:'#bfe0f2', title:'南河河神',
+    lines:[ L('河神','（水声里立起一位老者，衣袍带着水光，须发皆白）我是这条河的河神，守了这水八百年了。'),
+            L('河神','这河自北山来，浇了田，过了市，入了泽，又归海。人在河边做的事，河都记得：谁汲水，谁放生，谁往水里倒脏东西。'),
+            L('河神','小师父，你此去参访，见山见水。记住：水不争，什么都让，什么也都到了。你那颗心，学学水。') ],
+    post:[ L('河神','（河神立在水光里，向你点点头）去吧。河在这儿等你回来，还走这一条路。') ],
+    diary:'南河边遇河神：守水八百年，言水不争而无所不至，劝以水喻心。此为本作小品，无经据，聊寄水边之思。' },
+  { id:'mozhuan', name:'磨砖老僧', x:152, y:21, kind:'monk', robe:'#8a8172', trim:'#5c564a', title:'磨砖作镜',
+    lines:[ L('磨砖老僧','（老僧蹲在溪边，拿着一块砖，在石头上一下一下地磨，神情专注。你站了半天，他头也不抬）'),
+            L('善财','老师父，您磨砖做什么？'),
+            L('磨砖老僧','作镜子。磨光了，好照脸。'),
+            L('善财','砖头……磨得成镜子么？'),
+            L('磨砖老僧','（老僧抬起头，笑了）磨砖既不成镜，坐禅又岂能成佛？我磨的不是砖，是给过路人看的：法不在形上死守，在心上活转。') ],
+    post:[ L('磨砖老僧','（老僧还在磨砖，一下，一下）去吧。记住，镜不在砖里，佛不在坐里。') ],
+    diary:'溪边遇磨砖老僧：磨砖作镜，点破「坐禅成佛」之执。此为禅门公案（怀让磨砖），出《景德传灯录》。' },
+  { id:'yehu', name:'野狐老僧', x:122, y:28, kind:'monk', robe:'#6e675c', trim:'#4a4438', title:'百丈野狐',
+    lines:[ L('野狐老僧','（林间一位老僧，眉毛雪白，眼神却有一点说不清的滞。他见你来，先合了掌）小师父，老僧有一句话，压了五百年了。'),
+            L('野狐老僧','当年有人问：大修行人，还落因果么？我答：不落因果。就这一句，我堕了五百年的野狐身。后来遇着明白人，改答：不昧因果。当下脱了狐身。'),
+            L('野狐老僧','一字之差，天地之别。你们后生说话、发愿，都当心：差之毫厘，谬以千里。') ],
+    post:[ L('野狐老僧','（老僧望着林深处）不昧因果……老僧这五百年，不冤。') ],
+    diary:'林间遇野狐老僧：自述因「不落因果」一语堕狐身五百年，改「不昧因果」乃脱。出《无门关》百丈野狐公案。' },
+  { id:'mihouwang', name:'猕猴王', x:105, y:68, kind:'monkey', title:'猕猴王作桥',
+    lines:[ L('猕猴王','（一只老猕猴蹲在枝上，背上有一道旧疤。它竟口吐人言）小师父，你看我背上这道疤。'),
+            L('猕猴王','当年猎人围山，我的猴群困在绝壁。我爬上大树，身子搭在两崖之间，让五百只猴子踩着我的背过去。最后一个过去，我也力竭了，疤就是那时落的。'),
+            L('猕猴王','它们如今在山那边安居。我老了，守着这棵树。桥这东西，自己过不去，才成得了桥——你说，是不是这个理？') ],
+    post:[ L('猕猴王','（老猕猴闭目养神，尾巴轻轻晃）去吧。愿你这一路，也有人替你搭桥，你也替人搭桥。') ],
+    diary:'林间遇猕猴王：自述以身作桥、救群猴脱猎围，背疤为记。出《六度集经》猕猴王本生。' },
+  { id:'tuwang', name:'兔王', x:58, y:110, kind:'rabbit', title:'兔王舍身',
+    lines:[ L('兔王','（草地上一只大白兔，眼睛红得像两颗玛瑙。它望着你，竟不逃）小师父，我认得有缘人。你坐下，我给你讲个旧事。'),
+            L('兔王','荒年里，我与水獭、豺、猕猴结伴修行，约好有客来，各以食供养。后来真来了一位婆罗门，水獭献鱼，豺献乳酪，猕猴献果，独我这吃草的，什么也拿不出。'),
+            L('兔王','我想：我这身肉，也是食。便抖落身上的草屑，跳进了火里。火，却烧不着我——那婆罗门是天帝变的，他把我抱起来，在月亮上画了一只兔子。所以你们抬头看月，月里那团影，就是我。') ],
+    post:[ L('兔王','（兔王低头吃草，慢条斯理）月里那只兔子，至今还在。你们人抬头，我低头，是一回事。') ],
+    diary:'南泽草地遇兔王：自述荒年舍身投火供客，天帝感之，画兔于月。出《六度集经》兔本生。' },
+  { id:'chalao', name:'茶摊老妪', x:18, y:62, kind:'oldwoman', robe:'#7a5c6e', trim:'#4f3a46', title:'路边茶摊',
+    lines:[ L('茶摊老妪','（山道边一间茶摊，老妪掀开锅盖，白气腾起来）小师父，歇歇脚。我的茶不收钱，收故事：喝一碗，说一件你路上见的事。'),
+            L('茶摊老妪','（听你说了几句参访的事，她笑得眼睛眯成线）好，好。你这故事，值三碗茶。再喝一碗，替我带句话给山那边的老姐妹：就说我好着呢，摊子还支着。') ],
+    post:[ L('茶摊老妪','（老妪往灶里添了把柴）去吧。故事攒够了，我这摊子，也算没白支。') ],
+    diary:'山道茶摊：老妪以茶换故事，言语温厚。此为本作小品，无经据，是旅途的人间烟火。' },
+  { id:'yinzi', name:'南山隐者', x:24, y:113, kind:'sage', robe:'#5c6e46', trim:'#3a4a2c', title:'南山隐者',
+    lines:[ L('南山隐者','（一位隐者坐在石上，对着一盘没下完的棋，棋盘上落满了松针）坐。对弈么？我等对手，等了三年了。'),
+            L('南山隐者','（下了几子，他忽然把棋一推，笑了）罢了。棋是死的，人是活的，我等了三年，等的不是对手，是个肯坐下来的人。你肯坐，这盘棋，就下完了。') ],
+    post:[ L('南山隐者','（隐者收拾棋子，一颗一颗，像在数日子）去吧。肯坐下来的人，走到哪儿，都不算赶路。') ],
+    diary:'南山遇隐者对弈：言等三年等的不是对手，是肯坐下来的人。此为本作小品，无经据。' },
+  { id:'shanyou', name:'善友太子', x:167, y:55, kind:'sage', robe:'#b8862e', trim:'#7a5c1a', title:'善友太子入海求宝', page:1,
+    lines:[ L('善友太子','（渡口边立着一位衣着华贵的年轻人，望着海，神色平静。他自称是邻国太子，名善友）小师父，你可听过入海求宝的事？那是我亲身走过的。'),
+            L('善友太子','我与弟弟恶友入海求如意珠。珠得着了，归途船破，恶友起了贪心，刺瞎我的眼，把我丢在岸边，自己献珠邀功去了。'),
+            L('善友太子','我盲着眼，给人牧牛、弹琴，一路讨回国。真相大白那日，父王要杀恶友，我替他求了情：眼是我失的，仇若再结，这账就没完了。我的眼，后来也复明了——不是药，是心先明了。') ],
+    post:[ L('善友太子','（善友太子望着海）海能载宝，也能载人心的善恶。同一条船出海，回来的是什么，看各人装的是什么。') ],
+    diary:'渡口遇善友太子：自述与恶友入海求宝、被刺目弃岸、牧牛弹琴归国、替恶友求情、双目复明。出《贤愚经·善友太子入海品》。' },
+  { id:'shanzi', name:'睒子', x:40, y:90, kind:'child', robe:'#7a9e43', trim:'#4f5e30', title:'睒子至孝', page:1,
+    lines:[ L('睒子','（林间一个少年，提着水罐，衣着朴素，眼睛清亮。他说他叫睒子，与盲父母住在山里）我爹娘眼睛看不见，山里吃水、吃果，都是我一双手。'),
+            L('睒子','有一回我到溪边汲水，国王打猎，箭射野鹿，误中了我。我倒下时只喊了一句：我死了，我那盲父母，谁来养活？'),
+            L('睒子','国王听了，亲自扶我回草庐，向我父母请罪。我的孝心感动了天神，降下药汁，我又活了过来。如今我还在这山里，你路过，替我向山外的人问声好：孝这件事，不难，难的是一天天。') ],
+    post:[ L('睒子','（睒子提着水罐往林深处走）水满了，爹娘还等着呢。') ],
+    diary:'山林遇睒子：侍奉盲父母，汲水时被国王误射，孝感天神，复活还山。出《佛说睒子经》。' },
+  { id:'sudana', name:'须大拏太子', x:60, y:58, kind:'sage', robe:'#e8e3f2', trim:'#b8862e', title:'须大拏太子', page:1,
+    lines:[ L('须大拏太子','（林边一位白衣人，气度安然，自称须大拏）小师父，我这一生，只学会一件事：给。'),
+            L('须大拏太子','为一国求雨的白象，我给了邻国；父王怒我，把我流放山中。路上，婆罗门来讨马，我给马；讨车，我给车；到了山里，又有人来讨我的儿女作奴，我含着泪，也给了。'),
+            L('须大拏太子','最后连妻子，也有人来讨——那是天帝来试我的。他把儿女妻子一一送回，说：你的布施，到了头了，天地都动容了。给到无可给，剩下的，才是真心。') ],
+    post:[ L('须大拏太子','（太子望着山林）我如今在山里清修。给出去的东西，我一样也不想，只愿天下人，少些匮乏。') ],
+    diary:'山林遇须大拏太子：布施白象、马车、儿女、妻子，给至无可给，天帝送还，点题布施波罗蜜。出《太子须大拏经》。' },
+  { id:'cili', name:'慈力王', x:52, y:63, kind:'king', robe:'#8e2f22', trim:'#e8b93e', title:'慈力王施血', page:1,
+    lines:[ L('慈力王','（一位王者立在暮色里，手臂上有一道旧痕。他说他是慈力王）小师父，你可知，血也能布施么？'),
+            L('慈力王','那年国中疫起，五个夜叉化作人来，说：我们不吃五谷，只饮人血，吃了，疫就退。我召他们入宫，刺臂出血，满碗与饮：一碗不够，五碗。'),
+            L('慈力王','（他卷起袖子，痕迹宛然）他们问我，可悔？我答：我以血救一国人，又救你们五个脱了食人之业，这账，怎么算都是赚的。夜叉感化，疫病遂平。血流出去，心，反而满了。') ],
+    post:[ L('慈力王','（慈力王放下衣袖）舍身这件事，莫学我的形，要学我的意：意在利人，就不疼了。') ],
+    diary:'王宫外遇慈力王：夜叉索血，王刺臂与饮，五碗济疫，夜叉感化。出《贤愚经·慈力王血施品》。按：与北山道一滴血之抉择，一舍一护，理出一源。' },
+  { id:'changti', name:'常啼菩萨', x:88, y:44, kind:'bodhi', robe:'#7a4a8e', trim:'#e8b93e', title:'常啼菩萨求法', page:1,
+    lines:[ L('常啼菩萨','（道旁一位菩萨，衣衫敝旧，眼中却有光。他自称常啼）小师父，你也是南行求法的么？我这一路，是哭着走过来的。'),
+            L('常啼菩萨','我为求般若，卖身、卖血、卖骨髓，凑钱供养法师。有人笑我痴：法是无价的，你拿命换，值么？我说：命是无常的，法是常的，拿无常换常，天下还有比这更值的买卖么？'),
+            L('常啼菩萨','你此去参访五十三位善知识，路远，莫怕。求法的心一哭出来，十方诸佛，都听得见。') ],
+    post:[ L('常啼菩萨','（常啼菩萨整一整敝衣，又上路了）哭着走，也是走。走着走着，就到了。') ],
+    diary:'道旁遇常啼菩萨：卖身卖血求般若，言以无常之命换常住之法。出《道行般若经》常啼品一系。与善财南行求法，正相呼应。' },
+  { id:'liuya', name:'六牙象王', x:16, y:96, kind:'elephant', title:'六牙白象王', page:1,
+    lines:[ L('六牙象王','（林深处，一头白象缓步而出，生着六支长牙，白得像月亮。它竟口吐人言）小师父，莫怕，我不伤人。'),
+            L('六牙象王','王后梦见六牙白象，国王悬赏我的牙。猎人披上袈裟，伏在草里——我认得那是出家人的衣，便不忍伤他，任他近前。'),
+            L('六牙象王','他要牙，我自己把牙在树上折断，交到他手里，血，我忍着。他抱着牙哭了。你问我恨不恨？我若恨他，我这六牙，长着也是白长。') ],
+    post:[ L('六牙象王','（象王转身入林，白影渐渐没进绿里）袈裟是慈悲的衣，穿它的人、望它的人，都当得起这份慈悲。') ],
+    diary:'山林遇六牙白象王：猎人披袈裟伏杀，象王自拔六牙与之，不伤猎人。呈现克制，只记其事。出本生系统六牙象王事（《六度集经》等）。' },
+  { id:'guiwang', name:'龟王', x:166, y:61, kind:'turtle', title:'龟王渡海', page:1,
+    lines:[ L('龟王','（岸边一只大龟，甲纹如地图，慢慢抬起头来）小师父，我驮过人渡海，你信不信？'),
+            L('龟王','那年一船商人遇难，抱着浮木在海里漂。我游过去，把他们一个个驮上我的背，送到岸边。最后一个商人上了岸，回头对我说了声谢，我这心里，比海还宽。'),
+            L('龟王','方才那只受伤的小龟，是我的孙儿辈。多谢你替它敷药。我们龟族记恩，记得久——我们活得久，恩，也记得久。') ],
+    post:[ L('龟王','（龟王缓缓爬向水边）海再大，也是一步一步游过去的。你的路，也是。') ],
+    diary:'渡口遇龟王：自述驮商人渡海本事；受伤海龟是其孙儿辈，彼此相接。出《六度集经》龟王本生。' },
+  { id:'modengjia', name:'摩登伽女', x:64, y:110, kind:'woman', robe:'#e88bb0', trim:'#b05a80', title:'摩登伽女', page:1,
+    lines:[ L('摩登伽女','（河边一位女子，提着水罐，神色明净。她说她叫摩登伽）小师父，你渴么？这罐水，是刚从河里汲的，干净。'),
+            L('摩登伽女','当年阿难尊者向我乞水，我母亲以咒术迷他，是佛亲自把我度了出来。我从前以为，爱是把人留住；如今才懂，度，才是真的爱。'),
+            L('摩登伽女','我如今在河边住，谁来汲水，我都替他扶罐。佛当年没有嫌我的出身，你说，这世上的人，还有谁是不可度的呢？') ],
+    post:[ L('摩登伽女','（她把水罐稳稳顶在头上）去吧。渴了，就回来喝水。') ],
+    diary:'南河边遇摩登伽女：自述阿难乞水、其母以咒迷人、佛亲度母女出家的始末。出《摩登伽女经》一系。' },
+  { id:'huacheng', name:'导师', x:96, y:58, kind:'sage', robe:'#5c6e46', trim:'#3a4a2c', title:'化城歇脚', page:1,
+    lines:[ L('导师','（长路中间一处茶亭，一位导师模样的人招手叫你）走累了？坐，喝口水。前面还有很远呢，是不是有点想回头了？'),
+            L('导师','我跟你说个旧事：一队人去寻宝，路远地险，走到半途，都说走不动了。导师便在前头化出一座城：有墙、有市、有热饭。众人进城歇够了，导师把城一收，说：宝还在前头，歇够了，走吧。'),
+            L('导师','那城是假的，歇过来的力气，是真的。你这一路参访，累了就歇，歇了再走——莫把歇脚的城，当成到头的家。') ],
+    post:[ L('导师','（导师替你续上水）去吧。宝山不远，就怕人把半路当了归宿。') ],
+    diary:'长途歇脚点遇导师讲化城：导师化城与人暂歇，歇后再行寻宝，莫以化城为家。出《法华经·化城喻品》。' },
+  { id:'sudatta', npc:true, name:'须达长者', title:'须达买园', page:1,
+    lines:[ L('须达长者','（福城中一位富而仁厚的长者，正与人说着一桩旧事）小师父，你可知道祇园精舍是怎么来的？那是我买下来的。'),
+            L('须达长者','我为佛寻建精舍之地，看中太子的祇陀园。太子戏言：拿金子铺满园地，便卖给你。我当真回家，载金来铺，一寸一寸，铺到只剩树下几处。'),
+            L('须达长者','太子被这诚意动了，说：地归你，树归我，咱俩同建。于是园叫祇树，院叫给孤独园——给孤独，是我。我这一生散财无数，唯独这一次，觉得金子花得最响。') ],
+    post:[ L('须达长者','（须达长者望着街市）钱这东西，攥着是铜臭，散对了地方，是香的。') ],
+    diary:'福城遇须达长者：自述以金铺地买祇陀园、太子感其诚共建精舍的始末。出《贤愚经》须达起精舍品一系。' },
+  { id:'weimo', npc:true, name:'维摩诘居士', title:'维摩诘问疾', page:1,
+    lines:[ L('维摩诘居士','（福城一户人家的方丈室里，老居士维摩诘卧病在榻。文殊师利菩萨奉佛命来问疾，善财在门边旁听）'),
+            L('文殊菩萨','居士是病，起于何时？何时当差？'),
+            L('维摩诘居士','从痴有爱，则我病生；以一切众生病，是故我病。若一切众生病灭，则我病灭。菩萨为众生故入生死，有生死则有病。'),
+            L('文殊菩萨','居士此室，何以空无侍者？'),
+            L('维摩诘居士','诸佛国土，亦复皆空。又问空室，莫问我病——这间丈室，容得下狮子之座，也容得下十方来客。善财，你在门口听，可是也听出一身病来？病不在身，在心，心净则无病可问。') ],
+    post:[ L('维摩诘居士','（维摩诘居士闭目养神）问疾的话，方才都说完了。去吧，莫把无病，说成有病。') ],
+    diary:'福城旁听维摩诘问疾：文殊问疾，维摩诘答以众生病故我病、丈室虽空容纳十方。善财旁听请益，不改经中问答主从。出《维摩诘所说经·文殊师利问疾品》。' },
+  { id:'yuye', npc:true, name:'玉耶女', title:'玉耶女闻镜喻', page:1,
+    lines:[ L('玉耶女','（屋里一位年轻妇人，正对镜理妆，见了你，神色有些倨傲，又有些茫然。她自称玉耶）你说，我美么？满城的人，都说我美。'),
+            L('玉耶女','前日有位尊者来，对我说：镜里的人会老，镜外的心若不修，老得更快。他说了十事：心怀谄曲、口出恶言、不敬长辈……我听完，一夜没睡。'),
+            L('玉耶女','今早我把镜子收起来了。不是不用，是想先照照心里那一面。你既是修行人，替我带句话给尊者：玉耶记下了，从侍奉翁婆、和颜待人做起。') ],
+    post:[ L('玉耶女','（玉耶女把镜子轻轻放回匣中）镜子照脸，心照自己。往后，我两面都照。') ],
+    diary:'民居遇玉耶女：自述尊者以镜喻说十事、自省收镜、愿从侍亲待人做起。出《玉耶女经》。' },
+  { id:'anguli', npc:true, name:'指鬘外道', title:'指鬘得度', page:1,
+    lines:[ L('指鬘外道','（洞中角落，坐着一个披头散发的人，颈间挂着一串干枯的指骨，目光却异常平静。他先开了口）莫怕。这一串指头，是我从前造的业；我留着它，是记着，不是炫耀。'),
+            L('指鬘外道','我从前受了邪师的话，以为杀满千人、取指作鬘，便能生天。杀到九百九十九，村村躲我，我竟追起自己的母亲——那时，佛来了，缓缓地走。我拼命追，怎么也追不上。'),
+            L('指鬘外道','佛说：我已经停了，你还没停。我一下子愣住，刀就落了地。是啊，跑的人是我，停不下来的，也是我。如今我在这洞里静坐，把每一个指头，都当作一句忏悔来数。') ],
+    post:[ L('指鬘外道','（他低头拨着指鬘，声音很轻）追不上的，原来是自己。你走你的路，莫学我，走到九百九十九，才停下来。') ],
+    diary:'南山石窟遇指鬘外道：自述受邪师惑杀人取指、追佛不及、闻「我已停、你未停」而弃刀得度。呈现克制，只记其悔。出《央掘魔罗经》系统。' },
+  { id:'xueshan', npc:true, name:'雪山童子', title:'雪山童子舍身求半偈', page:1,
+    lines:[ L('雪山童子','（洞中一位童子，衣衫单薄，目光灼灼。他说他是雪山里求法的童子）小师父，你可听过半句偈子，值得拿命换的么？'),
+            L('雪山童子','那罗刹在崖上念：「诸行无常，是生灭法。」只半偈，下半句，他要拿我的身子换。我把后半句记在石上、树上、路上——「生灭灭已，寂灭为乐」——然后纵身跳了下去。'),
+            L('雪山童子','半空里，罗刹现了帝释的真身，把我稳稳接住。他说：我试的不是你的胆，是你求法的真心。法这东西，轻飘飘半张纸，沉甸甸一条命，端的看人怎么捧。') ],
+    post:[ L('雪山童子','（童子摩挲着洞壁上刻的偈子）偈子我刻在这儿了。来的人看得见，就不算白跳那一回。') ],
+    diary:'南山石窟遇雪山童子：自述为罗刹半偈舍身、帝释现身接住的本事。出《大般涅槃经》雪山童子事。' },
+  { id:'guizimu', npc:true, name:'鬼子母', title:'鬼子母失子知痛', page:1,
+    lines:[ L('鬼子母','（佛殿侧廊，一位妇人抱着一个孩子，神色慈和。殿里的人说，她就是鬼子母）小师父，你可知道，我从前是吃孩子的？'),
+            L('鬼子母','我有一千个孩子，最疼的是最小的一个。佛把他收进钵里，我找遍天地，急得发狂。佛问我：你失一个就痛成这样，那些被你吃掉孩子的母亲，痛不痛？'),
+            L('鬼子母','我一下子就哭了。如今我守在寺里，谁家孩子病了、丢了，来寻我，我帮着找、帮着护。吃过的，我还不清；护着的，我一天一天还。') ],
+    post:[ L('鬼子母','（鬼子母轻轻拍着怀里的孩子）孩子睡了。天下做母亲的心，都是一样的。') ],
+    diary:'大慈寺遇鬼子母：自述失幼子而知天下母亲之痛、皈依护法的始末。出《鬼子母经》一系。' },
+  { id:'zhouli', npc:true, name:'周利槃特', title:'拂尘除垢', page:1,
+    lines:[ L('周利槃特','（精舍廊下，一位比丘拿着扫帚，慢慢地扫，神情专注。他有些不好意思地笑笑）我叫周利槃特。我笨，一句偈，记三个月也记不住，同门都笑我。'),
+            L('周利槃特','佛没有笑我。他叫我扫地，只念四个字：拂尘，除垢。我就天天扫，天天念。扫着扫着，忽然想通了：尘不在地上，在心里；垢除了，地净，心也净。'),
+            L('周利槃特','（他把扫帚抱在怀里）小师父，莫嫌法门小。门小，进去的，也是大天地。') ],
+    post:[ L('周利槃特','（他又低头扫起地来，一帚一帚，很稳）拂尘，除垢。拂尘，除垢。') ],
+    diary:'精舍遇周利槃特：自述愚笨难记偈、奉佛命扫地念「拂尘除垢」而得悟。出律藏、阿含系统周利槃特事。' },
+  { id:'shanguang', npc:true, name:'善光女', title:'善光女对王问', page:1,
+    lines:[ L('善光女','（市集上一位贫家女子，衣着整洁，笑意盈盈。她自称善光）小师父，你说怪不怪：我家最穷，日子却过得最亮堂。'),
+            L('善光女','波斯匿王听说了，把我叫去问：你家凭什么日兴？我说：凭三样——敬父母，信三宝，遇人有难，搭把手。钱没有，理不亏，日子就自己亮起来了。'),
+            L('善光女','王听了，赏了我许多东西，我分了一半给巷子里的邻居。光这东西，分出去，才更亮；攥在手里，就灭了。') ],
+    post:[ L('善光女','（善光女提着菜篮往家走）日子是过出来的，不是愁出来的。') ],
+    diary:'市集遇善光女：自述波斯匿王问贫家日兴之故，答以敬亲、信三宝、助人三分。出《增一阿含》善光品一系。' }
+];
+var SPR_ELEPHANT = makeSprite([
+"................",
+"....gggg........",
+"..gggggggg......",
+".gggggggggg.....",
+".gegggggggt.....",
+".gggggggggg.....",
+"..gg..gg..g.....",
+"..g....g..g....."], { g:'#9aa0a8', e:'#3a3f4a', t:'#e8e3da' }, 16, 8);
+function vigSprite(v){
+  if (v._spr) return v._spr;
+  if (v.kind === 'monkey') v._spr = SPR_MONKEY;
+  else if (v.kind === 'rabbit') v._spr = SPR_RABBIT;
+  else if (v.kind === 'elephant') v._spr = SPR_ELEPHANT;
+  else if (v.kind === 'turtle') v._spr = SPR_TURTLE;
+  else v._spr = npcSprite(v.kind, v.robe, v.trim);
+  return v._spr;
+}
+function vignetteTalk(n){
+  var v = null;
+  VIGNETTES.forEach(function(x){ if (x.id === n.vigId) v = x; });
+  if (!v) return;
+  if (vigState[v.id]){ openDialog(v.post); return; }
+  openDialog(v.lines, function(){
+    vigState[v.id] = 1;
+    diary(v.diary);
+    if (v.page) gainItem('page', v.page);
+    toast('日记记下了：' + v.title, 2600);
+  });
+}
+/* 海龟疗伤：东海渡口岸边，一只前肢受伤的海龟（疗伤、送它回水，不杀生） */
+function turtleTalk(){
+  var q = questById('turtle');
+  if (!q) return;
+  if (q.state === 'idle'){
+    openDialog(q.accept, function(){ q.state = 'active'; diary('接下小任务「海龟疗伤」：替受伤的海龟敷甘草两株，送它回水。'); toast('新任务：海龟疗伤'); });
+    return;
+  }
+  if (q.state === 'active'){
+    if (inv.herbs.gancao >= 2){
+      openDialog(q.complete, function(){
+        inv.herbs.gancao -= 2;
+        townQ.turtleGone = true;
+        gainItem('page', 2);
+        spawnSparks(player.x + 8, player.y + 2, '#7ec3e8');
+        completeSideQuest(q);
+        diary('海龟疗伤：以甘草敷好它的前肢，送它回水。它爬进浪里，回头望了三次，才沉下去。海里有它的家，岸上有它记着的人。');
+      });
+    } else {
+      openDialog([ L('受伤海龟','（海龟前肢上的伤口还渗着水。它望望海，又望望你。还差甘草 ' + (2 - inv.herbs.gancao) + ' 株——草地上、药庐一带都有，嚼碎了敷上就好。）') ]);
+    }
+  }
+}
 
 /* ---------- side quests ---------- */
 var SIDE_QUESTS = [
@@ -4300,10 +5295,79 @@ var SIDE_QUESTS = [
                L('观水禅师','水无定相，相随心转。天台家说「一水四见」：水还是水，见它的心不同，水便不同。你参访五十三处，见的何尝不是同一法界？心净，则水净；心转，则境转。'),
                L('观水禅师','这张池塘图你收着，记在笔记本里。往后心里浊了，就看看图，想想这池水。') ],
     reward:'经页 ×2 · 池塘图 ×1' },
-  { id:'nagarjuna', title:'龙宫取经', giver:'龙树菩萨', state:'idle',
-    desc:'海边遇见龙树菩萨：他年轻时学隐身术、夜入王宫，同伴丧命、独他逃生，由此见无常而出家。几百年过去，他还欠亡友们一个交代。替他了结这桩心结，再随他同下龙宫，开启经藏宝库。此线是支线见闻，不入五十三参之数。',
+  { id:'nagarjuna', title:'龙宫取经', giver:'龙树比丘', state:'idle',
+    desc:'海边遇见龙树比丘：他年轻时学隐身术、夜入王宫，同伴丧命、独他逃生，由此见无常而出家。几百年过去，他还欠亡友们一个交代。替他了结这桩心结，再随他同下龙宫，开启经藏宝库。此线是支线见闻，不入五十三参之数。',
     accept:[], remind:'', complete:[],
     reward:'龙宫明珠 ×1' },
+  /* ---------- 小镇专属支线（只在该镇接取与完成，不挡主线） ---------- */
+  { id:'fcbox', title:'老妇人的食盒', giver:'老妇人', state:'idle',
+    desc:'福城民居的老妇人温了一盒热粥，托你送去镇东渔翁家。就在镇里，几步路。',
+    accept:[ L('老妇人','（老妇人把食盒用布巾裹得严严实实）渔翁今儿没出船，八成是病了。这一盒热粥，你替我送去，就在镇子东边那间屋。'),
+             L('老妇人','趁热。粥凉了，心意也凉了，你腿脚快，去吧。') ],
+    remind:'食盒还热着，送去镇东渔翁家。',
+    complete:[ L('渔翁','（渔翁掀开食盒，愣了半天）老嫂子还惦记着我……昨儿我多咳了两声，她就听见了。'),
+               L('渔翁','（他盛出半碗，推给你）你也吃。送吃食的人，比吃的人还金贵。这话，是我这老水手说的。') ],
+    reward:'经页 ×2' },
+  { id:'fcmed', title:'邻里解纷', giver:'王婆婆', state:'idle',
+    desc:'福城王婆婆与陈木匠为一根晾衣竹竿置气。去木匠家问个明白，再回来传话。',
+    accept:[ L('王婆婆','（王婆婆把针往头发里一别）童子，你来得正好，给婆婆评评理：陈木匠借我的晾衣竿，折了！折了不赔，还说是我没插牢！'),
+             L('王婆婆','你去他家问问，他那根竹竿，到底是怎么折的。问明白了，回来告诉我，我倒要听听。') ],
+    remind:'去陈木匠家问竹竿的事。',
+    complete:[ L('王婆婆','（王婆婆听完，半天没说话，末了叹了口气）……他新竿子都备下了？这个老倔头，认错比上山还难。'),
+               L('王婆婆','（她从灶上盛了一碗萝卜汤）你替我把这碗汤端给他，就说……就说竿子的事，过去了。汤里我多搁了姜，他那老寒腿，喝了暖和。'),
+               L('王婆婆','（她笑了笑，又把针别回头发里）邻里嘛，吵的是气，过的是日子。这几页经你拿着，是婆婆谢你的跑腿。') ],
+    reward:'经页 ×2' },
+  { id:'fcthimble', title:'刘绣娘的顶针', giver:'刘绣娘', state:'idle',
+    desc:'福城绣娘的银顶针丢了，落在镇里某处。替她寻回来，绣活误不得日子。',
+    accept:[ L('刘绣娘','（刘绣娘把十个指头摊给你看，指尖上好几个针眼）童子，我那枚银顶针丢了。没它，针针都往肉里扎，这幅并蒂莲，眼看要误了人家的喜日子。'),
+             L('刘绣娘','兴许是前儿去镇北头送绣活时掉的。你替我寻寻，就在镇里，不会出镇。') ],
+    remind:'顶针落在福城镇里，多留意墙角草丛。',
+    complete:[ L('刘绣娘','（刘绣娘把顶针套上指头，对着光转了转，眼睛都亮了）就是它！你看，戴上它，针就听话了。'),
+               L('刘绣娘','（她从线柜里取出一小包甘草）我没别的谢你，这个润嗓子。这页经，是我供佛剩下的，你拿着。并蒂莲赶得上了，这门喜事，有你一份功。') ],
+    reward:'经页 ×1、甘草 ×2' },
+  { id:'sjscale', title:'争秤调解', giver:'钱有余', state:'idle',
+    desc:'市集钱有余与吴三娘为秤准布长争执。去吴三娘摊上听听另一头，再回来传话。',
+    accept:[ L('钱有余','（钱有余把秤杆往你面前一横）童子你评评理！吴三娘说我这秤短了她的布，我这秤用了二十年，星子都磨平了，能短？'),
+             L('钱有余','你去她摊上问个明白。她要是拿得出证据，我当场把秤砸了；拿不出，她得还我一个清白！') ],
+    remind:'去市集吴三娘的布摊问个明白。',
+    complete:[ L('钱有余','（钱有余听完，愣了愣，忽然一拍大腿）秤是秤，尺是尺！她量岔了布，赖到我秤头上……她、她还认了错？'),
+               L('钱有余','（他把秤小心收回柜里，声音低下来）三娘那人，认错比登天难。她肯认，我这气就散了。这几页经你拿着——明儿我给她送二两好茶去，秤杆子直，人情也得直。') ],
+    reward:'经页 ×2' },
+  { id:'sjwater', title:'驿站挑水', giver:'茶博士', state:'idle',
+    desc:'市集茶棚驿站的茶博士扭了腰，去镇东井边请挑水夫阿泉代挑两日水。',
+    accept:[ L('茶博士','（茶博士扶着腰，龇牙咧嘴）哎哟，童子，你可来了。我这腰，昨儿挑水扭了。茶棚一天八担水，断不得。'),
+             L('茶博士','镇东头井边有个挑水夫阿泉，人实在。你替我请他代挑两日，工钱照付，就是我这腿脚，去不了。') ],
+    remind:'去镇东井边请阿泉代挑水。',
+    complete:[ L('茶博士','（茶博士正扶着腰在棚口张望）阿泉应了？好，好！我就知道他这人，嘴上不说，心里热乎。'),
+               L('茶博士','（他摸出几页经和一串念珠）这个你拿着。茶棚的水甜，靠的是井，靠的更是人。你这一趟跑腿，棚里三日的水，都甜。') ],
+    reward:'经页 ×1、念珠 ×1' },
+  { id:'sjtag', title:'货郎的货签', giver:'货郎', state:'idle',
+    desc:'市集货郎的货签木牌丢了，落在镇里东南角一带。替他寻回来。',
+    accept:[ L('货郎','（货郎翻着担子，越翻越急）坏了，我的货签丢了！那块木牌刻着字号，没有它，赊账的人家认不得我，这担子货就成无主的了。'),
+             L('货郎','前儿收摊，我在镇子东南角歇过脚，兴许落在那儿了。童子，你眼尖，替我寻寻。') ],
+    remind:'货签落在市集镇东南角一带。',
+    complete:[ L('货郎','（货郎接过木牌，翻来覆去看，又往担子上一挂，长出一口气）就是它！字号回来了，我这担子，又有主了。'),
+               L('货郎','（他从担子底下摸出几页经）这个谢你。走街串巷的人，靠的就是一块牌子、一张嘴和一颗准时到的心——你三样都替我全了两样。') ],
+    reward:'经页 ×2' },
+  { id:'bandit', title:'山贼拦路', giver:'阿福', state:'idle',
+    desc:'市集商队在南山道被山贼掳住，脚夫阿福逃回求援。去南河以西、南山石窟洞口救人：贼众可击退驱散，到了贼首跟前，见机行事。',
+    accept:[ L('阿福','（阿福一把抓住你的袖子，手都在抖）小师父，救命！我们商队走到南山道，叫山贼劫了！五个人，连人带货，都扣在石窟洞口了！'),
+             L('阿福','我趁乱跑了出来。贼首是个凶人，手里有刀……可商队那五条命等不得。石窟就在南河西边、南山脚下，你、你能去看看吗？') ],
+    remind:'去南山石窟（南河以西的山脚）救被掳的商旅。',
+    complete:[],
+    reward:'经页 ×3' },
+  { id:'jiuse', title:'九色鹿', giver:'白鹿王', state:'idle',
+    desc:'鹿苑山中住着九色鹿王。先在山中与它相遇；再往南河救人；再入王宫听国王夫人说梦。猎队围山时以驱退护鹿（与「白鹿王」一线并行），最后随鹿王入宫，看它自至王前、长跪陈情。出《佛说九色鹿经》。此为本生故事，不入五十三参之数。',
+    accept:[], remind:'', complete:[],
+    reward:'经页 ×3' },
+  { id:'turtle', title:'海龟疗伤', giver:'受伤海龟', state:'idle',
+    desc:'东海渡口岸边，一只海龟前肢受伤，困在滩上。替它敷甘草两株，送它回水。',
+    accept:[ L('受伤海龟','（滩上一只大海龟，前肢被渔网勒出一道深痕，爬不动了。它抬起头，眼睛湿漉漉地望着你，又望望海。）'),
+             L('旁白','（它回不了水了。甘草嚼碎敷伤，能止血生肌——你包里若有，先紧着它用。需要甘草两株。）') ],
+    remind:'替海龟敷甘草两株，送它回水。',
+    complete:[ L('旁白','（你把甘草嚼碎，一点点敷在它前肢的伤口上，又捧来海水替它润壳。它静静地伏着，呼吸慢慢匀了。）'),
+               L('旁白','（你扶着它的壳缘，一步一步送它到水边。浪一卷，它浮起来了，回头望了你三次，才沉进蓝里去。）') ],
+    reward:'经页 ×2' },
   { id:'twoghosts', title:'两鬼夺身', giver:'行脚人', state:'idle',
     desc:'福城外西野新辟一小块冢地。入夜后去冢地看看：两只鬼影正争一具尸身，行脚人立在一旁。先分别与甲鬼、乙鬼对谈，再去问行脚人。此事出《众经撰杂譬喻经》系统的两鬼争尸譬喻，冢地与人物是游戏拟补。此线是支线见闻，不入五十三参之数。',
     accept:[], remind:'', complete:[], reward:'无我偈 ×1' },
@@ -4317,7 +5381,7 @@ var SIDE_QUESTS = [
     desc:'东海渡口，清晨海面有一只盲龟浮出，头穿浮木之孔。去栈桥头与它说话，船夫在旁点题：人身难得。出《杂阿含经》。清晨之外，盲龟不现。不入五十三参之数。',
     accept:[], remind:'', complete:[], reward:'经页 ×1' },
   { id:'baiyu', title:'百喻经说书', giver:'说书人', state:'idle',
-    desc:'市集说书人讲《百喻经》三则短喻：愚人集牛乳、磨砖作镜、欲得三重楼。一则一则听，听完三则，记一篇笑谈日记。纯对话，无任务道具。不入五十三参之数。',
+    desc:'市集说书人讲《百喻经》十则短喻：愚人食盐、三重楼、集牛乳、治驼背、见水底金影、入海取沉香、杀子成担、小儿得大龟、斫树取果、山羌偷官库。一则一则听，听完十则，记入日记并标注出处。纯对话，无任务道具。不入五十三参之数。',
     accept:[], remind:'', complete:[], reward:'经页 ×1' },
   { id:'parrot', title:'鹦鹉灭火', giver:'鹦鹉', state:'idle',
     desc:'西南林地火起烟，鹦鹉往返衔水灭火，玩家帮着从林间小泉提水三趟。火灭之后，天降细雨收尾。此事出《众经撰杂譬喻经》所收本生，泉眼与提水一节是游戏拟补。不入五十三参之数。',
@@ -4632,26 +5696,48 @@ function storyTalk(n){
   if (role === 'baiyu'){
     q = questById('baiyu');
     if (q.state === 'done'){
-      openDialog([ L('说书人','三则都讲完了。童子，笑归笑，笑完了，想想自己：集牛乳的、磨砖的、盖空楼的，咱们谁没做过一两回？') ]);
+      openDialog([ L('说书人','十则都讲完了。童子，笑归笑，笑完了，想想自己：食盐的、集牛乳的、盖空楼的、斫树的，咱们谁没做过一两回？') ]);
       return;
     }
-    if (q.state === 'idle'){ q.state = 'active'; diary('接下支线「百喻经说书」：市集说书人开讲《百喻经》，三则短喻，一则一则听。'); toast('新任务：百喻经说书（听三则）'); }
+    if (q.state === 'idle'){ q.state = 'active'; diary('接下支线「百喻经说书」：市集说书人开讲《百喻经》，十则短喻，一则一则听。'); toast('新任务：百喻经说书（听十则）'); }
     var tales = [
-      [ L('说书人','头一则，愚人集牛乳。从前有个愚人，要请客，先想着攒牛奶。他把牛牵回家，说：每日挤奶太费事，不如等满月，一次挤个够。'),
-        L('说书人','他把小牛拴开，不喂不挤。过了一个月，牵牛出来请客，当众一挤，什么也没有。满座大笑。'),
-        L('说书人','说书人点题：攒功德也是这个理。等着将来一次做个大的，不如今日就布施一文、行善一桩。奶，是天天挤出来的。') ],
-      [ L('说书人','第二则，磨砖作镜。有个愚人，看见人家磨针作镜，哦不，看见人家磨铁作针，他便抱起一块大砖，在石头上磨。'),
-        L('说书人','人问他磨什么。他说：磨镜子。磨了三天，砖小了一圈，亮却没亮。他还不肯停，说功夫到了，自然亮。'),
-        L('说书人','说书人点题：砖就是砖，磨破天也不是镜。修行先认准了料，再下功夫。料不对，越勤越远。') ],
-      [ L('说书人','第三则，欲得三重楼。有个富人，看见别人家的三重楼好生气派，回家叫来木匠：给我盖一座一模一样的。'),
+      [ L('说书人','头一则，愚人食盐。从前有个愚人，到亲家家吃饭，菜淡没味。主人添了点盐，立刻好吃。他想：味从盐出，盐是宝贝！'),
+        L('说书人','回家后，他抓了一把盐，空口就吃：多吃盐，岂不更好吃？结果咸得满地打滚，水喝了三瓢，舌头肿了三天。'),
+        L('说书人','说书人点题：好东西也要有个度。一分盐提鲜，十分盐伤命。听经、行善、持戒，过了头，都成执着。') ],
+      [ L('说书人','第二则，三重楼。有个富人，看见别人家的三重楼好生气派，回家叫来木匠：给我盖一座一模一样的。'),
         L('说书人','木匠从地基打起，一层一层往上垒。富人急了：我要的是第三层！下面两层，不要，只盖最上头那一层。'),
-        L('说书人','说书人点题：没有一层二层，哪来的第三层？学佛也一样：布施、持戒的台阶不肯上，单想着一步登天，楼是盖不起来的。') ]
+        L('说书人','说书人点题：没有一层二层，哪来的第三层？学佛也一样：布施、持戒的台阶不肯上，单想着一步登天，楼是盖不起来的。') ],
+      [ L('说书人','第三则，集牛乳。有个愚人要请客，先想着攒牛奶：每日挤奶太费事，不如等满月，一次挤个够。'),
+        L('说书人','他把小牛拴开，不喂不挤。过了一个月，当众牵牛出来一挤，什么也没有。满座大笑。'),
+        L('说书人','说书人点题：攒功德也是这个理。等着将来一次做个大的，不如今日就布施一文、行善一桩。奶，是天天挤出来的。') ],
+      [ L('说书人','第四则，治驼背。有个驼背人，看见医师治好了一个伛偻，忙问：你能治驼么？医师说：能。'),
+        L('说书人','医师叫人拿来两块门板，把驼背夹在中间，上下一压。背是直了，人也断了气。'),
+        L('说书人','说书人点题：只看结果、不问法子的，世上多得是。修行路上，听说哪个法门「立竿见影」，先护着自己的命，再说。') ],
+      [ L('说书人','第五则，见水底金影。有个愚人，在桥上走，金钗掉进了河里。他望着水底金光闪闪，记了个准地方，回家拿网来捞。'),
+        L('说书人','网撒下去，捞上来的是块黄石头。金钗早顺水漂远了。他还不信，说：影子明明在这儿！'),
+        L('说书人','说书人点题：影子不是金子，名相不是实相。认着影子当宝贝的人，一辈子都在捞石头。') ],
+      [ L('说书人','第六则，入海取沉香。有个愚人，听说沉香贵重，烧炭积攒，要烧出一块沉香炭来。他把一车好炭烧了又烧。'),
+        L('说书人','烧到最后，炭还是炭，沉香没见着，好木头倒烧光了。旁人说：沉香是木里的宝，不是火里的灰。'),
+        L('说书人','说书人点题：宝在质地，不在功夫的猛烈。把正经材料烧成灰的修行，越用功，越可惜。') ],
+      [ L('说书人','第七则，杀子成担。山里有个愚人，背着孩子赶路，孩子哭闹不止。他想：听说担子两头齐平才好挑……竟起了个糊涂主意，要再添一个孩子压担。'),
+        L('说书人','亏得路人拦住：担子求的是平衡，人命求的是平安，你把两样搅成一样，是要出人命的！愚人这才惊醒。'),
+        L('说书人','说书人点题：道理用错了地方，就是祸害。规矩是死的，人是活的，执着字面的人，最可怕。') ],
+      [ L('说书人','第八则，小儿得大龟。有个小孩，在河边捡到一只大龟，欢欢喜喜抱回家。他爹说：龟大了，要占卜问吉凶。'),
+        L('说书人','卜师说：杀了它，拿甲卜卦，大吉。小孩哭着不肯，抱着龟跑到河边，放它回水里去了。龟回头望了三次。'),
+        L('说书人','说书人点题：大人算的是吉凶，孩子护的是性命。这一则里，最明白的，是那个没算过命的孩子。') ],
+      [ L('说书人','第九则，斫树取果。有个愚人，院里一棵果树，果子长在高枝上。他爬不上去，干脆拿斧子把树砍了。'),
+        L('说书人','树倒了，果子摘了满满一筐，他得意得很。第二年春天，邻居家的树又开花了，他家的树，只剩个桩。'),
+        L('说书人','说书人点题：图一时痛快、断长久生计的，就是这个斫树的人。功德是树，福报是果，先护树，后摘果。') ],
+      [ L('说书人','第十则，山羌偷官库。深山里一头山羌，见官库无人，夜里钻进去，偷了一匹绢，披在身上，得意洋洋下山。'),
+        L('说书人','半路上遇见一群狐狸，狐狸们奉承它：大王这身衣裳真威风！山羌飘飘然，把库里还有金银的消息，全说了。第二天，猎户循着话找上门来。'),
+        L('说书人','说书人点题：偷来的体面，穿不长久；几句奉承，就把底全交了。守得住嘴，才守得住命。十则讲完，童子，笑里有泪，泪里有光，这就是《百喻经》。') ]
     ];
-    var idx = Math.min(2, ST.baiyu);
+    var idx = Math.min(9, ST.baiyu);
     openDialog(tales[idx], function(){
       ST.baiyu++;
-      if (ST.baiyu >= 3) storyDone(q, '百喻经说书：市集说书人讲三则短喻。愚人集牛乳，喻功德不可攒待；磨砖作镜，喻料不对则勤亦无功；欲得三重楼，喻登高必由阶梯。笑谈一场，理都在笑里。出处：《百喻经》。');
-      else toast('听完一则（' + ST.baiyu + ' / 3），说书人还有下一则', 2600);
+      diary('百喻经说书：听了第 ' + ST.baiyu + ' 则（《百喻经》）。');
+      if (ST.baiyu >= 10) storyDone(q, '百喻经说书：市集说书人讲《百喻经》十则短喻——愚人食盐、三重楼、集牛乳、治驼背、见水底金影、入海取沉香、杀子成担、小儿得大龟、斫树取果、山羌偷官库。笑谈一场，理都在笑里。出处：《百喻经》。');
+      else toast('听完一则（' + ST.baiyu + ' / 10），说书人还有下一则', 2600);
     });
     return;
   }
@@ -4827,8 +5913,8 @@ function storyTalk(n){
 }
 
 
-/* ---------- DLC 支线「龙宫取经」：龙树菩萨因缘，海边自述、王城安魂、同下龙宫、开启宝藏 ----------
-   边界：龙树菩萨不是五十三参之一，此线只作支线故事，不计入参访名单与计数 */
+/* ---------- DLC 支线「龙宫取经」：龙树比丘因缘，海边自述、王城安魂、同下龙宫、开启宝藏 ----------
+   边界：龙树比丘不是五十三参之一，此线只作支线故事，不计入参访名单与计数 */
 var dlcStage = 0, soulsMet = {}, soulsGone = false;
 var sail = null, boatAt = null;
 var LONGSHU_SPR = npcSprite('monk', '#7a2e35', '#e8b93e');
@@ -4852,39 +5938,39 @@ var FRIEND_SOULS = [
 ];
 function soulsMetCount(){ var c = 0; for (var k in soulsMet) if (soulsMet[k]) c++; return c; }
 var NAGA_MEET = [
-  L('龙树菩萨','（海边坐着一位红衣僧人，望着海出神。你走近时，他先开了口）小施主，你也是来看海的？'),
+  L('龙树比丘','（海边坐着一位红衣僧人，望着海出神。你走近时，他先开了口）小施主，你也是来看海的？'),
   L(SC,'菩萨，我是往南参访的善财。您一个人在这里坐了很久了。'),
-  L('龙树菩萨','坐了三日了。海这个东西，看久了，会把人心里藏着的事，一件一件翻出来。（他笑了一下）你想听个故事么？一个老和尚年轻时的荒唐事。'),
-  L('龙树菩萨','我年轻时，不是个安分人。聪明有一点，胆子有一大筐。跟三个朋友一起，学了一门隐身术，药涂在眼上，人就看不见你。'),
+  L('龙树比丘','坐了三日了。海这个东西，看久了，会把人心里藏着的事，一件一件翻出来。（他笑了一下）你想听个故事么？一个老和尚年轻时的荒唐事。'),
+  L('龙树比丘','我年轻时，不是个安分人。聪明有一点，胆子有一大筐。跟三个朋友一起，学了一门隐身术，药涂在眼上，人就看不见你。'),
   L('旁白','（那一年的王城，宫墙高得没有影子。四个少年贴着墙根走，笑得直不起腰，他们把天大的祸事，当成了一场游戏。）'),
-  L('龙树菩萨','我们夜里进王宫，戏乐，纵意。那时觉得，天下没有我们不敢去的地方，也没有我们担不起的后果。'),
-  L('龙树菩萨','后来有一夜，药性散了。同伴的身形，在宫人面前显了出来。我听见喊声、脚步声、兵器声，我逃了出来，他们三个，没有。'),
+  L('龙树比丘','我们夜里进王宫，戏乐，纵意。那时觉得，天下没有我们不敢去的地方，也没有我们担不起的后果。'),
+  L('龙树比丘','后来有一夜，药性散了。同伴的身形，在宫人面前显了出来。我听见喊声、脚步声、兵器声，我逃了出来，他们三个，没有。'),
   L('旁白','（天亮时，他独自站在宫墙外的荒草里，鞋上全是泥。他站了很久，才发现自己的手一直在抖。）'),
-  L('龙树菩萨','消息传出来，说他们当夜就没了。我连他们最后一面都没见着，连一句对不住，都没处说。'),
-  L('龙树菩萨','从那以后，我看什么都是无常：最热闹的宴席，我看见的是散场；最交好的朋友，我看见的是离别。后来我就出了家，不是看破红尘，是被无常追着，无处可躲，只好回头，正眼看它。'),
-  L('龙树菩萨','出了家，修了行，讲经说法几十年，人都说龙树通达。可我心里有一笔账，始终没算清，是我带他们进的宫。是我。'),
+  L('龙树比丘','消息传出来，说他们当夜就没了。我连他们最后一面都没见着，连一句对不住，都没处说。'),
+  L('龙树比丘','从那以后，我看什么都是无常：最热闹的宴席，我看见的是散场；最交好的朋友，我看见的是离别。后来我就出了家，不是看破红尘，是被无常追着，无处可躲，只好回头，正眼看它。'),
+  L('龙树比丘','出了家，修了行，讲经说法几十年，人都说龙树通达。可我心里有一笔账，始终没算清，是我带他们进的宫。是我。'),
   L(SC,'菩萨……他们会怨您么？'),
-  L('龙树菩萨','我不知道。几百年了，我不敢去问。他们的魂，还在王城旧地徘徊，我感应得到，却始终……没有勇气走到他们面前。'),
-  L('龙树菩萨','善财，你替我去一趟，好不好？去听他们说话。若他们怨我，你回来告诉我，我去领；若他们不怨我……（他顿了顿）那我这几百年的罪，是自己给自己定的，也该自己赦了。')
+  L('龙树比丘','我不知道。几百年了，我不敢去问。他们的魂，还在王城旧地徘徊，我感应得到，却始终……没有勇气走到他们面前。'),
+  L('龙树比丘','善财，你替我去一趟，好不好？去听他们说话。若他们怨我，你回来告诉我，我去领；若他们不怨我……（他顿了顿）那我这几百年的罪，是自己给自己定的，也该自己赦了。')
 ];
 var NAGA_CHANT = [
-  L('龙树菩萨','（龙树菩萨立在旧宫基中央，三位亡友的淡影围在他身侧。他整了整衣冠，向三人一一合掌，声音有些哑）伯玉，仲宣，季长，我来了。迟了几百年，对不住。'),
+  L('龙树比丘','（龙树比丘立在旧宫基中央，三位亡友的淡影围在他身侧。他整了整衣冠，向三人一一合掌，声音有些哑）伯玉，仲宣，季长，我来了。迟了几百年，对不住。'),
   L('亡友 · 伯玉','（三魂齐声）你可算来了。'),
-  L('龙树菩萨','当年的账，今日算清：不是谁欠谁，是我们四个人，一起年少轻狂。你们的话，善财都带到了。我都听见了。'),
-  L('龙树菩萨','（他盘膝坐下，闭目诵经。经声不高，却像水漫过旧宫基的每一道裂缝，断墙、枯井、半截石柱，都在经声里安静下来。）'),
-  L('旁白','（诵经声里，三缕淡影渐渐透亮，像晨雾里升起来的三盏小灯。他们向龙树菩萨回了一礼，又向善财合了合掌。）'),
+  L('龙树比丘','当年的账，今日算清：不是谁欠谁，是我们四个人，一起年少轻狂。你们的话，善财都带到了。我都听见了。'),
+  L('龙树比丘','（他盘膝坐下，闭目诵经。经声不高，却像水漫过旧宫基的每一道裂缝，断墙、枯井、半截石柱，都在经声里安静下来。）'),
+  L('旁白','（诵经声里，三缕淡影渐渐透亮，像晨雾里升起来的三盏小灯。他们向龙树比丘回了一礼，又向善财合了合掌。）'),
   L('亡友 · 仲宣','龙树，酒我先收着，等你哪天把岸上的事也了了，咱们再喝。走了！')
 ];
 var NAGA_TREASURE = [
-  L('龙树菩萨','（宝库的门无声开启。经柜经函层叠而上，望不到头；函套上的宝光浮动，像深海里静止的一片星群。）'),
-  L('龙树菩萨','《华严经》……（他伸手抚过一函经的函套，手竟有些抖）下本十万偈，中本四十九万八千偈，都在这里。佛陀的华藏世界海，沉在这海底，等了千年。'),
+  L('龙树比丘','（宝库的门无声开启。经柜经函层叠而上，望不到头；函套上的宝光浮动，像深海里静止的一片星群。）'),
+  L('龙树比丘','《华严经》……（他伸手抚过一函经的函套，手竟有些抖）下本十万偈，中本四十九万八千偈，都在这里。佛陀的华藏世界海，沉在这海底，等了千年。'),
   L('龙王','龙树，验看吧。这一藏，是为将来弘传而存的，你请出去的经，将照亮人间许多个世代。'),
-  L('龙树菩萨','我原以为，开库这一刻，我会狂喜。如今站在这里，心里却只有安静，像等了半生的人，终于到了家门口。'),
-  L('龙树菩萨','善财，我决定留在龙宫，研读这一藏经。此去山高水长，不能陪你上岸了。你的五十三参，还得你自己一步一步走完。'),
-  L('龙女','（龙女捧着一颗明珠上前，珠光映得满殿通明）善财，这是龙宫的明珠。龙树菩萨说，你替他放下了一座山，这颗珠子，你带在身上，夜里赶路，它替你照着。'),
+  L('龙树比丘','我原以为，开库这一刻，我会狂喜。如今站在这里，心里却只有安静，像等了半生的人，终于到了家门口。'),
+  L('龙树比丘','善财，我决定留在龙宫，研读这一藏经。此去山高水长，不能陪你上岸了。你的五十三参，还得你自己一步一步走完。'),
+  L('龙女','（龙女捧着一颗明珠上前，珠光映得满殿通明）善财，这是龙宫的明珠。龙树比丘说，你替他放下了一座山，这颗珠子，你带在身上，夜里赶路，它替你照着。'),
   L(SC,'菩萨，我走以后，您一个人在海底，会孤单么？'),
-  L('龙树菩萨','（他笑了，笑得像海边初见时那样，又不太一样）经是伴，龙王龙女是伴，你的故事也是伴，我会记下你的故事。等你走完五十三参，海底这部书，也就写成了。'),
-  L('龙树菩萨','去吧。记住：经是别人走过的路，你的路，还在你的脚下。')
+  L('龙树比丘','（他笑了，笑得像海边初见时那样，又不太一样）经是伴，龙王龙女是伴，你的故事也是伴，我会记下你的故事。等你走完五十三参，海底这部书，也就写成了。'),
+  L('龙树比丘','去吧。记住：经是别人走过的路，你的路，还在你的脚下。')
 ];
 function friendSoulTalk(n){
   var s = null;
@@ -4894,8 +5980,8 @@ function friendSoulTalk(n){
   openDialog(s.lines, function(){
     soulsMet[s.id] = true;
     var c = soulsMetCount();
-    diary('王城旧地寻着龙树菩萨的亡友' + s.name + '之魂：他说的话里没有半个怨字，只说当年是四个人一起任性，账不能算在一个人头上。（已寻 ' + c + ' / 3）');
-    if (c >= 3) toast('三位亡友都寻着了，回海边告诉龙树菩萨', 3200);
+    diary('王城旧地寻着龙树比丘的亡友' + s.name + '之魂：他说的话里没有半个怨字，只说当年是四个人一起任性，账不能算在一个人头上。（已寻 ' + c + ' / 3）');
+    if (c >= 3) toast('三位亡友都寻着了，回海边告诉龙树比丘', 3200);
     else toast('已安抚一位亡友（' + c + ' / 3）', 2400);
     renderObjective();
   });
@@ -4904,32 +5990,32 @@ function longshuTalk(){
   var q = questById('nagarjuna');
   if (world === 'longgong'){
     if (dlcStage === 3){
-      openDialog([ L('龙树菩萨','先去拜见龙王吧。客随主便，何况这一藏经，是龙宫守了千年的。') ]);
+      openDialog([ L('龙树比丘','先去拜见龙王吧。客随主便，何况这一藏经，是龙宫守了千年的。') ]);
     } else if (dlcStage === 4){
       openDialog(NAGA_TREASURE, function(){
         dlcStage = 5; inv.pearl = true;
         sfx.dharma();
         spawnBurst(player.x + 8, player.y, '#bfe0f2', 22);
-        diary('龙宫宝库开启：《华严》诸经函函层叠，宝光漫殿。龙树菩萨决定留在龙宫研读经藏，不再同行。临别他说：「我会记下你的故事。」龙女赠我龙宫明珠一颗。此线始于海边一段旧事，终于深海一库经藏，龙树菩萨的心结解了，我的路还长。');
+        diary('龙宫宝库开启：《华严》诸经函函层叠，宝光漫殿。龙树比丘决定留在龙宫研读经藏，不再同行。临别他说：「我会记下你的故事。」龙女赠我龙宫明珠一颗。此线始于海边一段旧事，终于深海一库经藏，龙树比丘的心结解了，我的路还长。');
         completeSideQuest(q);
         renderObjective();
       });
     } else if (stage < 20){
-      openDialog([ L('龙树菩萨','又下海来了？经读到《十地品》了，菩萨地，一地一重天。你那边的参访，也是一参一重天罢。'),
-                   L('龙树菩萨','去吧，别在我这老头子身上耽搁。你的善知识们，还在岸上等你。') ]);
+      openDialog([ L('龙树比丘','又下海来了？经读到《十地品》了，菩萨地，一地一重天。你那边的参访，也是一参一重天罢。'),
+                   L('龙树比丘','去吧，别在我这老头子身上耽搁。你的善知识们，还在岸上等你。') ]);
     } else if (stage < 40){
-      openDialog([ L('龙树菩萨','你的眼神和初见时不一样了，那时你问路，如今你走路。我这库里的经，也读过大半了。'),
-                   L('龙树菩萨','我说过会记下你的故事。已经在写了，写到你替贫女送灯那一段，海底的鱼都围过来听。') ]);
+      openDialog([ L('龙树比丘','你的眼神和初见时不一样了，那时你问路，如今你走路。我这库里的经，也读过大半了。'),
+                   L('龙树比丘','我说过会记下你的故事。已经在写了，写到你替贫女送灯那一段，海底的鱼都围过来听。') ]);
     } else {
-      openDialog([ L('龙树菩萨','快走完五十三参了罢？我这部注疏也将写成。到那时，你我两岸，各有一部完整的故事。'),
-                   L('龙树菩萨','记住：经是别人走过的路。你的路，还得你的脚走完。去吧，我会记下你的故事，一直记到你走到普贤菩萨面前。') ]);
+      openDialog([ L('龙树比丘','快走完五十三参了罢？我这部注疏也将写成。到那时，你我两岸，各有一部完整的故事。'),
+                   L('龙树比丘','记住：经是别人走过的路。你的路，还得你的脚走完。去吧，我会记下你的故事，一直记到你走到普贤菩萨面前。') ]);
     }
     return;
   }
   if (dlcStage === 0){
     openDialog(NAGA_MEET, function(){
       q.state = 'active'; dlcStage = 1;
-      diary('海边遇见龙树菩萨。他讲起年轻时的荒唐事：学隐身术、夜入王宫、同伴丧命、独他逃生，因此见无常而出家。如今他心里还压着那几位亡友，他说是自己带他们入的宫，欠他们一个交代。亡友之魂徘徊在王城旧地，我去寻他们，听他们说话。');
+      diary('海边遇见龙树比丘。他讲起年轻时的荒唐事：学隐身术、夜入王宫、同伴丧命、独他逃生，因此见无常而出家。如今他心里还压着那几位亡友，他说是自己带他们入的宫，欠他们一个交代。亡友之魂徘徊在王城旧地，我去寻他们，听他们说话。');
       toast('新任务：龙宫取经，去王城旧地寻三位亡友之魂', 3400);
       renderObjective();
     });
@@ -4937,13 +6023,13 @@ function longshuTalk(){
   }
   if (dlcStage === 1){
     if (soulsMetCount() >= 3){
-      openDialog([ L('龙树菩萨','他们……真的不怨我？（他望着海，久久没有说话，海风把他的衣角吹得猎猎响。）'),
-                   L('龙树菩萨','善财，你陪我去一趟王城旧地吧。这一次，我不躲了，我亲自诵经，送他们走。几百年了，该我面对他们了。'),
+      openDialog([ L('龙树比丘','他们……真的不怨我？（他望着海，久久没有说话，海风把他的衣角吹得猎猎响。）'),
+                   L('龙树比丘','善财，你陪我去一趟王城旧地吧。这一次，我不躲了，我亲自诵经，送他们走。几百年了，该我面对他们了。'),
                    L(SC,'好。我陪您去。他们在旧地等您，等这句迟到了几百年的话。') ],
-        function(){ dlcStage = 2; diary('三位亡友之魂都说不怨龙树。龙树菩萨决定亲自去王城旧地诵经送别，他先动身了，我随后去旧地见他。'); toast('龙树菩萨已往王城旧地，去旧地见他', 3200); renderObjective(); });
+        function(){ dlcStage = 2; diary('三位亡友之魂都说不怨龙树。龙树比丘决定亲自去王城旧地诵经送别，他先动身了，我随后去旧地见他。'); toast('龙树比丘已往王城旧地，去旧地见他', 3200); renderObjective(); });
     } else {
-      openDialog([ L('龙树菩萨','王城旧地在西边，妙光城广场北面那片旧宫基。他们三个……若你见着，替我问一句：这些年，他们冷不冷？'),
-                   L('龙树菩萨','（已寻着 ' + soulsMetCount() + ' 位，还差 ' + (3 - soulsMetCount()) + ' 位。）莫怕，他们都是好人，活着时是，死了……也是。') ]);
+      openDialog([ L('龙树比丘','王城旧地在西边，妙光城广场北面那片旧宫基。他们三个……若你见着，替我问一句：这些年，他们冷不冷？'),
+                   L('龙树比丘','（已寻着 ' + soulsMetCount() + ' 位，还差 ' + (3 - soulsMetCount()) + ' 位。）莫怕，他们都是好人，活着时是，死了……也是。') ]);
     }
     return;
   }
@@ -4953,19 +6039,19 @@ function longshuTalk(){
       sfx.dharma();
       spawnBurst(42 * TILE + 8, 29 * TILE, '#cfd8ec', 26);
       lotuses.push({ x: 41 * TILE, y: 28 * TILE, t: 0 }); lotuses.push({ x: 43 * TILE, y: 30 * TILE, t: 0 });
-      diary('王城旧地，龙树菩萨亲自为三位亡友诵经送别。三魂乘光而去，去前回望，皆是笑颜。龙树菩萨在原地站了很久，说：这几百年，他背着一座山走路，今日山放下了。心结既解，他邀我同下龙宫，龙宫有经藏，他等了半生。去东海渡口，龙女会引路。');
-      toast('心结已解，龙树菩萨邀你同下龙宫，去渡口寻龙女', 3600);
+      diary('王城旧地，龙树比丘亲自为三位亡友诵经送别。三魂乘光而去，去前回望，皆是笑颜。龙树比丘在原地站了很久，说：这几百年，他背着一座山走路，今日山放下了。心结既解，他邀我同下龙宫，龙宫有经藏，他等了半生。去东海渡口，龙女会引路。');
+      toast('心结已解，龙树比丘邀你同下龙宫，去渡口寻龙女', 3600);
       renderObjective();
-      openDialog([ L('龙树菩萨','（诵经声停了。旧地上只剩风声，和三个人站过的地方，三点淡淡的光，慢慢升上天去。）'),
-                   L('龙树菩萨','善财，你看见了么，他们走的时候，是笑着的。几百年了，我以为是我欠他们；今日才知道，是我自己，不肯放过我自己。'),
-                   L('龙树菩萨','这座山，我背了几百年。今日，放下了。（他转身望向东海，眼睛亮得像少年人）走吧，龙宫的经藏，我等了半生。你陪我去，把它开出来。') ]);
+      openDialog([ L('龙树比丘','（诵经声停了。旧地上只剩风声，和三个人站过的地方，三点淡淡的光，慢慢升上天去。）'),
+                   L('龙树比丘','善财，你看见了么，他们走的时候，是笑着的。几百年了，我以为是我欠他们；今日才知道，是我自己，不肯放过我自己。'),
+                   L('龙树比丘','这座山，我背了几百年。今日，放下了。（他转身望向东海，眼睛亮得像少年人）走吧，龙宫的经藏，我等了半生。你陪我去，把它开出来。') ]);
     });
     return;
   }
-  openDialog([ L('龙树菩萨','龙宫在东海之下。去渡口，龙女会引我们入宫。') ]);
+  openDialog([ L('龙树比丘','龙宫在东海之下。去渡口，龙女会引我们入宫。') ]);
 }
 function dragonGirlTalk(){
-  openDialog([ L('龙女','（龙女立在渡口，水光在她衣袂上流动）善财，龙树菩萨在宫里等你。我引你下海，这条路，我走过千百遍，闭着眼也不会错。'),
+  openDialog([ L('龙女','（龙女立在渡口，水光在她衣袂上流动）善财，龙树比丘在宫里等你。我引你下海，这条路，我走过千百遍，闭着眼也不会错。'),
                L('龙女','上船吧。海底那座宫阙，今日为你开门。') ],
     function(){ startSail(); });
 }
@@ -4993,7 +6079,7 @@ function drawBoatAt(g, bx, by){
 var pickups = [];
 function addPickup(kind, tx, ty, id){
   if (map[ty] && map[ty][tx] !== undefined && map[ty][tx] !== 'W') map[ty][tx] = '.';
-  pickups.push({ kind:kind, x:tx*TILE+2, y:ty*TILE+3, id:id, taken:false, bob: Math.random()*6 });
+  pickups.push({ kind:kind, x:tx*TILE+2, y:ty*TILE+3, id:id, taken:false, bob: Math.random()*6, world: arguments[4] || 'out' });
 }
 addPickup('herb', 12, 69, 'h1');
 addPickup('herb', 42, 89, 'h2');
@@ -5022,9 +6108,12 @@ addPickup('ponditem', 60, 40, 'algae');
 /* 佛典故事采集物 */
 addPickup('mflower', 98, 68, 'mf1');
 addPickup('pwater', 38, 75, 'pw1');
-addPickup('dung', 22, 48, 'dz1');
-addPickup('dung', 26, 49, 'dz2');
-addPickup('dung', 30, 47, 'dz3');
+addPickup('dung', 25, 18, 'dz1', 'fucheng');
+addPickup('dung', 29, 18, 'dz2', 'fucheng');
+addPickup('dung', 27, 19, 'dz3', 'fucheng');
+/* 小镇寻物任务的物件（只在对应小镇内出现） */
+addPickup('thimble', 30, 5, 'thimble1', 'fucheng');
+addPickup('goodstag', 35, 21, 'tag1', 'shiji');
 /* 塔下经页 */
 TOWERS.forEach(function(t){ if (t.page) addPickup('page', t.x, t.y + 1, 'tapage' + t.x); });
 
@@ -5036,11 +6125,11 @@ var SAFE_ZONES = [];
     var r = Math.max(b.w, b.h) / 2 + (b.temple ? 8 : 6);
     SAFE_ZONES.push({ x: cx, y: cy, r: r });
   });
-  SAFE_ZONES.push({ x:17, y:48, r:11 });    /* 福城聚落 */
+  SAFE_ZONES.push({ x:29, y:50, r:6 });     /* 福城镇口安全过渡带（聚落已迁入独立小镇） */
   SAFE_ZONES.push({ x:66, y:47, r:11 });    /* 胜光城聚落 */
   SAFE_ZONES.push({ x:66, y:11, r:10 });    /* 出生城聚落 */
   SAFE_ZONES.push({ x:119, y:76, r:10 });   /* 湖心岛·潮音寺一带 */
-  SAFE_ZONES.push({ x:155, y:56, r:12 });   /* 东市集街 */
+  SAFE_ZONES.push({ x:143, y:55, r:6 });    /* 市集镇口安全过渡带（聚落已迁入独立小镇） */
   SAFE_ZONES.push({ x:169, y:55, r:8 });    /* 东海渡口 */
   SAFE_ZONES.push({ x:154, y:17, r:9 });    /* 山麓书院 */
   SAFE_ZONES.push({ x:42, y:29, r:8 });     /* 王城旧地（亡魂徘徊处） */
@@ -5734,7 +6823,12 @@ function castEquipped(){
   castSpell(equippedSpell);
 }
 function teacherPos(t){
+  if (t.town && world === t.town) return { x: t.x * TILE + 8, y: t.y * TILE + 8, here:true };
   if (t.reuse) return teacherPos(teacherById(t.reuse));   /* 重谒文殊：仍是福城大慈寺里那一位 */
+  if (t.town){
+    var gb = buildingById('gate_' + t.town);
+    return { x: gb.doorX * TILE + 8, y: (gb.doorY + 1) * TILE + 8, here:false };
+  }
   if (t.inside){
     var b = null;
     BUILDINGS.forEach(function(x){ if (x.id === t.inside) b = x; });
@@ -5755,13 +6849,13 @@ function renderObjective(){
   else if (t.id === 'wuyan' && wuyanHeard && !t.visited)
     objEl.innerHTML = '两名受刑者都谈过了，回<b>无厌足王</b>处印证，疑释此参。';
   else if (questById('nagarjuna').state === 'active' && dlcStage === 1)
-    objEl.innerHTML = '去<b>王城旧地</b>寻龙树菩萨三位亡友之魂（' + soulsMetCount() + ' / 3），妙光城广场北面旧宫基。';
+    objEl.innerHTML = '去<b>王城旧地</b>寻龙树比丘三位亡友之魂（' + soulsMetCount() + ' / 3），妙光城广场北面旧宫基。';
   else if (questById('nagarjuna').state === 'active' && dlcStage === 2)
-    objEl.innerHTML = '龙树菩萨在<b>王城旧地</b>等你，陪他诵经，送三位亡友往生。';
+    objEl.innerHTML = '龙树比丘在<b>王城旧地</b>等你，陪他诵经，送三位亡友往生。';
   else if (questById('nagarjuna').state === 'active' && dlcStage === 3)
     objEl.innerHTML = '去<b>东海渡口</b>寻龙女引路，乘船下龙宫。';
   else if (questById('nagarjuna').state === 'active' && dlcStage === 4)
-    objEl.innerHTML = '去<b>龙宫宝库</b>（殿北经函层叠处）见龙树菩萨开启经藏。';
+    objEl.innerHTML = '去<b>龙宫宝库</b>（殿北经函层叠处）见龙树比丘开启经藏。';
   else if (questById('twoghosts').state === 'active' && !ST.tgSwap)
     objEl.innerHTML = '入夜后在<b>福城西野冢地</b>，把两鬼的话都听完（甲 ' + (ST.tgA ? '✓' : '…') + ' · 乙 ' + (ST.tgB ? '✓' : '…') + '），再去问<b>行脚人</b>。';
   else if (questById('twoghosts').state === 'active')
@@ -5863,6 +6957,36 @@ function drawNoteMap(){
   g.fillStyle = dark ? '#22262b' : '#f7f1de'; g.fillRect(0, 0, 440, 312);
   var MS = (MAP_W * 3 <= 440 && MAP_H * 3 <= 312) ? 3 : 2, OX = Math.floor((440 - MAP_W * MS) / 2), OY = Math.floor((312 - MAP_H * MS) / 2);
   var COL = { '.':'#79a04b', ',':'#7fa84e', 'P':'#c9b083', 'S':'#e3d09a', 'W':'#3d7ea6', 'T':'#3e7031', 'M':'#8d8d94', 'F':'#b7b0a0', 'B':'#8a6f4d', 'G':'#b3a04e', 'D':'#5c4038', 'L':'#c2481d', 'X':'#a89878', 'H':'#6f9450' };
+  var twN = townOf(world);
+  if (twN){
+    /* 小镇地图：身在镇中，笔记本地图换镇内图（全图可见，标建筑、镇门与本人） */
+    var TS = 9, OX2 = Math.floor((440 - twN.w * TS) / 2), OY2 = Math.floor((312 - twN.h * TS) / 2) + 6;
+    for (var tyy = 0; tyy < twN.h; tyy++) for (var txx = 0; txx < twN.w; txx++){
+      g.fillStyle = COL[twN.tiles[tyy][txx]] || '#79a04b';
+      g.fillRect(OX2 + txx * TS, OY2 + tyy * TS, TS, TS);
+    }
+    twN.buildings.forEach(function(b){
+      g.fillStyle = b.townExit ? '#c2481d' : '#8a6f4d';
+      g.fillRect(OX2 + b.x * TS, OY2 + b.y * TS, b.w * TS, b.h * TS);
+    });
+    twN.landmarks.forEach(function(lm){
+      g.fillStyle = '#a89878';
+      g.fillRect(OX2 + lm.x * TS, OY2 + lm.y * TS, Math.max(3, lm.w * TS), Math.max(3, lm.h * TS));
+    });
+    var tgN = currentTarget();
+    if (tgN && tgN.town === world){
+      g.fillStyle = '#c22e2e';
+      g.fillRect(OX2 + tgN.x * TS - 2, OY2 + tgN.y * TS - 2, TS + 4, TS + 4);
+    }
+    var ptx2 = Math.floor(player.x / TILE), pty2 = Math.floor(player.y / TILE);
+    g.fillStyle = '#ffffff';
+    g.fillRect(OX2 + ptx2 * TS, OY2 + pty2 * TS, TS, TS);
+    g.strokeStyle = '#2e2a20'; g.strokeRect(OX2 + ptx2 * TS - 0.5, OY2 + pty2 * TS - 0.5, TS + 1, TS + 1);
+    g.fillStyle = dark ? '#e8e3f2' : '#3a2c18';
+    g.font = 'bold 13px sans-serif'; g.textAlign = 'center';
+    g.fillText(twN.name + ' · 镇内图（红框为镇门）', 220, 16);
+    return;
+  }
   for (var ty = 0; ty < MAP_H; ty++) for (var tx = 0; tx < MAP_W; tx++){
     if (!explored[tx + ',' + ty] && !(inv.pondMap && POND_T[tx + ',' + ty])) continue;   /* 池塘图：这泓水常显 */
     g.fillStyle = COL[map[ty][tx]] || '#79a04b';
@@ -5870,7 +6994,7 @@ function drawNoteMap(){
   }
   if (inv.pondMap){ g.fillStyle = '#e88bb0'; g.fillRect(OX + POND_C.x * MS, OY + POND_C.y * MS, MS, MS); }  /* 池心一点莲 */
   TEACHERS.forEach(function(t){
-    if (t.inside || !t.visited) return;
+    if (t.inside || t.town || !t.visited) return;
     g.fillStyle = '#e8b93e';
     g.fillRect(OX + t.x * MS, OY + t.y * MS, MS, MS);
   });
@@ -5927,14 +7051,14 @@ function renderDiary(){
     if (s.id === 'feed' && s.state === 'active') desc = feedStage === 0 ? '盂兰施食：取甘露水（' + (feedWater ? '已取' : '未取 · 大湖西岸') + '）与斋饭（' + (feedMeal ? '已取' : '未取 · 胜光城外') + '），两件都会发光、有光柱指引，取齐回饿鬼母处。' : '为三位饿鬼施食（已施 ' + fedCount + ' / 3），在他们身边按 E 施食。';
     if (s.id === 'hell' && s.state === 'active') desc = '铁围救拔：驱散狱卒影（已散 ' + Math.min(4, hellJailers) + ' / 4），在亡者身边施咒（已施 ' + chantHell + ' / 3）。';
     if (s.id === 'nagarjuna' && s.state === 'active'){
-      if (dlcStage === 1) desc = '龙宫取经：去王城旧地（妙光城广场北面旧宫基）寻龙树菩萨三位亡友之魂（已寻 ' + soulsMetCount() + ' / 3），听他们说话，他们并不怨他。';
-      else if (dlcStage === 2) desc = '龙宫取经：三位亡友的话已带到。龙树菩萨已动身去王城旧地，去旧地见他，陪他诵经送别故人。';
-      else if (dlcStage === 3) desc = '龙宫取经：心结已解。去东海渡口寻龙女引路，乘船下龙宫，龙树菩萨在宫中等你。';
-      else if (dlcStage === 4) desc = '龙宫取经：龙王已许开藏。去龙宫殿北宝库，见龙树菩萨开启经藏。';
+      if (dlcStage === 1) desc = '龙宫取经：去王城旧地（妙光城广场北面旧宫基）寻龙树比丘三位亡友之魂（已寻 ' + soulsMetCount() + ' / 3），听他们说话，他们并不怨他。';
+      else if (dlcStage === 2) desc = '龙宫取经：三位亡友的话已带到。龙树比丘已动身去王城旧地，去旧地见他，陪他诵经送别故人。';
+      else if (dlcStage === 3) desc = '龙宫取经：心结已解。去东海渡口寻龙女引路，乘船下龙宫，龙树比丘在宫中等你。';
+      else if (dlcStage === 4) desc = '龙宫取经：龙王已许开藏。去龙宫殿北宝库，见龙树比丘开启经藏。';
     }
     if (s.id === 'twoghosts' && s.state === 'active') desc = '两鬼夺身：' + (!ST.tgA || !ST.tgB ? '入夜后在福城西野冢地，分别与甲鬼、乙鬼对谈（甲 ' + (ST.tgA ? '已谈' : '未谈') + '，乙 ' + (ST.tgB ? '已谈' : '未谈') + '）。' : (!ST.tgSwap ? '两鬼的话都听了。入夜后去问行脚人，看两鬼换他的手足。' : '手足已换。入夜后回冢地，替行脚人点题：身本无我，聚散无常。'));
     if (s.id === 'mihou' && s.state === 'active') desc = ST.mihouFlower ? '猕猴献蜜：花已采到，拿回去给海潮林岸的猕猴。' : '猕猴献蜜：去北边林岸采一朵花（花会发光），替猕猴换蜜。蜜蜂友好，不可驱赶。';
-    if (s.id === 'baiyu' && s.state === 'active') desc = '百喻经说书：已听 ' + ST.baiyu + ' / 3 则。再去市集找说书人，听下一则。';
+    if (s.id === 'baiyu' && s.state === 'active') desc = '百喻经说书：已听 ' + ST.baiyu + ' / 10 则。再去市集找说书人，听下一则。';
     if (s.id === 'parrot' && s.state === 'active') desc = '鹦鹉灭火：已提水 ' + ST.parrotDoused + ' / 3 趟。' + (ST.parrotWater ? '水在手上，送到北边冒烟的林子跟前。' : '去南边泉眼提水，送到北边火场。');
     if (s.id === 'shibi' && s.state === 'active') desc = '尸毗王救鸽：秤已架好。再与林边的尸毗王说话，看他称肉换鸽。';
     if (s.id === 'ants' && s.state === 'active') desc = ST.ants >= 2 ? '沙弥救蚁：石桥已成，蚁群过溪了。回去告诉溪边的小沙弥。' : '沙弥救蚁：去搬溪东边的大石，把它挪进溪心，给蚁群搭桥。';
@@ -5997,7 +7121,7 @@ function renderItems(){
   if (inv.lamp) row(SPR_GANLU, '灯盏','贫女难陀凑满的一盏灯油，送到大慈寺大殿佛前左侧灯点，站上去即可点亮。', 1, null, null, true);
   if (inv.pondMap) row(SPR_POND, '池塘图','一水四见的池塘图，观水禅师所赠。地图页上，这泓池水从此常显。', 1, null, null, true);
   if (inv.wuwo) row(SPR_PAGE, '无我偈','两鬼夺身之后，行脚人赠的偈页，上书「身如聚沫，我且无有」。身本无我，聚散无常。', 1, null, null, true);
-  if (inv.pearl) row(SPR_PEARL, '龙宫明珠','龙女所赠的龙宫明珠，珠光温润，夜里能照路。龙树菩萨说，海底那部书里，有你的一页。', 1, null, null, true);
+  if (inv.pearl) row(SPR_PEARL, '龙宫明珠','龙女所赠的龙宫明珠，珠光温润，夜里能照路。龙树比丘说，海底那部书里，有你的一页。', 1, null, null, true);
   if (inv.nightLotus > 0) row(SPR_TFLOWER, '夜莲瓣','池心夜莲的花瓣。服下回复全部体力。', inv.nightLotus, '服食', 'nightlotus', player.hp >= player.maxHp);
   var done = TEACHERS.filter(function(x){ return x.visited; });
   row(SPR_LOTUS, '领受法门','参访所得，一一记在参访页。', done.length + ' 门', null, null, true);
@@ -6122,7 +7246,7 @@ function collectSave(){
   TEACHERS.forEach(function(t){ tm[t.id] = { v: t.visited ? 1 : 0, a: t.asked ? 1 : 0 }; });
   pickups.forEach(function(p){ pm[p.id] = p.taken ? 1 : 0; });
   SIDE_QUESTS.forEach(function(s){ qm[s.id] = { state: s.state, banked: s.banked || 0 }; });
-  BUILDINGS.forEach(function(b){
+  allBuildingsList().forEach(function(b){
     if (!b.interior || !b.interior.decor) return;
     var idx = [];
     b.interior.decor.forEach(function(dc, i){ if (dc.worshipped) idx.push(i); });
@@ -6131,7 +7255,8 @@ function collectSave(){
   return {
     app: SAVE_APP, savedAt: Date.now(),
     stage: stage, dayCount: dayCount, dayTime: dayTime,
-    world: world, returnPos: returnPos ? { x: returnPos.x, y: returnPos.y } : null,
+    world: world, returnPos: returnPos ? { x: returnPos.x, y: returnPos.y, world: returnPos.world || 'out' } : null,
+    townQ: JSON.parse(JSON.stringify(townQ)), vigState: JSON.parse(JSON.stringify(vigState)),
     player: { x: Math.round(player.x), y: Math.round(player.y), dir: player.dir, hp: player.hp, mana: Math.round(player.mana * 100) / 100 },
     teachers: tm, quests: qm,
     inv: JSON.parse(JSON.stringify(inv)), pageBank: pageBank,
@@ -6201,14 +7326,31 @@ function applySave(d){
   player.mana = Math.max(0, Math.min(player.maxMana, (typeof d.player.mana === 'number') ? d.player.mana : player.maxMana));
   player.spellCds = { wen: 0, guan: 0, xinjing: 0, yaoshi: 0 };
   player.invuln = 0; player.swing = 0; player.swingCd = 0; player.flashRed = 0;
-  world = (d.world && d.world !== 'out' && interiorOf(d.world)) ? d.world : 'out';
+  replaceObj(townQ, JSON.parse(JSON.stringify(d.townQ || {})));
+  replaceObj(vigState, JSON.parse(JSON.stringify(d.vigState || {})));
+  bandits = []; banditsSpawned = false; beasts = [];
+  if (townQ.banditStage >= 3) banditsSpawned = true;   /* 抉择已过，山道现场不再重演 */
+  world = (d.world && d.world !== 'out' && (interiorOf(d.world) || TOWNS[d.world])) ? d.world : 'out';
   if (world === 'out'){
     player.x = Math.max(0, Math.min(MAP_W * TILE - 16, player.x));
     player.y = Math.max(0, Math.min(MAP_H * TILE - 16, player.y));
     var wpt = tileAt(player.x + 8, player.y + 8);
-    if (wpt.tx >= 0 && wpt.ty >= 0 && wpt.tx < MAP_W && wpt.ty < MAP_H && SOLID[map[wpt.ty][wpt.tx]]){ player.x = 170 * TILE; player.y = 59 * TILE; }   /* 帖中人若落在水里/墙里（乘船途中存档），送回渡口岸边 */
+    /* 旧存档兼容：存档点若落在已迁走的旧聚落区域，自动安置进对应小镇 */
+    if (wpt.tx >= 5 && wpt.tx <= 35 && wpt.ty >= 38 && wpt.ty <= 58){
+      world = 'fucheng'; returnPos = { world:'out', x: 29 * TILE, y: 51 * TILE };
+      player.x = TOWNS.fucheng.spawn.x * TILE; player.y = TOWNS.fucheng.spawn.y * TILE;
+    } else if (wpt.tx >= 138 && wpt.tx <= 175 && wpt.ty >= 44 && wpt.ty <= 66){
+      world = 'shiji'; returnPos = { world:'out', x: 143 * TILE, y: 56 * TILE };
+      player.x = TOWNS.shiji.spawn.x * TILE; player.y = TOWNS.shiji.spawn.y * TILE;
+    } else if (wpt.tx >= 0 && wpt.ty >= 0 && wpt.tx < MAP_W && wpt.ty < MAP_H && SOLID[map[wpt.ty][wpt.tx]]){ player.x = 170 * TILE; player.y = 59 * TILE; }   /* 帖中人若落在水里/墙里（乘船途中存档），送回渡口岸边 */
   }
-  returnPos = (d.returnPos && typeof d.returnPos.x === 'number') ? { x: d.returnPos.x, y: d.returnPos.y } : null;
+  if (TOWNS[world]){
+    var twp = TOWNS[world];
+    player.x = Math.max(0, Math.min(twp.w * TILE - 16, player.x));
+    player.y = Math.max(0, Math.min(twp.h * TILE - 16, player.y));
+  }
+  returnPos = (d.returnPos && typeof d.returnPos.x === 'number') ? { x: d.returnPos.x, y: d.returnPos.y, world: d.returnPos.world || 'out' } : null;
+
   dayTime = (typeof d.dayTime === 'number') ? d.dayTime : 0.34;
   dayCount = d.dayCount || 1;
   herbsGot = d.herbsGot || 0; beadGot = !!d.beadGot;
@@ -6254,7 +7396,7 @@ function applySave(d){
   chatLog = (d.chatLog || []).slice();
   replaceObj(explored, JSON.parse(JSON.stringify(d.explored || {})));
   replaceObj(visitedZones, JSON.parse(JSON.stringify(d.visitedZones || {})));
-  BUILDINGS.forEach(function(b){
+  allBuildingsList().forEach(function(b){
     if (!b.interior || !b.interior.decor) return;
     var idx = (d.worshipped && d.worshipped[b.id]) || [];
     b.interior.decor.forEach(function(dc, i){ dc.worshipped = idx.indexOf(i) >= 0; });
@@ -6455,7 +7597,7 @@ function allNPCs(){
   var list = [];
   if (world === 'out'){
     TEACHERS.forEach(function(t){
-      if (t.inside || t.reuse) return;                       /* 殿内者与「重谒」不另生成实例 */
+      if (t.inside || t.reuse || t.town) return;             /* 殿内者、镇内者与「重谒」不另生成实例 */
       if (t.gate !== undefined && stage < t.gate) return;    /* 未到其参，暂不现身 */
       list.push(t);
     });
@@ -6469,11 +7611,31 @@ function allNPCs(){
     POND_NPCS.forEach(function(a){ list.push(a); });
     if (introActive) list.push(INTRO_WEN);
     if (!soul.gone) list.push({ name:'游魂', soulNpc:true, x:68, y:93, sprite: SPR_GHOST });
-    if (dlcStage === 0 || dlcStage === 1) list.push({ name:'龙树菩萨', longshu:true, x:167, y:51, sprite: LONGSHU_SPR, halo:'#ffe9a8' });
-    if (dlcStage === 2) list.push({ name:'龙树菩萨', longshu:true, x:42, y:29, sprite: LONGSHU_SPR, halo:'#ffe9a8' });
+    if (dlcStage === 0 || dlcStage === 1) list.push({ name:'龙树比丘', longshu:true, x:167, y:51, sprite: LONGSHU_SPR, halo:'#ffe9a8' });
+    if (dlcStage === 2) list.push({ name:'龙树比丘', longshu:true, x:42, y:29, sprite: LONGSHU_SPR, halo:'#ffe9a8' });
     if (dlcStage >= 1 && dlcStage <= 2 && !soulsGone) FRIEND_SOULS.forEach(function(s){ list.push({ name:s.name, friendSoul:true, fid:s.id, x:s.x, y:s.y, sprite: SPR_GHOST }); });
     if (dlcStage >= 3) list.push({ name:'龙女', dragonGirl:true, x:170, y:53, sprite: DRAGON_GIRL_SPR, halo:'#ffe9a8' });
     if (!sinner.gone) list.push({ name:'受苦亡者', sinnerNpc:true, x:128, y:98, sprite: SPR_SINNER });
+    /* 山贼支线现场：贼首与被掳商旅（任务进行中才现身） */
+    var bqNpc = questById('bandit');
+    if (bqNpc && bqNpc.state === 'active' && banditStage() >= 1 && banditStage() < 3){
+      list.push({ name:'山贼头目', banditChief:true, x:BANDIT_SITE.x, y:BANDIT_SITE.y, sprite: SPR_BANDIT });
+      list.push({ name:'老商旅', banditCaptive:true, x:BANDIT_SITE.x - 1, y:BANDIT_SITE.y + 1, sprite: npcSprite('sage', '#7a6a58', '#4a3f30') });
+      list.push({ name:'被掳商旅', banditCaptive:true, x:BANDIT_SITE.x + 1, y:BANDIT_SITE.y + 1, sprite: npcSprite('villager', '#5c6e46', '#3a4a2c') });
+      list.push({ name:'被掳商旅', banditCaptive:true, x:BANDIT_SITE.x, y:BANDIT_SITE.y + 2, sprite: npcSprite('villagerf', '#8e5a2e', '#5c3a1a') });
+    }
+    /* 旅途小品人物（谈完记入日记，之后仍可闲谈） */
+    VIGNETTES.forEach(function(v){ if (v.npc) return; list.push({ name:v.name, vigNpc:true, vigId:v.id, x:v.x, y:v.y, sprite: vigSprite(v) }); });
+    /* 受伤海龟（东海渡口岸边，疗伤送回水后离去） */
+    if (!townQ.turtleGone) list.push({ name:'受伤海龟', turtleNpc:true, x:171, y:57, sprite: SPR_TURTLE });
+    /* 九色鹿本生人物：溺人（待救时在南河）、乌鸦（鹿王的老友，猎队入山后守在鹿边） */
+    var jqNpc = questById('jiuse');
+    if (jqNpc && jqNpc.state === 'active' && townQ.jiuse === 1)
+      list.push({ name:'溺人', jiuseDrowner:true, x:65, y:107, sprite: npcSprite('villager', '#7a6a58', '#4a3f30') });
+    if (jqNpc && jqNpc.state === 'active' && townQ.jiuse >= 3 && townQ.jiuse < 5)
+      list.push({ name:'乌鸦', x:33, y:80, sprite: SPR_CROW, lines:[ L('乌鸦','（乌鸦扑棱棱落在枝头，冲你叫了两声，又望向鹿王）呱——呱——（它是鹿王的老朋友，常与鹿为知识。鹿王睡熟时，就是它守着；方才王军进山，是它下树啄鹿的耳朵，把鹿啄醒的。）') ] });
+    if (jqNpc && jqNpc.state === 'done')
+      list.push({ name:'溺人', x:48, y:65, sprite: npcSprite('villager', '#7a6a58', '#4a3f30'), lines:[ L('溺人','（溺人脸上、身上满是癞疮，行人见了，都绕着走。他见了你，深深揖下去）小师父……我这疮，是心先烂了，才烂到脸上的。如今我日日在宫门外扫地，扫给鹿看，也扫给我自己看。') ] });
     /* 佛典故事动态人物 */
     var tgq = questById('twoghosts');
     if (tgq.state !== 'done' && isNight()){
@@ -6500,11 +7662,20 @@ function allNPCs(){
     }
     if (escort.done) list.push({ name:'小沙弥', x:YAOLU.doorX, y:YAOLU.doorY + 1, sprite: VILLAGERS[4].sprite, lines:[ L('小沙弥','药取到了，师父夸我勇敢！其实都是哥哥的功劳。') ] });
     if (escort.active && !escort.done) list.push({ name:'小沙弥', escortNpc:true, x: Math.floor(escort.x / TILE), y: Math.floor(escort.y / TILE), px: escort.x, py: escort.y, sprite: VILLAGERS[4].sprite });
+  } else if (isTownWorld()){
+    var tw = townOf(world);
+    tw.npcs.forEach(function(n){ list.push(n); });
+    TEACHERS.forEach(function(t){
+      if (t.town !== world) return;
+      if (t.gate !== undefined && stage < t.gate) return;
+      list.push(t);
+    });
   } else {
     var int = interiorOf(world);
     if (int){
       int.npcs.forEach(function(n){ list.push(n); });
-      if (world === 'longgong' && dlcStage >= 3) list.push({ name:'龙树菩萨', longshu:true, x:12, y:3, sprite: LONGSHU_SPR, halo:'#ffe9a8' });
+      if (world === 'longgong' && dlcStage >= 3) list.push({ name:'龙树比丘', longshu:true, x:24, y:4, sprite: LONGSHU_SPR, halo:'#ffe9a8' });
+      if (world === 'wangong' && townQ.jiuse === 4) list.push({ name:'白鹿王', jiuseDeer:true, x:7, y:5, sprite: SPR_WDEER });
       TEACHERS.forEach(function(t){
         if (t.inside !== world) return;
         if (t.gate !== undefined && stage < t.gate) return;
@@ -6550,6 +7721,118 @@ function questDialog(n){
     }
     openDialog(residentLines('铁匠'));
     return true;
+  }
+  /* ---------- 小镇专属支线（福城三则、市集三则、山贼一则） ---------- */
+  if (role === 'fcBoxGiver'){
+    q = questById('fcbox');
+    if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; inv.lunchbox = true; diary('接下支线「老妇人的食盒」：把热粥食盒送去福城东边的渔翁家。'); toast('新任务：老妇人的食盒'); }); return true; }
+    if (q.state === 'active'){ openDialog([ L(n.name, '食盒还热着呢，快给渔翁送去吧，就在镇子东边那间屋，推门就是。') ]); return true; }
+    return false;
+  }
+  if (role === 'fcBoxTarget'){
+    q = questById('fcbox');
+    if (q.state === 'active' && inv.lunchbox){
+      openDialog(q.complete, function(){ inv.lunchbox = false; gainItem('page', 2); completeSideQuest(q); });
+      return true;
+    }
+    return false;
+  }
+  if (role === 'fcMedGiver'){
+    q = questById('fcmed');
+    if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; townQ.fcMed = 1; diary('接下支线「邻里解纷」：王婆婆与陈木匠为一根晾衣竹竿置气，去木匠家问个明白。'); toast('新任务：邻里解纷'); }); return true; }
+    if (q.state === 'active'){
+      if (townQ.fcMed === 2){
+        openDialog(q.complete, function(){ townQ.fcMed = 3; gainItem('page', 2); completeSideQuest(q); });
+      } else openDialog([ L(n.name, '你去陈木匠家问问，他那根竹竿，到底是怎么折的。他嘴硬，你多担待。') ]);
+      return true;
+    }
+    return false;
+  }
+  if (role === 'fcMedTarget'){
+    q = questById('fcmed');
+    if (q.state === 'active' && townQ.fcMed === 1){
+      openDialog([
+        L('陈木匠','（陈木匠停下刨子，叹了口气）竹竿是我借去量料，顺手折的。她骂我，我没回嘴，可我这张嘴，就是说不出「对不住」三个字。'),
+        L('陈木匠','（他从墙角抽出一根新竹竿，削得光滑）竿子我早备下了新的，就是……拉不下脸送。你替我带句话：竿子在门口，汤在锅里，她要是还气，就让她拿新竿子敲我两下。')
+      ], function(){ townQ.fcMed = 2; diary('邻里解纷：陈木匠认了错，新竹竿已备下，只差一句对不住。回去告诉王婆婆。'); toast('陈木匠认了错，回去告诉王婆婆', 2800); });
+      return true;
+    }
+    return false;
+  }
+  if (role === 'fcThimbleGiver'){
+    q = questById('fcthimble');
+    if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; diary('接下支线「刘绣娘的顶针」：顶针落在福城镇里，替她寻回来。'); toast('新任务：刘绣娘的顶针'); renderObjective(); }); return true; }
+    if (q.state === 'active'){
+      if (inv.thimble){
+        openDialog(q.complete, function(){ inv.thimble = false; gainItem('page', 1); inv.herbs.gancao += 2; completeSideQuest(q); });
+      } else openDialog([ L(n.name, '顶针是银的，小小一枚，兴许滚在哪个墙角草丛里了。你眼睛尖，替我多留意。') ]);
+      return true;
+    }
+    return false;
+  }
+  if (role === 'sjScaleGiver'){
+    q = questById('sjscale');
+    if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; townQ.sjScale = 1; diary('接下支线「争秤调解」：钱有余与吴三娘为秤准布长争执，去吴三娘摊上听听另一头。'); toast('新任务：争秤调解'); }); return true; }
+    if (q.state === 'active'){
+      if (townQ.sjScale === 2){
+        openDialog(q.complete, function(){ townQ.sjScale = 3; gainItem('page', 2); completeSideQuest(q); });
+      } else openDialog([ L(n.name, '你去问问三娘，我那秤，到底短没短她的。她要是拿得出证据，我当场把秤砸了！') ]);
+      return true;
+    }
+    return false;
+  }
+  if (role === 'sjScaleTarget'){
+    q = questById('sjscale');
+    if (q.state === 'active' && townQ.sjScale === 1){
+      openDialog([
+        L('吴三娘','（吴三娘把尺子往柜台上一拍）我那匹布，回家一量，短了三寸！不是秤的事，是他那杆尺——哎，等等。'),
+        L('吴三娘','（她忽然怔住）不对……那日是我自己扯布时手滑，把边扯斜了，量岔了。秤是秤，尺是尺，我把两桩搅在一处，冤枉他了？'),
+        L('吴三娘','你替我跟有余说：布的事，是我量岔了，对不住。他那秤，没毛病。……这话从我嘴里出来，可真不容易。')
+      ], function(){ townQ.sjScale = 2; diary('争秤调解：吴三娘想起是自己量岔了布，认了错。回去告诉钱有余。'); toast('吴三娘认了错，回去告诉钱有余', 2800); });
+      return true;
+    }
+    return false;
+  }
+  if (role === 'sjWaterTarget'){
+    q = questById('sjwater');
+    if (q.state === 'active' && townQ.sjWater === 1){
+      openDialog([
+        L('阿泉','（阿泉一听是茶棚的事，把担子一放）茶博士的腰扭了？哎呀，这两日的水我包了！你回去告诉他：水马上就到，让他安心歇着。'),
+        L('阿泉','挑水的人帮茶棚，茶棚的人暖过路人的胃，这镇上的日子，就是这么你帮我、我帮你，转着圈地过。')
+      ], function(){ townQ.sjWater = 2; diary('驿站挑水：阿泉应下了这两日的挑水。回去告诉茶博士。'); toast('阿泉应下了，回去告诉茶博士', 2800); });
+      return true;
+    }
+    return false;
+  }
+  if (role === 'sjTagGiver'){
+    q = questById('sjtag');
+    if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; diary('接下支线「货郎的货签」：货签落在市集镇里，替货郎寻回来。'); toast('新任务：货郎的货签'); renderObjective(); }); return true; }
+    if (q.state === 'active'){
+      if (inv.goodstag){
+        openDialog(q.complete, function(){ inv.goodstag = false; gainItem('page', 2); completeSideQuest(q); });
+      } else openDialog([ L(n.name, '货签是块小木牌，刻着我家的字号。兴许落在镇子东南角了，我收摊时在那儿歇过脚。') ]);
+      return true;
+    }
+    return false;
+  }
+  if (role === 'banditGiver'){
+    q = questById('bandit');
+    if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; townQ.banditStage = 1; townQ.banditFled = 0; diary('接下支线「山贼拦路」：商队在南山石窟（南河以西的山脚）被山贼掳住，去把人救出来。只可击退驱散，不可杀伤——到了地方，见机行事。'); toast('新任务：山贼拦路'); renderObjective(); }); return true; }
+    if (q.state === 'active'){
+      if (banditStage() === 3){
+        var kill = townQ.banditChoice === 'kill';
+        openDialog(kill ? [
+          L('阿福','（阿福一把抓住你的手）人……人都回来了？！商队的人在镇口碰见我了，说贼首死了，是小师父你……'),
+          L('阿福','（他沉默了一会儿）我恨那贼首，恨不得他死。可看你这神色，我这句「杀得好」，说不出口。你救了五条命，自己背了一条命，这情分、这斤两，我们商队记下了。'),
+          L('阿福','这几页经，是老掌柜供的，他说，给小师父压压心。路上……多保重。')
+        ] : [
+          L('阿福','（阿福一把抓住你的手，又看见你肩上的伤，愣住了）人……人都回来了？！你这伤……你替他们挡了刀？！'),
+          L('阿福','（他眼圈一下子红了）贼首自己走了？一个都没死？小师父，你这不是救人，你这是……把菩萨做给我们看了。老掌柜说了，这几页经供你，路上多保重，伤要紧，先养伤。')
+        ], function(){ townQ.banditStage = 4; gainItem('page', 3); completeSideQuest(q); });
+      } else openDialog([ L(n.name, '南山石窟，过了南河往西，山脚下就是。贼首凶，商旅更急。童子，你千万小心，能打退他们，就别……唉，你自己拿主意。') ]);
+      return true;
+    }
+    return false;
   }
   if (role === 'lostGiver'){
     q = questById('lost');
@@ -6641,7 +7924,99 @@ function questDialog(n){
     }
     return false;
   }
+  if (role === 'jiuseQueen'){
+    q = questById('jiuse');
+    if (q.state === 'active' && townQ.jiuse === 2){
+      openDialog([
+        L('国王夫人','（国王夫人拉着你的手，眼睛发亮）小师父，你可算来了。我昨夜梦见一头鹿：毛有九种颜色，角白如雪，站在月光里看我。醒来我这心里，就放不下了。'),
+        L('国王夫人','我同王上说了，王上已传下话：谁能寻得九色鹿，赏千金。满城的人都动了……我这心里，又喜，又有点说不出的慌。'),
+        L('旁白','（就在这一日，那个被你救起的溺人，动了贪赏的念头。念头一起，他脸上当场生出癞疮，嘴角也溃了。他拿布巾裹住脸，进宫告密去了：鹿的住处，他知道。）'),
+        L('旁白','（王军猎队已经进山。乌鸦会先一步报信，可鹿王身后，还有一整群鹿。）')
+      ], function(){
+        townQ.jiuse = 3;
+        var dq3 = questById('deer');
+        if (dq3.state === 'idle'){ dq3.state = 'active'; spawnGuards(); }
+        diary('九色鹿：国王夫人梦见九色鹿，国王悬赏千金。溺人贪赏，心生恶念之时面上即生癞疮，裹面进宫告密，领王军入山。猎队围山在即，速回鹿苑山护鹿——只可驱退，不可伤杀。');
+        toast('猎队进山了！快回鹿苑山护鹿', 3400);
+        renderObjective();
+      });
+      return true;
+    }
+    if (q.state === 'active' && townQ.jiuse === 1){
+      openDialog([ L('国王夫人','（国王夫人望着屏风上的鹿苑山水）小师父，你从南边来？南河的水，今年可还清么？') ]);
+      return true;
+    }
+    return false;
+  }
+  if (role === 'jiuseKing'){
+    q = questById('jiuse');
+    if (q.state === 'active' && townQ.jiuse === 4){
+      openDialog([
+        L('旁白','（九色鹿王没有被押，也没有被绑。它自己走进大殿，在王座前长跪下来，角上的光，照得满殿安静。）'),
+        L('白鹿王','王啊。我是鹿苑山中的鹿王。今日自至王前，不为告状，只为把一桩旧事，说个明白。'),
+        L('白鹿王','前些时，我在南河边饮水，救起一个溺水的人。他活过来，跪在我面前发誓：若泄我行踪，叫他遍身生疮、口舌糜烂。'),
+        L('白鹿王','如今他裹着脸来告密，脸上的疮，已经替他把誓言说了。我不恨他：贪心起时，人先伤的是自己。我只求王上下令：莫再猎我山中一鹿一兔，让鹿群安生，让这山，还是这山。'),
+        L('悅頭檀王','（国王走下王座，亲手扶起鹿王，声音发哑）是朕的错。朕听信悬赏之请，动了猎心，险些伤了恩人，又伤了国士。鹿王，你救人不图报，陈情不挟怨，朕惭愧。'),
+        L('悅頭檀王','传朕的话：自今已往，鹿苑山禁猎。敢驱逐此鹿、伤其群者，诛其五族。溺人背恩告密，其疮已报，朕不再加罪，逐出宫去，叫他日日在宫门外扫地，扫给天下人看。'),
+        L('国王夫人','（国王夫人在旁，轻轻拭泪）我梦见的鹿，原来是这样一位君子。这一梦，值了。'),
+        L('旁白','（其后，众鹿闻王禁令，渐渐来附，鹿苑山鹿群日盛；那几年，风调雨顺，五谷丰熟，其世太平。人们说，是鹿王的忍与王上的悔，换来的。）')
+      ], function(){
+        townQ.jiuse = 5;
+        gainItem('page', 3);
+        completeSideQuest(q);
+        var dq4 = questById('deer');
+        if (dq4.state === 'active'){ inv.herbs.zhuguo += 2; gainItem('page', 1); completeSideQuest(dq4); }
+        diary('九色鹿（完）：鹿王自至王前，长跪陈情救溺始末。国王惭愧，下令禁猎鹿苑山：自今已往，若驱逐此鹿者，诛其五族。溺人不加罪，逐于宫门外扫地。其后众鹿来附，五谷丰熟，其世太平。经末本生对照：九色鹿者，佛身也；乌鸦者，阿难也；国王者，悦头檀也（净饭王）；国王夫人者，先陀利也；溺人者，调达也。点题：菩萨行羼提波罗蜜，忍辱如是。出《佛说九色鹿经》。');
+        toast('九色鹿：王下禁猎令，其世太平', 3400);
+        renderObjective();
+      });
+      return true;
+    }
+    return false;
+  }
   if (role === 'deerKing'){
+    var jq = questById('jiuse');
+    if (jq.state === 'idle' && questById('deer').state === 'idle'){
+      openDialog([
+        L('白鹿王','（林间光影一动，一头大鹿自树后缓步而出：毛色竟有九种，白的角、雪的蹄，望之如画。它口吐人言，声如清泉。）'),
+        L('白鹿王','小师父，我是这鹿苑山的鹿王。这一山鹿群，老老小小，都跟着我讨生活。山里有泉，有草，有我那位老朋友——一只乌鸦，它守着我睡觉。'),
+        L('白鹿王','你我今日相见，是缘。南河边这几日水声不太平，像有人在水里挣扎。你若路过，替我留意。鹿救不了人，人能救人。')
+      ], function(){
+        jq.state = 'active'; townQ.jiuse = 1;
+        diary('九色鹿：鹿苑山中遇九色鹿王，鹿群安居，乌鸦为其老友。鹿王说南河边水声不太平，托我路过时留意。出《佛说九色鹿经》。');
+        toast('新任务：九色鹿', 2600);
+        renderObjective();
+      });
+      return true;
+    }
+    if (jq.state === 'active' && townQ.jiuse === 1){
+      openDialog([ L('白鹿王','（鹿王卧在草地上，乌鸦在它角上打盹）南河边……我总听见有人挣扎的声音。童子，你若路过南河，替我留意。') ]);
+      return true;
+    }
+    if (jq.state === 'active' && townQ.jiuse === 2){
+      openDialog([ L('白鹿王','（鹿王望着王宫方向，耳朵动了动）山里的风，这两日不大对。王宫里若真有人梦见我……唉，但愿只是梦。') ]);
+      return true;
+    }
+    if (jq.state === 'active' && townQ.jiuse === 3){
+      if (guardsFled >= 6){
+        openDialog([
+          L('白鹿王','（鹿王望着猎队退去的方向，站了很久）赶跑了他们，我这山，还是不得安生：悬赏不撤，猎队还会再来。'),
+          L('白鹿王','我要亲自去一趟王宫，自至王前，把救人的事、立誓的事，一五一十说给王上听。不是告状，是讲理。这趟，我自己走。童子，你陪我到大殿上，站在我身边，就好。')
+        ], function(){
+          townQ.jiuse = 4;
+          diary('九色鹿：猎队被驱退尽。鹿王决定自至王宫、长跪陈情，不肯被押、不肯挟怨。去王宫大殿，陪它把话说完。');
+          toast('鹿王已动身去王宫，在大殿等你', 3200);
+          renderObjective();
+        });
+      } else {
+        openDialog([ L('白鹿王','（乌鸦刚下树啄醒我：王军猎队进山了！）卫队还剩 ' + (6 - guardsFled) + ' 名在林间。赶跑就好，莫伤他们性命——他们是奉命的人，罪不在他们。') ]);
+      }
+      return true;
+    }
+    if (jq.state === 'active' && townQ.jiuse === 4){
+      openDialog([ L('白鹿王','我已在王宫大殿等你了。走吧，这一趟，我自己走，话，我自己说。') ]);
+      return true;
+    }
     q = questById('deer');
     if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; spawnGuards(); diary('接下支线「白鹿王」：赶跑国王卫队六名，只可驱赶，不可伤杀。'); toast('新任务：白鹿王，卫队已进林！'); }); return true; }
     if (q.state === 'active'){
@@ -6665,6 +8040,18 @@ function questDialog(n){
     return true;
   }
   if (role === 'teaRest'){
+    /* 小镇支线「驿站挑水」：茶博士扭了腰，请阿泉代挑两日水 */
+    var wq = questById('sjwater');
+    if (wq.state === 'idle'){
+      openDialog(wq.accept, function(){ wq.state = 'active'; townQ.sjWater = 1; diary('接下支线「驿站挑水」：茶博士扭了腰，去镇东井边请挑水夫阿泉代挑两日水。'); toast('新任务：驿站挑水'); });
+      return true;
+    }
+    if (wq.state === 'active'){
+      if (townQ.sjWater === 2){
+        openDialog(wq.complete, function(){ townQ.sjWater = 3; gainItem('page', 1); inv.bead += 1; completeSideQuest(wq); });
+      } else openDialog([ L('茶博士','阿泉在镇东头井边挑水，你替我问问他。这腰啊，偏赶在这两日闹别扭。') ]);
+      return true;
+    }
     if (player.hp >= player.maxHp){
       openDialog([ L('茶博士','（茶博士掀开茶帘，笑呵呵的）歇脚的？先喝碗粗茶。市集里转累了，就在我这棚下坐坐，茶钱？出家人不收钱，添一把柴就好。'),
                    L('茶博士','东边渡口有船去龙宫？那是老辈人的话了。这几日海边来了位红衣菩萨，望海不语，你若去渡口，替我问声好。') ]);
@@ -6683,15 +8070,15 @@ function questDialog(n){
   }
   if (role === 'dragonKing'){
     if (dlcStage === 3){
-      openDialog([ L('龙王','（龙王自宝座起身，冕旒垂珠，声如深海）龙树菩萨，你到底还是把人带来了。'),
+      openDialog([ L('龙王','（龙王自宝座起身，冕旒垂珠，声如深海）龙树比丘，你到底还是把人带来了。'),
                    L('龙王','自我祖父那一代起，龙宫守着这一藏经。佛陀涅槃后，大乘经藏多沉海底，不是我们贪藏，是人间那时，还接不住。'),
                    L('龙王','经在库里，锁了千年。锁锈了，缘分没锈。龙树，你去开库吧，先到宝库门前，看看你等了半生的书。'),
-                   L('龙树菩萨','多谢龙王成全。善财，你随我来，宝库在殿北，经函层叠的地方。') ],
-        function(){ dlcStage = 4; diary('龙宫殿上，龙王明言：龙宫守经千年，只等有缘人。命龙树开库验经。'); toast('龙王已许开藏，去殿北宝库见龙树菩萨', 3200); renderObjective(); });
+                   L('龙树比丘','多谢龙王成全。善财，你随我来，宝库在殿北，经函层叠的地方。') ],
+        function(){ dlcStage = 4; diary('龙宫殿上，龙王明言：龙宫守经千年，只等有缘人。命龙树开库验经。'); toast('龙王已许开藏，去殿北宝库见龙树比丘', 3200); renderObjective(); });
     } else if (dlcStage === 4){
       openDialog([ L('龙王','库门在殿北。去吧，孩子。经开出来的那一刻，这海底，要亮上一亮。') ]);
     } else {
-      openDialog([ L('龙王','宫里许久没有人间的脚步声了。经藏安好，龙树菩萨日日在库中，你来了，他读经也读得有人味了。'),
+      openDialog([ L('龙王','宫里许久没有人间的脚步声了。经藏安好，龙树比丘日日在库中，你来了，他读经也读得有人味了。'),
                    L('龙王','海底无岁月。你们人间一炷香，我们这里，像过了一生。善财，莫负时光。') ]);
     }
     return true;
@@ -6699,10 +8086,10 @@ function questDialog(n){
   if (role === 'dragonGirlIn'){
     if (dlcStage >= 5){
       openDialog([ L('龙女','那颗明珠，你收好了。它在海底照了千年，往后照你的路。'),
-                   L('龙女','龙树菩萨留在库里读经，饭也不好好吃，你得空常来，陪他说说话。他嘴上不说，心里把你当……当同路人。') ]);
+                   L('龙女','龙树比丘留在库里读经，饭也不好好吃，你得空常来，陪他说说话。他嘴上不说，心里把你当……当同路人。') ]);
     } else {
       openDialog([ L('龙女','（龙女捧着一盘明珠，笑意盈盈）我是龙王的小女儿。这条入宫的路，我走了几千年，引有缘人进来，你是头一个让我亲自迎的。'),
-                   L('龙女','殿北宝库里，藏着《华严》诸部。龙树菩萨说，那是他半生的等候。你陪他去开库吧，我在殿里备茶。') ]);
+                   L('龙女','殿北宝库里，藏着《华严》诸部。龙树比丘说，那是他半生的等候。你陪他去开库吧，我在殿里备茶。') ]);
     }
     return true;
   }
@@ -6723,6 +8110,8 @@ function questDialog(n){
 /* ---------- 民居住户闲谈：家长里短，挂着城镇、昼夜与时节；有的透线索，有的随进度变 ----------
    经 openDialog 说出，一律记入笔记本对话页（归在居民名下） */
 function residentLines(name){
+  var tl = townResidentLines(name);
+  if (tl) return tl;
   var night = isNight(), far = stage >= 12;
   if (name === '老妇人'){
     var a = [
@@ -6832,7 +8221,7 @@ function residentLines(name){
       L(name, '东边隔壁是藏经阁，守经僧与我是老友。我们一个教人读经，一个替人守经，读与守，原是一件事的两面。')
     ];
     if (night) sz.push(L(name, '夜里书院只留一盏灯，是给迟归的学生留的。你若夜里赶路，也替自己留一盏，心里的灯。'));
-    else sz.push(L(name, '传闻龙宫里藏着《华严》全经，龙树菩萨当年入海请出，才有今日人间的华严一宗。此事虚实，我只在书上见过，你若有缘亲见，回来讲给我听。'));
+    else sz.push(L(name, '传闻龙宫里藏着《华严》全经，龙树比丘当年入海请出，才有今日人间的华严一宗。此事虚实，我只在书上见过，你若有缘亲见，回来讲给我听。'));
     return sz;
   }
   if (name === '学子'){
@@ -6844,7 +8233,7 @@ function residentLines(name){
   if (name === '守经僧'){
     var sj = [
       L(name, '（守经僧正给经函掸灰，动作轻得像怕惊动了字）这阁里的经，一半是人抄的，一半是人供的。我守了三十年，眼睛花了，心倒越来越亮。'),
-      L(name, '你可知道？《华严经》的全本，原先藏在龙宫里。是龙树菩萨入海，龙王才肯开库，这故事，阁里的注疏序跋里都写着呢。')
+      L(name, '你可知道？《华严经》的全本，原先藏在龙宫里。是龙树比丘入海，龙王才肯开库，这故事，阁里的注疏序跋里都写着呢。')
     ];
     if (night) sj.push(L(name, '夜里我得巡阁。经怕火、怕潮、怕蠹，就是不怕读，你夜里来，我给你留门。'));
     else sj.push(L(name, '市集的钟楼，钟声能传到阁里。读经读乏了，听一听钟，心就定了。'));
@@ -6859,7 +8248,7 @@ function residentLines(name){
   if (name === '虾兵'){
     return [
       L(name, '（虾兵挺着腰，钳子抱在胸前，努力站得很直）站岗呢！龙宫的门户，就是我守的，嗯，今日是你，龙女娘娘交代过的，放行！'),
-      L(name, '我在宫门口站了三百年岗，见过的客人，一只钳子数得过来。你是第五位，前四位里，有一位就是龙树菩萨。')
+      L(name, '我在宫门口站了三百年岗，见过的客人，一只钳子数得过来。你是第五位，前四位里，有一位就是龙树比丘。')
     ];
   }
   return null;
@@ -7064,6 +8453,41 @@ function interact(){
     }
     return;
   }
+  if (n.banditChief){
+    if (banditStage() === 1) openDialog([ L('山贼头目','（贼首把刀往肩上一扛，冷笑）哪来的小和尚？想救人，先打得过我手底下这帮兄弟再说！') ]);
+    else if (banditStage() === 2) banditClimax();
+    else openDialog([ L('山贼头目','（事已至此，他垂着头，不说话了。）') ]);
+    return;
+  }
+  if (n.banditCaptive){
+    if (banditStage() < 2) openDialog([ L(n.name,'（被绑着，嘴里塞着布，只能拼命摇头，眼睛望着你，像在说：快走，别管我们。）') ]);
+    else openDialog([ L(n.name,'（贼众散了，可贼首的刀还架在人脖子上。救人，就在这一瞬了。）') ]);
+    return;
+  }
+  if (n.vigNpc){ vignetteTalk(n); return; }
+  if (n.turtleNpc){ turtleTalk(); return; }
+  if (n.jiuseDeer){
+    openDialog([ L('白鹿王','（九色鹿王立在大殿中央，皮毛如雪缎缀霞。它回头看你）我自己走进来的，话，我自己对王说。你在我身边站着，就是陪我了。去王座前吧。') ]);
+    return;
+  }
+  if (n.jiuseDrowner){
+    if (townQ.jiuse === 1){
+      openDialog([
+        L('旁白','（南河拐弯处，一个人正在水里扑腾，喊声都劈了。你跳下水，连拉带拽，把他拖上了岸。）'),
+        L('溺人','（溺人瘫在岸上，吐了两口水，抓住你的袖子）救、救命之恩……小师父，我这条命，是你捡回来的。'),
+        L('溺人','（他喘匀了气，忽然压低声音）跟你说句实话：我先前在上游，撞见过一头九色鹿，毛有九种颜色，角白得像雪。它就住在这山里。'),
+        L('溺人','（他举起手，赌咒发誓）我若把鹿的住处说给旁人听，叫我浑身生疮、嘴烂舌烂，不得好死！这话，天听着，你也听着。')
+      ], function(){
+        townQ.jiuse = 2;
+        diary('九色鹿：南河边救起溺人。溺人自言曾见九色鹿，并赌咒立誓：若泄鹿王行踪，叫他遍身生疮、口舌糜烂。鹿王的住处，仍只有我知道。');
+        toast('溺人得救，立誓不泄鹿王行踪', 3000);
+        renderObjective();
+      });
+    } else {
+      openDialog([ L('溺人','（溺人裹紧湿衣裳，讪讪地笑）小师父，我立的誓，天听着呢。我这就回家，再不往山里多看一眼……（他避开了你的目光）') ]);
+    }
+    return;
+  }
   if (n.longshu){ longshuTalk(); return; }
   if (n.friendSoul){ friendSoulTalk(n); return; }
   if (n.dragonGirl){ dragonGirlTalk(); return; }
@@ -7130,9 +8554,12 @@ function interact(){
 
 /* ---------- doors ---------- */
 function enterBuilding(b){
-  if (!b || !b.interior) return;
-  returnPos = { x: b.doorX * TILE, y: (b.doorY + 1) * TILE };
-  if (b.id === 'longgong') returnPos = { x: 170 * TILE, y: 59 * TILE };   /* 出龙宫：龙女送回东海渡口岸边 */
+  if (!b) return;
+  if (b.town){ enterTown(b); return; }
+  if (b.townExit){ exitTown(); return; }
+  if (!b.interior) return;
+  returnPos = { world: world, x: b.doorX * TILE, y: (b.doorY + 1) * TILE };
+  if (b.id === 'longgong') returnPos = { world:'out', x: 170 * TILE, y: 59 * TILE };   /* 出龙宫：龙女送回东海渡口岸边 */
   world = b.id;
   player.x = b.interior.doorX * TILE; player.y = (b.interior.doorY - 1) * TILE;
   player.dir = 'up';
@@ -7140,10 +8567,29 @@ function enterBuilding(b){
   toast(b.interior.name, 1500);
   diary('推门进了' + b.label + '（' + b.interior.name + '）。');
 }
-function exitBuilding(){
-  if (world === 'longgong'){ boatAt = null; sail = null; }
+/* 入镇：大地图镇口按 E 进入独立小镇地图；出镇从镇门回到大地图镇口前 */
+function enterTown(gate){
+  var tw = TOWNS[gate.town];
+  if (!tw) return;
+  returnPos = { world:'out', x: gate.doorX * TILE, y: (gate.doorY + 1) * TILE };
+  world = gate.town;
+  player.x = tw.spawn.x * TILE; player.y = tw.spawn.y * TILE;
+  player.dir = 'up';
+  sfx.door();
+  toast(tw.name, 1600);
+  diary('进了' + tw.name + '。镇里人声灯火，与野外是两个世界。');
+}
+function exitTown(){
   world = 'out';
   if (returnPos){ player.x = returnPos.x; player.y = returnPos.y; }
+  player.dir = 'down';
+  sfx.door();
+}
+function exitBuilding(){
+  if (world === 'longgong'){ boatAt = null; sail = null; }
+  var rp = returnPos;
+  world = (rp && rp.world) ? rp.world : 'out';
+  if (rp){ player.x = rp.x; player.y = rp.y; }
   player.dir = 'down';
   sfx.door();
 }
@@ -7177,13 +8623,35 @@ function restAtTemple(){
 /* ---------- collision ---------- */
 function solidAt(px, py){
   var t = tileAt(px, py);
+  if (isTownWorld()){
+    var tw = townOf(world);
+    if (t.tx < 0 || t.ty < 0 || t.tx >= tw.w || t.ty >= tw.h) return true;
+    if (SOLID[tw.tiles[t.ty][t.tx]]) return true;
+    for (var li3 = 0; li3 < tw.landmarks.length; li3++){
+      var lm3 = tw.landmarks[li3];
+      if (lm3.solidTiles){ for (var st3 = 0; st3 < lm3.solidTiles.length; st3++) if (t.tx === lm3.solidTiles[st3][0] && t.ty === lm3.solidTiles[st3][1]) return true; }
+      else if (t.tx >= lm3.x && t.tx < lm3.x + lm3.w && t.ty >= lm3.y && t.ty < lm3.y + lm3.h) return true;
+    }
+    for (var bi3 = 0; bi3 < tw.buildings.length; bi3++){
+      var bb3 = tw.buildings[bi3];
+      if (t.ty === bb3.doorY && doorTilesOf(bb3).indexOf(t.tx) >= 0) continue;
+      if (t.tx >= bb3.x && t.tx < bb3.x + bb3.w && t.ty >= bb3.y + 1 && t.ty < bb3.y + bb3.h) return true;
+    }
+    var all3 = allNPCs();
+    for (var k3 = 0; k3 < all3.length; k3++){
+      var m3 = all3[k3];
+      if (m3.gate !== undefined && stage < m3.gate) continue;
+      if (m3.px !== undefined) continue;
+      if (t.tx === m3.x && t.ty === m3.y) return true;
+    }
+    return false;
+  }
   if (world !== 'out'){
     var int = interiorOf(world);
     if (!int) return true;
     if (t.tx < 0 || t.ty < 0 || t.tx >= int.w || t.ty >= int.h) return true;
     if (t.ty === 0 || t.tx === 0 || t.tx === int.w - 1) return true;
-    var bb2 = null;
-    BUILDINGS.forEach(function(x){ if (x.id === world) bb2 = x; });
+    var bb2 = buildingById(world);
     if (t.ty === int.h - 1 && interiorDoorTiles(bb2).indexOf(t.tx) < 0) return true;
     var idec = int.decor || [];
     for (var di = 0; di < idec.length; di++){
@@ -7266,6 +8734,8 @@ function spawnBurst(x, y, color, n){
 }
 function dispelEnemy(e){
   if (e.type === 'guard'){ startGuardFlee(e); return; }   /* 卫队只可赶跑，不可伤杀 */
+  if (e.type === 'beast'){ startBeastFlee(e); return; }   /* 野兽只可驱退，不可击杀 */
+  if (e.type === 'bandit'){ startBanditFlee(e); return; } /* 山贼只可击退驱散，不可杀伤 */
   e.alive = false;
   if (e.type === 'wisp') e.respawn = 240000;    /* 游魄：冷却四分钟后换随机新点重现 */
   if (e.type === 'jailer') e.respawn = 180000;  /* 狱卒：冷却三分钟后换随机新点复活 */
@@ -7313,10 +8783,11 @@ function hitEnemiesIn(cx, cy, rad, opts){
       var kb = opts.knock || 8;
       e.x += (e.x + 8 < player.x + 8 ? -kb : kb); e.y += (e.y < player.y ? -kb * 0.75 : kb * 0.75);
       if (e.hp <= 0){ if (e.type === 'guard') startGuardFlee(e); else dispelEnemy(e); }
+      else if ((e.type === 'beast' || e.type === 'bandit') && e.hp <= 1){ if (e.type === 'beast') startBeastFlee(e); else startBanditFlee(e); }   /* 野兽与山贼：见底前必先逃走，不取性命 */
       else sfx.hit();
     }
   }
-  wisps.forEach(test); ghosts.forEach(test); afflictions.forEach(test); jailers.forEach(test); guards.forEach(test);
+  wisps.forEach(test); ghosts.forEach(test); afflictions.forEach(test); jailers.forEach(test); guards.forEach(test); beasts.forEach(test); bandits.forEach(test);
   return hit;
 }
 function doSwing(){
@@ -7581,19 +9052,23 @@ document.getElementById('againBtn').addEventListener('click', function(){ locati
 /* ---------- update ---------- */
 var lastT = 0, waterFrame = 0, elapsed = 0, lastClock = '';
 /* 烦恼分阶：执念愈厚，身形愈大，散去后留下的也愈多。主序 贪＜嗔＜痴＜慢 */
+/* 烦恼位阶：贪＜嗔＜痴＜疑＜妄＜慢（不变）。伤害口径（2026-12-31 调整）：
+   整体伤害上调——贪维持 1 不变；痴、慢显著提高至 3；嗔血量显著提高（2→4）且伤害升至 2；
+   疑、妄随整体升至 2。夜鬼、狱卒伤害 2，野兽按体型 1–3（豺1、狼2、豹2、虎3）。 */
 var AFFL_TYPES = [
-  { name:'贪', spr:SPR_AFFL.tan,  hp:1, size:0.95, tier:0, spark:'#b7d977' },
-  { name:'嗔', spr:SPR_AFFL.chen, hp:2, size:1.05, tier:1, spark:'#ff9a86' },
-  { name:'痴', spr:SPR_AFFL.chi,  hp:3, size:1.15, tier:2, spark:'#b9a5e8' },
-  { name:'疑', spr:SPR_AFFL.yi,   hp:4, size:1.22, tier:2, spark:'#cfe0f2' },
-  { name:'妄', spr:SPR_AFFL.wang, hp:5, size:1.32, tier:3, spark:'#f0a6d8' },
-  { name:'慢', spr:SPR_AFFL.man,  hp:6, size:1.42, tier:3, spark:'#ffd75e' }
+  { name:'贪', spr:SPR_AFFL.tan,  hp:1, dmg:1, size:0.95, tier:0, spark:'#b7d977' },
+  { name:'嗔', spr:SPR_AFFL.chen, hp:4, dmg:2, size:1.05, tier:1, spark:'#ff9a86' },
+  { name:'痴', spr:SPR_AFFL.chi,  hp:3, dmg:3, size:1.15, tier:2, spark:'#b9a5e8' },
+  { name:'疑', spr:SPR_AFFL.yi,   hp:4, dmg:2, size:1.22, tier:2, spark:'#cfe0f2' },
+  { name:'妄', spr:SPR_AFFL.wang, hp:5, dmg:2, size:1.32, tier:3, spark:'#f0a6d8' },
+  { name:'慢', spr:SPR_AFFL.man,  hp:6, dmg:3, size:1.42, tier:3, spark:'#ffd75e' }
 ];
-function hurtPlayer(fx, fy){
+function hurtPlayer(fx, fy, dmg){
   if (player.invuln > 0 || !gameStarted || gameEnded) return;
-  /* 受击一整套反馈，一帧不缺：扣 1 点血（半颗心）→ 人物闪红＋击退＋无敌闪烁、
-     屏幕边缘红闪＋震屏、受击音效、HUD 对应半颗心当场碎成光点、头顶飘「-1」 */
-  player.hp = Math.max(0, player.hp - 1);
+  dmg = dmg || 1;
+  /* 受击一整套反馈，一帧不缺：扣 dmg 点血 → 人物闪红＋击退＋无敌闪烁、
+     屏幕边缘红闪＋震屏、受击音效、HUD 对应半颗心当场碎成光点、头顶飘字 */
+  player.hp = Math.max(0, player.hp - dmg);
   player.invuln = 90;
   player.flashRed = 180;
   redFlashT = 300;
@@ -7604,7 +9079,7 @@ function hurtPlayer(fx, fy){
   heartsEl.classList.remove('hit'); void heartsEl.offsetWidth; heartsEl.classList.add('hit');
   spawnSparks(player.x + 8, player.y + 4, '#e03324');
   spawnSparks(player.x + 8, player.y + 6, '#ff9a86');
-  addFloater(player.x + 8, player.y - 8, '-1', '#ff7a66');
+  addFloater(player.x + 8, player.y - 8, '-' + dmg, '#ff7a66');
   var pcx = player.x + 8, pcy = player.y + 8;
   var ox = player.x, oy = player.y;
   player.x += (pcx < fx ? -16 : 16); player.y += (pcy < fy ? -12 : 12);
@@ -7768,10 +9243,11 @@ function update(dt){
       player.frame = Math.floor(elapsed / 170) % 2;
     }
     /* 进出门一律按键触发（E）：走到门口出提示，按下才进／出，不自动踏入 */
-    /* pickups（户外） */
-    if (world === 'out'){
+    /* pickups（户外与小镇） */
+    if (world === 'out' || isTownWorld()){
       pickups.forEach(function(p){
         if (p.taken) return;
+        if ((p.world || 'out') !== world) return;
         if (Math.abs(p.x - player.x) < 13 && Math.abs(p.y - player.y) < 13){
           if (p.kind === 'herb'){
             var t = TEACHERS[4];
@@ -7834,6 +9310,16 @@ function update(dt){
             if (!qdz || qdz.state !== 'active' || ST.qiongzi !== 1) return;
             p.taken = true; ST.qiongziDung++; sfx.get();
             toast('清了一处粪堆（' + ST.qiongziDung + ' / 3）' + (ST.qiongziDung >= 3 ? '。回去见穷子' : ''), 2600);
+          } else if (p.kind === 'thimble'){
+            var qth = questById('fcthimble');
+            if (!qth || qth.state !== 'active' || inv.thimble) return;
+            p.taken = true; inv.thimble = true; sfx.get();
+            toast('找到刘绣娘的银顶针了！给她送回去', 3000);
+          } else if (p.kind === 'goodstag'){
+            var qtg = questById('sjtag');
+            if (!qtg || qtg.state !== 'active' || inv.goodstag) return;
+            p.taken = true; inv.goodstag = true; sfx.get();
+            toast('找到货郎的货签了！给他送回去', 3000);
           } else if (p.kind === 'heart'){
             if (player.hp >= player.maxHp) return;
             p.taken = true; player.hp++; sfx.get(); renderHearts();
@@ -7854,8 +9340,8 @@ function update(dt){
           }
         }
       });
-      /* 草药丛 */
-      patches.forEach(function(p){
+      /* 草药丛（只在大地图野外） */
+      if (world === 'out') patches.forEach(function(p){
         if (!p.ready) return;
         if (Math.abs(p.x - player.x) < 13 && Math.abs(p.y - player.y) < 13){
           p.ready = false; p.timer = 45000;
@@ -7875,6 +9361,7 @@ function update(dt){
           it.taken = true; sfx.get();
           if (it.kind === 'page'){ gainItem('page', 1); toast('拾得经页（' + pageBank + ' / 5）'); }
           else if (it.kind === 'beadItem'){ inv.bead++; toast('拾得念珠'); }
+          else if (it.kind === 'candleItem'){ inv.sharkCandle = true; toast('取得鲛人烛——佩在身上，夜里光晕更广', 3200); diary('在龙女居所得鲛人烛一支：鲛人所泣成烛，燃之不灭，佩在身上，夜行时光晕更广。'); }
           else if (it.kind === 'herbItem'){ inv.herbs[it.herb || 'gancao']++; toast('取得' + HERB_TYPES[it.herb || 'gancao'].name); }
         }
       });
@@ -8002,9 +9489,9 @@ function update(dt){
     if (isNight() && gameStarted && !gameEnded){
       ghostTimer -= dt;
       if (ghostTimer <= 0){
-        ghostTimer = 2400 + Math.random() * 3600;   /* 随机间隔，不再固定节拍 */
+        ghostTimer = 1400 + Math.random() * 2200;   /* 入夜加密：间隔显著缩短（原 2400–6000） */
         ghosts = ghosts.filter(function(g){ return g.alive; });   /* 死者出册，名册不膨胀、不叠加 */
-        if (ghosts.length < 5 && !playerInSafe()){
+        if (ghosts.length < 8 && !playerInSafe()){
           var gs = pickSpawnNearPlayer(340, 580);
           if (gs) ghosts.push({ x:gs.x, y:gs.y, hp:2, maxHp:2, alive:true, type:'ghost', t: Math.random()*6, spark:'#cfd8ec', dropTier:1 });
         }
@@ -8021,7 +9508,7 @@ function update(dt){
       g.y += dy2 / d2 * spd + Math.cos(g.t * 1.7) * 0.3;
       if (inSafeZonePx(g.x + 8, g.y + 6)){ spawnSparks(g.x + 8, g.y + 6, '#cfd8ec'); g.alive = false; return; }  /* 追入城镇边界：化光退散 */
       if (d2 > 460) g.alive = false;
-      if (Math.abs(g.x + 8 - pcx2) < 11 && Math.abs(g.y + 6 - pcy2) < 11) hurtPlayer(g.x + 8, g.y + 6);
+      if (Math.abs(g.x + 8 - pcx2) < 11 && Math.abs(g.y + 6 - pcy2) < 11) hurtPlayer(g.x + 8, g.y + 6, 2);
     });
     /* 烦恼魔影：白天野外零星（贪、嗔），入夜加密且高阶增多；随机间隔，在玩家周边
        随机选点生成（视野之外、冷却已过的新鲜点，同一小片不叠刷），向玩家方向飘来；
@@ -8029,9 +9516,9 @@ function update(dt){
     afflTimer -= dt;
     if (afflTimer <= 0 && gameStarted && !gameEnded){
       var nightA = isNight();
-      afflTimer = nightA ? 2200 + Math.random() * 2800 : 5500 + Math.random() * 4500;   /* 随机间隔，夜密昼疏 */
+      afflTimer = nightA ? 1500 + Math.random() * 2000 : 5500 + Math.random() * 4500;   /* 随机间隔，夜密昼疏，夜里再加密 */
       afflictions = afflictions.filter(function(a){ return a.alive; });   /* 死者出册，名册不膨胀、不叠加 */
-      var capA = nightA ? 6 : 2;
+      var capA = nightA ? 9 : 2;
       if (afflictions.length < capA && !playerInSafe()){
         var as2 = pickSpawnNearPlayer(330, 580);
         if (as2){
@@ -8042,7 +9529,7 @@ function update(dt){
             var tvx = (player.x + 8) - (as2.x + 8), tvy = (player.y + 8) - (as2.y + 6);
             var tl = Math.sqrt(tvx * tvx + tvy * tvy) || 1, tsp = 0.018 + Math.random() * 0.012;
             afflictions.push({ x:as2.x, y:as2.y, vx: tvx / tl * tsp, vy: tvy / tl * tsp,
-              hp:tp.hp, maxHp:tp.hp, size:tp.size, dropTier:tp.tier, spark:tp.spark,
+              hp:tp.hp, maxHp:tp.hp, dmg:tp.dmg, size:tp.size, dropTier:tp.tier, spark:tp.spark,
               alive:true, type:'affl', name:tp.name, spr:tp.spr, t: Math.random()*6, life: 26000 });
           }
         }
@@ -8060,7 +9547,7 @@ function update(dt){
       a.y += (a.vy + dy3 / d3 * 0.006) * dt + Math.cos(a.t * 2.0) * 0.35;
       if (inSafeZonePx(a.x + 8, a.y + 6)){ a.x = apx; a.y = apy; a.vx = -a.vx; a.vy = -a.vy; return; }  /* 城镇边界：折返 */
       var cr = 9 + (a.size || 1) * 4;
-      if (Math.abs(a.x + 8 - pcx3) < cr && Math.abs(a.y + 6 - pcy3) < cr){ a.alive = false; hurtPlayer(a.x + 8, a.y + 6); }
+      if (Math.abs(a.x + 8 - pcx3) < cr && Math.abs(a.y + 6 - pcy3) < cr){ a.alive = false; hurtPlayer(a.x + 8, a.y + 6, a.dmg || 1); }
     });
     /* 狱卒（地狱道）：名册固定两名，不再按区域反复补刷；被散后冷却三分钟、换随机新点复活 */
     jailers.forEach(function(j){
@@ -8085,7 +9572,7 @@ function update(dt){
         j.y += (j.oy + Math.cos(j.t * 0.8) * 10 - j.y) * 0.02;
       }
       if (inSafeZonePx(j.x + 8, j.y + 6)){ j.x += (j.ox - j.x) * 0.25; j.y += (j.oy - j.y) * 0.25; }
-      if (Math.abs(j.x + 8 - pcx4) < 11 && Math.abs(j.y + 6 - pcy4) < 11) hurtPlayer(j.x + 8, j.y + 6);
+      if (Math.abs(j.x + 8 - pcx4) < 11 && Math.abs(j.y + 6 - pcy4) < 11) hurtPlayer(j.x + 8, j.y + 6, 2);
     });
     /* 国王卫队（畜生道）：逼近玩家，被打疼了就逃出林子，只可赶跑，不可伤杀 */
     guards.forEach(function(gd){
@@ -8104,6 +9591,62 @@ function update(dt){
       else { gd.x += (gd.ox + Math.sin(gd.t * 0.7) * 14 - gd.x) * 0.02; gd.y += (gd.oy + Math.cos(gd.t * 0.6) * 9 - gd.y) * 0.02; }
       if (Math.abs(gd.x + 8 - pcx5) < 11 && Math.abs(gd.y + 6 - pcy5) < 11) hurtPlayer(gd.x + 8, gd.y + 6);
     });
+    /* 野兽：只在夜间刷新（昼疏夜密再加密），随机选点、视野外生成、避安全区；天明退去 */
+    if (isNight() && gameStarted && !gameEnded && !playerInSafe()){
+      beastTimer -= dt;
+      if (beastTimer <= 0){
+        beastTimer = 2600 + Math.random() * 3200;
+        beasts = beasts.filter(function(b){ return b.alive; });
+        if (beasts.length < 4) spawnBeast();
+      }
+    }
+    beasts.forEach(function(b){
+      if (!b.alive || world !== 'out') return;
+      b.t += dt / 1000;
+      var pcx6 = player.x + 8, pcy6 = player.y + 8;
+      var dx6 = pcx6 - (b.x + 8), dy6 = pcy6 - (b.y + 6);
+      var d6 = Math.sqrt(dx6 * dx6 + dy6 * dy6) || 1;
+      if (b.face !== undefined && Math.abs(dx6) > 4) b.face = dx6 >= 0 ? 1 : -1;
+      if (!isNight() && !b.fleeing){ spawnSparks(b.x + 8, b.y + 6, '#d8c9a8'); b.alive = false; return; }   /* 天明自退 */
+      if (b.fleeing){
+        b.x -= dx6 / d6 * 0.088 * dt; b.y -= dy6 / d6 * 0.088 * dt;
+        b.fleeT += dt;
+        if (b.fleeT > 3000 || d6 > 430) b.alive = false;
+        return;
+      }
+      if (inSafeZonePx(b.x + 8, b.y + 6)){ startBeastFlee(b); return; }
+      if (d6 < 140){ b.x += dx6 / d6 * b.speed * dt; b.y += dy6 / d6 * b.speed * dt; }
+      else { b.x += (b.ox + Math.sin(b.t * 0.5) * 20 - b.x) * 0.015; b.y += (b.oy + Math.cos(b.t * 0.4) * 12 - b.y) * 0.015; }
+      var cr6 = 10 + b.size * 3;
+      if (Math.abs(b.x + 8 - pcx6) < cr6 && Math.abs(b.y + 6 - pcy6) < cr6) hurtPlayer(b.x + 8, b.y + 6, b.dmg);
+    });
+    /* 山贼：任务接取后在北山道现身（贼众三名），玩家走近才围上来 */
+    var bq = questById('bandit');
+    if (bq && bq.state === 'active' && banditStage() === 1 && !banditsSpawned){
+      var sdx = player.x + 8 - (BANDIT_SITE.x * TILE + 8), sdy = player.y + 8 - (BANDIT_SITE.y * TILE + 8);
+      if (sdx * sdx + sdy * sdy < 340 * 340) spawnBandits();
+    }
+    bandits.forEach(function(bd){
+      if (!bd.alive || world !== 'out') return;
+      bd.t += dt / 1000;
+      var pcx7 = player.x + 8, pcy7 = player.y + 8;
+      var dx7 = pcx7 - (bd.x + 8), dy7 = pcy7 - (bd.y + 6);
+      var d7 = Math.sqrt(dx7 * dx7 + dy7 * dy7) || 1;
+      if (bd.fleeing){
+        bd.x -= dx7 / d7 * 0.085 * dt; bd.y -= dy7 / d7 * 0.085 * dt;
+        bd.fleeT += dt;
+        if (bd.fleeT > 3200 || d7 > 430) bd.alive = false;
+        return;
+      }
+      if (d7 < 120){ bd.x += dx7 / d7 * 0.026 * dt; bd.y += dy7 / d7 * 0.026 * dt; }
+      else { bd.x += (bd.ox + Math.sin(bd.t * 0.7) * 12 - bd.x) * 0.02; bd.y += (bd.oy + Math.cos(bd.t * 0.6) * 8 - bd.y) * 0.02; }
+      if (Math.abs(bd.x + 8 - pcx7) < 11 && Math.abs(bd.y + 6 - pcy7) < 11) hurtPlayer(bd.x + 8, bd.y + 6, 1);
+    });
+    /* 贼众散尽后，走近贼首即入高潮抉择 */
+    if (bq && bq.state === 'active' && banditStage() === 2 && !townQ.climaxDone && !dlg){
+      var cdx = player.x + 8 - (BANDIT_SITE.x * TILE + 8), cdy = player.y + 8 - (BANDIT_SITE.y * TILE + 8);
+      if (cdx * cdx + cdy * cdy < 52 * 52) banditClimax();
+    }
     /* 护送 */
     if (escort.active && !escort.done && !dlg){
       var ex2 = escort.x + 8, ey2 = escort.y + 8;
@@ -8160,8 +9703,8 @@ function update(dt){
 
   /* camera */
   if (world === 'out'){
-    camX = Math.max(0, Math.min(MAP_W * TILE - VIEW_W, player.x + 8 - VIEW_W / 2));
-    camY = Math.max(0, Math.min(MAP_H * TILE - VIEW_H, player.y + 8 - VIEW_H / 2));
+    camX = Math.max(0, Math.min(Math.max(0, curW() * TILE - VIEW_W), player.x + 8 - VIEW_W / 2));
+    camY = Math.max(0, Math.min(Math.max(0, curH() * TILE - VIEW_H), player.y + 8 - VIEW_H / 2));
   } else {
     var int2 = interiorOf(world);
     camX = (int2.w * TILE - VIEW_W) / 2;
@@ -8220,6 +9763,8 @@ function questPickupActive(p){
     case 'mflower': { var q6 = questById('mihou'); return !!(q6 && q6.state === 'active' && ST.mihou === 1 && !ST.mihouFlower); }
     case 'pwater': { var q7 = questById('parrot'); return !!(q7 && q7.state === 'active' && !ST.parrotWater && ST.parrotDoused < 3); }
     case 'dung': { var q8 = questById('qiongzi'); return !!(q8 && q8.state === 'active' && ST.qiongzi === 1); }
+    case 'thimble': { var q9 = questById('fcthimble'); return !!(q9 && q9.state === 'active' && !inv.thimble); }
+    case 'goodstag': { var q10 = questById('sjtag'); return !!(q10 && q10.state === 'active' && !inv.goodstag); }
   }
   return false;
 }
@@ -8589,23 +10134,347 @@ function drawFloaters(){
   });
 }
 var darkCanvas = document.createElement('canvas'); darkCanvas.width = VIEW_W; darkCanvas.height = VIEW_H;
+/* 石灯与灯柱的本体：白日是景，入夜是光（光晕在 applyNight 里挖出） */
+function drawLampSprites(now){
+  var nf = nightFactor();
+  LAMPS.forEach(function(l){
+    if (l.world !== world) return;
+    var sx = l.x * TILE - camX, sy = l.y * TILE - camY;
+    if (sx < -70 || sy < -90 || sx > VIEW_W + 30 || sy > VIEW_H + 30) return;
+    if (l.kind === 'light'){
+      /* 海边灯塔：石塔高耸，塔顶灯室 */
+      ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(sx - 2, sy + 13, 20, 3);
+      ctx.fillStyle = '#8d8578'; ctx.fillRect(sx + 3, sy - 26, 10, 40);
+      ctx.fillStyle = '#a39a88'; ctx.fillRect(sx + 4, sy - 26, 3, 40);
+      ctx.fillStyle = '#6e675c'; ctx.fillRect(sx + 2, sy - 4, 12, 2); ctx.fillRect(sx + 2, sy - 16, 12, 2);
+      ctx.fillStyle = '#5e564a'; ctx.fillRect(sx + 6, sy - 10, 4, 6);
+      ctx.fillStyle = '#2e2a20'; ctx.fillRect(sx + 2, sy - 34, 12, 8);
+      ctx.fillStyle = '#a03a24'; ctx.fillRect(sx, sy - 38, 16, 4);
+      if (nf > 0.05){
+        var fl2 = 0.8 + Math.sin(now / 300) * 0.2;
+        ctx.fillStyle = 'rgba(255,214,110,' + (0.95 * fl2 * nf).toFixed(3) + ')';
+        ctx.fillRect(sx + 5, sy - 33, 6, 6);
+      } else { ctx.fillStyle = '#c8d4da'; ctx.fillRect(sx + 5, sy - 33, 6, 6); }
+      return;
+    }
+    if (l.kind === 'post'){
+      ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(sx + 2, sy + 13, 12, 3);
+      ctx.fillStyle = '#5e564a'; ctx.fillRect(sx + 7, sy - 6, 3, 20);
+      ctx.fillStyle = '#2e2a20'; ctx.fillRect(sx + 4, sy - 12, 9, 7);
+      if (nf > 0.05){
+        var fl3 = 0.75 + Math.sin(now / 170 + l.x) * 0.25;
+        ctx.fillStyle = 'rgba(255,205,100,' + (0.95 * fl3 * nf).toFixed(3) + ')';
+        ctx.fillRect(sx + 6, sy - 10, 5, 4);
+      } else { ctx.fillStyle = '#d8d2c2'; ctx.fillRect(sx + 6, sy - 10, 5, 4); }
+      return;
+    }
+    /* 石灯：笠、火袋、中台、竿、基础 */
+    ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.fillRect(sx + 2, sy + 13, 12, 3);
+    ctx.fillStyle = '#8d8578'; ctx.fillRect(sx + 4, sy + 11, 8, 3);
+    ctx.fillStyle = '#98907e'; ctx.fillRect(sx + 7, sy + 4, 3, 7);
+    ctx.fillStyle = '#8d8578'; ctx.fillRect(sx + 4, sy + 2, 9, 2);
+    ctx.fillStyle = '#6e675c'; ctx.fillRect(sx + 5, sy - 3, 7, 5);
+    ctx.fillStyle = '#7d7668'; ctx.fillRect(sx + 3, sy - 6, 11, 3);
+    ctx.fillStyle = '#5e564a'; ctx.fillRect(sx + 7, sy - 8, 3, 2);
+    if (nf > 0.05){
+      var fl4 = 0.75 + Math.sin(now / 190 + l.y * 1.7) * 0.25;
+      ctx.fillStyle = 'rgba(255,205,100,' + (0.95 * fl4 * nf).toFixed(3) + ')';
+      ctx.fillRect(sx + 6, sy - 2, 5, 3);
+    }
+  });
+}
+function moonBright(){
+  /* 月相随日转：月夜略亮，深夜（月隐之夜）最暗 */
+  return 0.5 + 0.5 * Math.sin(dayCount * 2.39 + 1.3);
+}
 function applyNight(intensity){
-  var nf = nightFactor() * intensity;
+  if (intensity < 1){
+    /* 室内：沿用旧制（寺殿已有灯火，只压三成夜色） */
+    var nfI = nightFactor() * intensity;
+    if (nfI <= 0.01) return;
+    var gi = darkCanvas.getContext('2d');
+    gi.clearRect(0, 0, VIEW_W, VIEW_H);
+    gi.fillStyle = 'rgba(10,12,44,' + (0.62 * nfI) + ')';
+    gi.fillRect(0, 0, VIEW_W, VIEW_H);
+    gi.globalCompositeOperation = 'destination-out';
+    var pxi = player.x - camX + 8, pyi = player.y - camY + 8;
+    var gri = gi.createRadialGradient(pxi, pyi, 18, pxi, pyi, 84);
+    gri.addColorStop(0, 'rgba(0,0,0,' + (0.95 * nfI) + ')');
+    gri.addColorStop(1, 'rgba(0,0,0,0)');
+    gi.fillStyle = gri;
+    gi.beginPath(); gi.arc(pxi, pyi, 84, 0, Math.PI * 2); gi.fill();
+    gi.globalCompositeOperation = 'source-over';
+    ctx.drawImage(darkCanvas, 0, 0);
+    return;
+  }
+  /* 户外入夜：整体沉暗，只有光源范围看得清；玩家自带一圈小光晕（火炬范围），
+     龙宫明珠佩身则光晕显著变大，鲛人烛再添一截；月夜比深夜略亮 */
+  var nf = nightFactor();
   if (nf <= 0.01) return;
   var g = darkCanvas.getContext('2d');
   g.clearRect(0, 0, VIEW_W, VIEW_H);
-  g.fillStyle = 'rgba(10,12,44,' + (0.62 * nf) + ')';
+  var moon = moonBright();
+  var alpha = (0.94 - 0.18 * moon) * Math.min(1, nf * 1.2);
+  g.fillStyle = 'rgba(7,9,36,' + alpha.toFixed(3) + ')';
   g.fillRect(0, 0, VIEW_W, VIEW_H);
   g.globalCompositeOperation = 'destination-out';
+  function punch(x, y, r, a){
+    var gr = g.createRadialGradient(x, y, r * 0.22, x, y, r);
+    gr.addColorStop(0, 'rgba(0,0,0,' + a + ')');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
   var px = player.x - camX + 8, py = player.y - camY + 8;
-  var grad = g.createRadialGradient(px, py, 18, px, py, 84);
-  grad.addColorStop(0, 'rgba(0,0,0,' + (0.95 * nf) + ')');
-  grad.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = grad;
-  g.beginPath(); g.arc(px, py, 84, 0, Math.PI * 2); g.fill();
+  var halo = 56 + (inv.pearl ? 78 : 0) + (inv.sharkCandle ? 34 : 0);
+  punch(px, py, halo, 0.97);
+  LAMPS.forEach(function(l){
+    if (l.world !== world) return;
+    var lx = l.x * TILE + 8 - camX, ly = l.y * TILE + 2 - camY;
+    if (lx < -l.r || ly < -l.r || lx > VIEW_W + l.r || ly > VIEW_H + l.r) return;
+    punch(lx, ly, l.r, 0.92);
+  });
   g.globalCompositeOperation = 'source-over';
   ctx.drawImage(darkCanvas, 0, 0);
+  /* 灯火暖色：光洞里再罩一层薄金，灯下如掌心 */
+  LAMPS.forEach(function(l){
+    if (l.world !== world) return;
+    var lx = l.x * TILE + 8 - camX, ly = l.y * TILE + 2 - camY;
+    if (lx < -l.r || ly < -l.r || lx > VIEW_W + l.r || ly > VIEW_H + l.r) return;
+    var wg = ctx.createRadialGradient(lx, ly, 2, lx, ly, l.r * 0.8);
+    wg.addColorStop(0, 'rgba(255,190,92,' + (0.16 * nf).toFixed(3) + ')');
+    wg.addColorStop(1, 'rgba(255,190,92,0)');
+    ctx.fillStyle = wg;
+    ctx.fillRect(lx - l.r, ly - l.r, l.r * 2, l.r * 2);
+  });
+  if (inv.pearl || inv.sharkCandle){
+    var pg = ctx.createRadialGradient(px, py, 2, px, py, halo * 0.8);
+    pg.addColorStop(0, 'rgba(255,220,150,' + (0.10 * nf).toFixed(3) + ')');
+    pg.addColorStop(1, 'rgba(255,220,150,0)');
+    ctx.fillStyle = pg;
+    ctx.fillRect(px - halo, py - halo, halo * 2, halo * 2);
+  }
 }
+/* ---------- 鲛人烛（龙宫龙女居所的特殊道具，佩之夜行光晕更广） ---------- */
+var SPR_CANDLE = makeSprite([
+".......ww.......",
+".......ww.......",
+"......wffw......",
+"......ffff......",
+".......ff.......",
+".....cccccc.....",
+"....cccccccc....",
+"....cbccccbc....",
+"....cccccccc....",
+".....cccccc.....",
+"....bbbbbbbb....",
+"...bbbbbbbbbb..."], { w:'#fdf6e3', f:'#ffd75e', c:'#7fb6cf', b:'#3d6ea5' }, 16, 12);
+var SPR_BANDIT = npcSprite('villager', '#6e3b2a', '#3a1f14');
+
+/* ================================================================
+   野兽（豺狼虎豹）：只在夜间山林野外出没，体型序：虎＞豹＞狼＞豺。
+   与全游戏不杀生原则一致：杖击、咒语只能驱退——血量见底前必先逃走，
+   无尸体、无击杀，逃时至多掉落寻常物。天明即自行退去。
+   ================================================================ */
+var BEAST_TYPES = {
+  jackal:  { name:'豺', hp:2, dmg:1, size:1.55, speed:0.030, coat:'#8a6a42', dark:'#5e4630', belly:'#c9b083' },
+  wolf:    { name:'狼', hp:3, dmg:2, size:1.9,  speed:0.034, coat:'#7d7d88', dark:'#4c4c58', belly:'#b9b9c2' },
+  leopard: { name:'豹', hp:4, dmg:2, size:2.15, speed:0.043, coat:'#c8983c', dark:'#7a5a1e', belly:'#ecd9a0', spots:1 },
+  tiger:   { name:'虎', hp:5, dmg:3, size:2.5,  speed:0.038, coat:'#d07a2a', dark:'#7a3c10', belly:'#f2e3c2', stripes:1 }
+};
+var beasts = [], beastTimer = 3000;
+function pickBeastType(){
+  var r = Math.random();
+  return r < 0.34 ? 'jackal' : r < 0.64 ? 'wolf' : r < 0.84 ? 'leopard' : 'tiger';
+}
+function spawnBeast(){
+  var s = pickSpawnInZone(null, 430, beasts, 12);
+  if (!s) return;
+  var tx = Math.floor(s.x / TILE), ty = Math.floor(s.y / TILE);
+  var ch = map[ty] && map[ty][tx];
+  if (ch !== '.' && ch !== ',' && ch !== 'G') return;   /* 只落草地、花地与金草地（山林野外） */
+  var k = pickBeastType(), bt = BEAST_TYPES[k];
+  beasts.push({ x:s.x, y:s.y, ox:s.x, oy:s.y, hp:bt.hp, maxHp:bt.hp, alive:true, type:'beast', kind:k, name:bt.name,
+    dmg:bt.dmg, size:bt.size, speed:bt.speed, t: Math.random() * 6, spark:'#d8c9a8', dropTier:0, face:1, fleeing:false, fleeT:0 });
+}
+function startBeastFlee(e){
+  if (e.fleeing) return;
+  e.fleeing = true; e.fleeT = 0;
+  spawnSparks(e.x + 8, e.y + 6, '#d8c9a8');
+  toast(e.name + '被驱退，夹着尾巴逃进林子深处了', 2200);
+  if (Math.random() < 0.3) dropLoot(e.x, e.y, 0);
+}
+function drawBeast(e, now){
+  var bt = BEAST_TYPES[e.kind];
+  var sx = e.x - camX, sy = e.y - camY;
+  var w = Math.round(15 * e.size), h = Math.round(8 * e.size);
+  var bob = e.fleeing ? 0 : Math.sin(now / 300 + e.t) * 0.8;
+  var flash = e.flash > 0;
+  var coat = flash ? '#ffffff' : bt.coat, dark = flash ? '#ffffff' : bt.dark, belly = flash ? '#ffffff' : bt.belly;
+  ctx.fillStyle = 'rgba(0,0,0,.22)';
+  ctx.beginPath(); ctx.ellipse(sx + 8, sy + 15, w * 0.55, 2.6, 0, 0, Math.PI * 2); ctx.fill();
+  var bx = sx + 8 - w / 2, by = sy + 13 - h + bob;
+  var legPh = Math.floor(now / 130 + e.t * 3) % 2;
+  ctx.fillStyle = dark;
+  ctx.fillRect(bx + 2, by + h - 1, 2.4, 4); ctx.fillRect(bx + w - 5, by + h - 1, 2.4, 4);
+  ctx.fillRect(bx + (legPh ? 5 : 3), by + h - 1, 2.4, 4); ctx.fillRect(bx + w - (legPh ? 8 : 6), by + h - 1, 2.4, 4);
+  ctx.fillStyle = coat; ctx.fillRect(bx, by, w, h);                                   /* 躯干 */
+  ctx.fillStyle = belly; ctx.fillRect(bx + 1, by + h - 3, w - 2, 3);                  /* 腹 */
+  if (bt.stripes){ ctx.fillStyle = dark; for (var si = 0; si < 4; si++) ctx.fillRect(bx + 3 + si * Math.max(3, w / 4.5), by + 1, 1.8, h - 4); }
+  if (bt.spots){ ctx.fillStyle = dark; [[.2,.3],[.45,.6],[.65,.25],[.8,.55],[.35,.15]].forEach(function(sp){ ctx.fillRect(bx + w * sp[0], by + h * sp[1], 2, 2); }); }
+  var hx = e.face >= 0 ? bx + w - 3 : bx - 4;
+  ctx.fillStyle = dark; ctx.fillRect(hx + (e.face >= 0 ? 1 : 2), by - 4, 2.4, 3); ctx.fillRect(hx + (e.face >= 0 ? 5 : -1), by - 4, 2.4, 3);   /* 耳 */
+  ctx.fillStyle = coat; ctx.fillRect(hx, by - 2, 7, 6);                               /* 头 */
+  ctx.fillStyle = belly; ctx.fillRect(e.face >= 0 ? hx + 4 : hx, by + 2, 3, 2);       /* 吻 */
+  ctx.fillStyle = dark; ctx.fillRect(e.face >= 0 ? hx + 6 : hx, by + 1, 1.6, 1.6);    /* 鼻 */
+  ctx.fillStyle = dark;                                                                   /* 尾 */
+  if (e.face >= 0) ctx.fillRect(bx - 4, by + 1 + Math.sin(now / 240 + e.t) * 1.2, 4, 2);
+  else ctx.fillRect(bx + w, by + 1 + Math.sin(now / 240 + e.t) * 1.2, 4, 2);
+  drawHpBar(e, sx, by - 10);
+}
+
+/* ================================================================
+   山贼支线：市集阿福处接取，北山道了结。贼众以击退驱散（打掉胆气便逃），
+   贼首在高潮处逼出全游戏唯一的杀生抉择（《瑜伽师地论·菩萨地》特例）：
+   甲·出手杀贼首——画面只呈现一滴血；乙·不杀——善财以身挡刀，血减其半。
+   两路皆可通关，对白、日记、存档各按所选之路记录。
+   ================================================================ */
+var bandits = [], banditsSpawned = false;
+var BANDIT_SITE = { x:30, y:105 };   /* 山贼据点：南山石窟洞口 */
+function banditStage(){ return townQ.banditStage || 0; }
+function spawnBandits(){
+  bandits = [];
+  var offs = [[-3, 2], [3, 2], [0, 4]];
+  for (var i = 0; i < 3; i++){
+    bandits.push({ x:(BANDIT_SITE.x + offs[i][0]) * TILE, y:(BANDIT_SITE.y + offs[i][1]) * TILE,
+      ox:(BANDIT_SITE.x + offs[i][0]) * TILE, oy:(BANDIT_SITE.y + offs[i][1]) * TILE,
+      hp:3, maxHp:3, alive:true, type:'bandit', t: Math.random() * 6, spark:'#d8c9a8', dropTier:0, fleeing:false, fleeT:0 });
+  }
+  banditsSpawned = true;
+}
+function startBanditFlee(e){
+  if (e.fleeing) return;
+  e.fleeing = true; e.fleeT = 0;
+  townQ.banditFled = (townQ.banditFled || 0) + 1;
+  spawnSparks(e.x + 8, e.y + 6, '#d8c9a8');
+  sfx.hit();
+  if (townQ.banditFled >= 3 && banditStage() === 1){
+    townQ.banditStage = 2;
+    toast('贼众都散了——只剩贼首与被掳的商旅，去他跟前说话', 3400);
+    renderObjective();
+  } else {
+    toast('打掉一名山贼的兵器，他抱头逃了（' + townQ.banditFled + ' / 3）', 2200);
+  }
+}
+var bloodDrop = null;
+function drawBloodDrop(now){
+  if (!bloodDrop) return;
+  var el = (now - bloodDrop.start) / 1000;
+  var sx = bloodDrop.x - camX, sy = bloodDrop.y - camY;
+  if (el < 1.7){
+    var fy = sy + el * 13;
+    ctx.fillStyle = 'rgba(146,18,18,.94)';
+    ctx.beginPath();
+    ctx.moveTo(sx, fy - 5);
+    ctx.quadraticCurveTo(sx + 3.4, fy + 1, sx, fy + 4);
+    ctx.quadraticCurveTo(sx - 3.4, fy + 1, sx, fy - 5);
+    ctx.fill();
+  } else if (el < 5){
+    var a = 1 - (el - 1.7) / 3.3;
+    ctx.fillStyle = 'rgba(146,18,18,' + (0.5 * a).toFixed(3) + ')';
+    ctx.beginPath(); ctx.ellipse(sx, sy + 16, 4.5, 1.6, 0, 0, Math.PI * 2); ctx.fill();
+  } else bloodDrop = null;
+}
+/* 抉择面板：独立浮层，两条路摆在玩家面前，选定才继续（选前世界静止） */
+var choiceOpen = false;
+function showChoiceVeil(options){
+  choiceOpen = true;
+  player.invuln = 999999;
+  var veil = document.getElementById('choiceVeil');
+  if (!veil){
+    veil = document.createElement('div');
+    veil.id = 'choiceVeil';
+    veil.style.cssText = 'position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(12,10,6,.55);';
+    var card = document.createElement('div');
+    card.id = 'choiceCard';
+    card.style.cssText = 'max-width:min(92vw,430px);background:#f7efdb;border:2px solid #8a6f4d;border-radius:10px;padding:18px 18px 12px;box-shadow:0 10px 34px rgba(0,0,0,.45);';
+    card.innerHTML = '<div style="font-size:18px;line-height:1.65;color:#3a2c18;margin-bottom:10px;">刀已经举起来了。商旅们闭着眼，贼首的手在抖——他这一刀落下，就是几条人命；你这一杖落下，就是一条人命。<br>善财，这一杖，你打是不打？</div>';
+    veil.appendChild(card);
+    document.body.appendChild(veil);
+  }
+  var card2 = document.getElementById('choiceCard');
+  card2.querySelectorAll('button').forEach(function(b){ b.remove(); });
+  options.forEach(function(op){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = op.label;
+    b.style.cssText = 'display:block;width:100%;margin:8px 0;padding:12px;font-size:18px;line-height:1.5;background:#fdf8ec;border:1.5px solid #8a6f4d;border-radius:8px;color:#3a2c18;cursor:pointer;text-align:left;';
+    b.addEventListener('click', function(){
+      veil.style.display = 'none';
+      choiceOpen = false;
+      player.invuln = 0;
+      op.fn();
+    });
+    card2.appendChild(b);
+  });
+  veil.style.display = 'flex';
+}
+function banditClimax(){
+  if (townQ.climaxDone) return;
+  townQ.climaxDone = true;
+  openDialog([
+    L('旁白','（你打散了三名贼众。贼首急了，一把揪过老商旅，刀架在他脖子上，冲你吼。）'),
+    L('山贼头目','站住！再上前一步，我先宰了这个老的，再一个一个宰！我手上沾过血，不差这几条！'),
+    L('老商旅','（老商旅闭着眼，声音却稳）小师父……别管我们。你走，你还小……'),
+    L('旁白','（劝，他不听；打，他手里有人。刀锋已经压出一道白印。就在这一瞬，你想起《瑜伽师地论·菩萨地》里的话——）'),
+    L('旁白','（论中说：菩萨见恶贼欲杀多生、欲作无间重业，以慈悲心杀之，于菩萨戒无犯，反生多福。要害只在两条：发心是慈悲，不是嗔恨；且自愿代受其报，不推与旁人。）')
+  ], function(){
+    showChoiceVeil([
+      { label:'甲 · 出手——杀贼首，救众人（我担此报）', fn: banditChooseKill },
+      { label:'乙 · 不杀——以身挡下这一刀，另寻生路', fn: banditChooseShield }
+    ]);
+  });
+}
+function banditChooseKill(){
+  var cxp = BANDIT_SITE.x * TILE + 8, cyp = BANDIT_SITE.y * TILE + 6;
+  bloodDrop = { x: cxp, y: cyp, start: Date.now() };
+  spawnBurst(cxp, cyp, '#e8dcc0', 10);
+  townQ.banditChoice = 'kill'; townQ.banditStage = 3;
+  sfx.bell();
+  openDialog([
+    L('旁白','（你闭上眼，念了一声佛号，杖落下去了。）'),
+    L('旁白','（没有喊声。只有一滴血，从刀锋上坠下来，落在山道上，洇进土里。贼首缓缓倒下时，眼睛睁着，像是不明白。）'),
+    L('老商旅','（老商旅跪坐在地，半天说不出话）……他那一刀，本来是要杀我们五个的。孩子，你这一杖，救了五条命，也断了一条命。这笔账，菩萨会算，我们也会记。'),
+    L('旁白','（《瑜伽师地论·菩萨地》载此一例：大悲船师杀香贼一人，救五百商人。此杀不在嗔恨，不在图功，只在慈悲与担当——杀他，是救他免造无间重业，也是救众人性命；其报，行者自愿领受。）'),
+    L('旁白','（商旅们解了绳索，相互搀扶着站起来。山风穿过林子，谁也没有说话。你握杖的手，一直在抖。）')
+  ], function(){
+    diary('南山石窟抉择：贼首欲杀五名商旅，劝阻、击退皆不及。我选了出手——杀贼首，救众人。画面里只落下一滴血。《瑜伽师地论·菩萨地》载：菩萨见恶贼欲杀多生、欲作无间重业，以慈悲心杀之，于菩萨戒无犯、反生多福；大悲船师杀香贼、救五百商人，正是此例。要害在发心慈悲、且自愿代受其报。此为本作不杀生原则的唯一经论特例。回市集告诉阿福。');
+    toast('商旅得救了。回市集告诉阿福', 3200);
+    renderObjective();
+  });
+}
+function banditChooseShield(){
+  player.hp = Math.max(1, Math.floor(player.hp / 2));
+  renderHearts();
+  redFlashT = 320; shakeT = 260;
+  spawnSparks(player.x + 8, player.y + 4, '#e03324');
+  townQ.banditChoice = 'shield'; townQ.banditStage = 3;
+  sfx.hurt();
+  openDialog([
+    L('旁白','（你扑了上去，用自己的身子，挡在刀和老商旅之间。）'),
+    L('旁白','（刀锋划开衣衫，血一下子涌出来，半边身子都红了。你咬着牙，没有退，也没有还手——你的杖，始终没有举起来。）'),
+    L('山贼头目','（贼首愣住了，刀停在半空）你……你疯了？我这一刀，是要杀他的！你替他挨？你图什么？！'),
+    L('善财','（喘着气）我图……你们都活着。他活着，你也活着。你放下刀，还来得及——你这一刀没杀成人，你的手，还干净。'),
+    L('山贼头目','（他盯着你流血的肩，盯了很久，手一松，刀掉在地上。他退后两步，转身往林子里走，走了几步，又站住）……我要是早遇上你这样的人……罢了。山高水长，别再让我看见你。'),
+    L('老商旅','（老商旅撕下衣襟替你裹伤，声音发颤）孩子，你这是拿自己的命，换我们五条命，还换了他一条活路。这份情，我们记一辈子。'),
+    L('旁白','（《瑜伽师地论·菩萨地》许菩萨以慈悲杀贼救人，你却选了另一条：舍身挡刀，以自己的血，换所有人的生。论中之义，不在杀与不杀，在慈悲与担当——这一条，你用半身的血，写完了。）')
+  ], function(){
+    diary('南山石窟抉择：贼首欲杀五名商旅。我选了不杀——以身挡刀，血减其半，贼首怔住弃刀而去，商旅尽数得救。《瑜伽师地论·菩萨地》虽有慈悲杀贼之例，我走的是舍身一路：不取一命，以自己的血换所有人的生。回市集告诉阿福。');
+    toast('商旅得救了。回市集告诉阿福', 3200);
+    renderObjective();
+  });
+}
+
 /* 贫女一灯·灯点本体：佛前左侧地上一盏待点的灯，描金圈记号，未点也认得出 */
 function drawLampPoint(now){
   var px = LAMP_POINT.tx * TILE - camX, py = LAMP_POINT.ty * TILE - camY;
@@ -8685,11 +10554,10 @@ function render(now){
     var shk = 2.2 * (shakeT / 220);
     ctx.translate((Math.random() * 2 - 1) * shk, (Math.random() * 2 - 1) * shk);
   }
-  if (world !== 'out'){
+  if (world !== 'out' && !isTownWorld()){
     var int = interiorOf(world);
     ctx.fillStyle = '#241a10'; ctx.fillRect(0, 0, VIEW_W, VIEW_H);
-    var curB = null;
-    BUILDINGS.forEach(function(x){ if (x.id === world) curB = x; });
+    var curB = buildingById(world);
     var idts = interiorDoorTiles(curB);
     for (var ty = 0; ty < int.h; ty++) for (var tx = 0; tx < int.w; tx++){
       var ch = world === 'longgong' ? 'p' : 'i';
@@ -8706,7 +10574,7 @@ function render(now){
     ctx.fillRect(TILE - camX, (int.h - 1) * TILE - camY, (int.w - 2) * TILE, 2);
     int.items.forEach(function(it){
       if (it.taken) return;
-      var spr = it.kind === 'page' ? SPR_PAGE : it.kind === 'beadItem' ? SPR_BEAD : SPR_HERB;
+      var spr = it.kind === 'page' ? SPR_PAGE : it.kind === 'beadItem' ? SPR_BEAD : it.kind === 'candleItem' ? SPR_CANDLE : SPR_HERB;
       ctx.drawImage(spr, it.x * TILE + 2 - camX, it.y * TILE + 3 - camY + Math.sin(now / 300) * 1.2);
       if (((now / 430 + it.x * 1.3 + it.y) % 3) < 0.16){
         ctx.fillStyle = 'rgba(255,255,255,.9)';
@@ -8746,25 +10614,29 @@ function render(now){
     ctx.restore();
     return;
   }
-  var x0 = Math.floor(camX / TILE), y0 = Math.floor(camY / TILE);
-  var x1 = Math.min(MAP_W - 1, x0 + VIEW_W / TILE + 1), y1 = Math.min(MAP_H - 1, y0 + VIEW_H / TILE + 1);
+  var CT = curTiles(), CW = curW(), CH = curH();
+  var x0 = Math.max(0, Math.floor(camX / TILE)), y0 = Math.max(0, Math.floor(camY / TILE));
+  var x1 = Math.min(CW - 1, x0 + VIEW_W / TILE + 1), y1 = Math.min(CH - 1, y0 + VIEW_H / TILE + 1);
   var tx, ty;
   for (ty = y0; ty <= y1; ty++){
     for (tx = x0; tx <= x1; tx++){
-      var ch = map[ty][tx];
+      var ch = CT[ty][tx];
       var tsx = tx * TILE - camX, tsy = ty * TILE - camY;
       ctx.drawImage(tileImg(ch, tx, ty), tsx, tsy);
       if (ch === 'W') drawWaterFx(tx, ty, tsx, tsy);
       else if (ch === 'H') drawHillFx(tx, ty, tsx, tsy);
       else if (ch === '.' || ch === ',') drawGroundFx(tx, ty, tsx, tsy);
-      var pk2 = POND_T[tx + ',' + ty];
-      if (pk2) drawPondTile(pk2, tx, ty, tsx, tsy, now);
+      if (world === 'out'){
+        var pk2 = POND_T[tx + ',' + ty];
+        if (pk2) drawPondTile(pk2, tx, ty, tsx, tsy, now);
+      }
     }
   }
-  BUILDINGS.forEach(function(b){ drawBuilding(ctx, b, camX, camY); });
-  TOWERS.forEach(function(t){ drawTower(ctx, t, camX, camY, now); });
-  LANDMARKS.forEach(function(lm){ drawLandmark(ctx, lm, camX, camY, now); });
-  if (!sail && boatAt !== 'gate') drawBoatAt(ctx, 175 * TILE - camX, 54 * TILE - camY);
+  curBuildings().forEach(function(b){ drawBuilding(ctx, b, camX, camY); });
+  if (world === 'out') TOWERS.forEach(function(t){ drawTower(ctx, t, camX, camY, now); });
+  curLandmarks().forEach(function(lm){ drawLandmark(ctx, lm, camX, camY, now); });
+  drawLampSprites(now);
+  if (world === 'out' && !sail && boatAt !== 'gate') drawBoatAt(ctx, 175 * TILE - camX, 54 * TILE - camY);
   /* 流云之影：缓缓掠过大地的一层薄暗 */
   if (nightFactor() < 0.6){
     ctx.fillStyle = 'rgba(28,42,24,' + (0.10 * (1 - nightFactor())).toFixed(3) + ')';
@@ -8775,7 +10647,7 @@ function render(now){
     });
   }
   /* 草药丛 */
-  patches.forEach(function(p){
+  if (world === 'out') patches.forEach(function(p){
     if (!p.ready) return;
     var bob = Math.sin(now / 320 + p.bob) * 1;
     var qg = questById('gather');
@@ -8785,6 +10657,9 @@ function render(now){
   /* pickups */
   pickups.forEach(function(p){
     if (p.taken) return;
+    if ((p.world || 'out') !== world) return;
+    if (p.kind === 'thimble' && !(questById('fcthimble').state === 'active' && !inv.thimble)) return;
+    if (p.kind === 'goodstag' && !(questById('sjtag').state === 'active' && !inv.goodstag)) return;
     if (p.kind === 'bead' && !(TEACHERS[5].asked)) return;
     if (p.kind === 'pin' && questById('lost').state !== 'active') return;
     if (p.kind === 'tflower' && questById('deva').state !== 'active') return;
@@ -8795,7 +10670,7 @@ function render(now){
     if (p.kind === 'pwater' && !(questById('parrot').state === 'active' && !ST.parrotWater && ST.parrotDoused < 3)) return;
     if (p.kind === 'dung' && !(questById('qiongzi').state === 'active' && ST.qiongzi === 1)) return;
     var bob2 = Math.sin(now / 300 + p.bob) * 1.5;
-    var spr = p.kind === 'herb' || p.kind === 'herbDrop' ? SPR_HERB : p.kind === 'bead' ? SPR_BEAD : p.kind === 'pin' ? SPR_PIN :
+    var spr = p.kind === 'herb' || p.kind === 'herbDrop' ? SPR_HERB : p.kind === 'bead' ? SPR_BEAD : p.kind === 'pin' || p.kind === 'thimble' ? SPR_PIN : p.kind === 'goodstag' ? SPR_PAGE :
               p.kind === 'page' ? SPR_PAGE : p.kind === 'beadItem' ? SPR_BEAD :
               p.kind === 'tflower' ? SPR_TFLOWER : p.kind === 'oil' ? SPR_GANLU : p.kind === 'feedwater' ? SPR_GANLU :
               p.kind === 'feedmeal' ? SPR_MEAL :
@@ -8846,11 +10721,15 @@ function render(now){
   /* entities sorted by y */
   var drawables = [];
   allNPCs().forEach(function(n){ drawables.push({ y: (n.py !== undefined ? n.py : n.y * TILE), n: n }); });
-  wisps.forEach(function(w){ if (w.alive) drawables.push({ y: w.y, w: w }); });
-  ghosts.forEach(function(g){ if (g.alive) drawables.push({ y: g.y, g: g }); });
-  afflictions.forEach(function(a){ if (a.alive) drawables.push({ y: a.y, a: a }); });
-  jailers.forEach(function(j){ if (j.alive) drawables.push({ y: j.y, j: j }); });
-  guards.forEach(function(gd){ if (gd.alive) drawables.push({ y: gd.y, gd: gd }); });
+  if (world === 'out'){
+    wisps.forEach(function(w){ if (w.alive) drawables.push({ y: w.y, w: w }); });
+    ghosts.forEach(function(g){ if (g.alive) drawables.push({ y: g.y, g: g }); });
+    afflictions.forEach(function(a){ if (a.alive) drawables.push({ y: a.y, a: a }); });
+    jailers.forEach(function(j){ if (j.alive) drawables.push({ y: j.y, j: j }); });
+    guards.forEach(function(gd){ if (gd.alive) drawables.push({ y: gd.y, gd: gd }); });
+    beasts.forEach(function(b2){ if (b2.alive) drawables.push({ y: b2.y, bst: b2 }); });
+    bandits.forEach(function(bd){ if (bd.alive) drawables.push({ y: bd.y, bnd: bd }); });
+  }
   drawables.push({ y: player.y, p: true });
   drawables.sort(function(a, b){ return a.y - b.y; });
   drawables.forEach(function(d){
@@ -8904,9 +10783,21 @@ function render(now){
       drawChar(a.spr, a.flash > 0 ? whiteVersion(a.spr) : a.spr, abx, aby, dw, dh);
       ctx.restore();
       drawHpBar(a, a.x - camX, aby - 9);
+    } else if (d.bst){
+      drawBeast(d.bst, now);
+    } else if (d.bnd){
+      var bd2 = d.bnd;
+      var CSB2 = charScale(), bdw2 = 16 * CSB2, bdh2 = 12 * CSB2;
+      var bddx = bd2.x - camX + 8 - bdw2 / 2, bddy = bd2.y - camY + 14 - bdh2;
+      ctx.save();
+      if (bd2.hp < bd2.maxHp) ctx.globalAlpha = 0.5 + 0.5 * (bd2.hp / bd2.maxHp);
+      drawChar(SPR_BANDIT, bd2.flash > 0 ? whiteVersion(SPR_BANDIT) : SPR_BANDIT, bddx, bddy, bdw2, bdh2);
+      ctx.restore();
+      drawHpBar(bd2, bd2.x - camX, bddy - 9);
     } else drawPlayer(now);
   });
   drawSparksLotuses();
+  drawBloodDrop(now);
   drawAmb(false);
   /* 晨昏暖光：日出日落之际，天地先染一层橘色，再沉入夜或亮起来 */
   var nfD = nightFactor();
