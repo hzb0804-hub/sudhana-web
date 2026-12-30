@@ -10,11 +10,18 @@
       :root{
         --page:#e9e2d0; --panel:#f7f1de; --ink:#2e2a20; --ink-soft:#6b6350;
         --line:#c9bc96; --accent:#a03a24; --gold:#b8862e; --btn:#fffaf0;
+        --wood:#4a3b28; --wood-deep:#2e2113; --cream:#f3e5bb;
+        --paper-line:rgba(122,90,52,.055);
+        --btn-grad:linear-gradient(180deg,#fffaf0,#f0e4c6);
+        --tool-shadow:0 2px 0 rgba(90,64,40,.35), 0 3px 8px rgba(30,25,10,.14);
       }
       @media (prefers-color-scheme: dark){
         :root{
           --page:#171a1e; --panel:#22262b; --ink:#ece5d3; --ink-soft:#a89e86;
           --line:#3d434b; --accent:#d96f4e; --gold:#d9a84e; --btn:#2a2f36;
+          --paper-line:rgba(240,220,170,.05);
+          --btn-grad:linear-gradient(180deg,#30363e,#262b31);
+          --tool-shadow:0 2px 0 rgba(0,0,0,.5), 0 3px 8px rgba(0,0,0,.35);
         }
       }
       *{ box-sizing:border-box; }
@@ -36,8 +43,9 @@
       #manaCv{ width:168px; height:33px; image-rendering:pixelated; image-rendering:crisp-edges; }
       .spellchip{
         display:inline-flex; align-items:center; gap:7px; white-space:nowrap;
-        border:1px solid var(--line); background:var(--btn); color:var(--ink);
-        border-radius:9px; padding:7px 13px; font-size:15.5px; line-height:1.3; min-height:38px;
+        border:1.5px solid var(--line); background:var(--btn-grad); color:var(--ink);
+        border-radius:999px; padding:7px 14px; font-size:15.5px; line-height:1.3; min-height:38px;
+        box-shadow:var(--tool-shadow);
       }
       .spellchip .dot{ width:14px; height:14px; flex:none; box-shadow:0 0 0 2px rgba(24,20,12,.35); }
       .spellchip .sst{ color:var(--ink-soft); font-size:13.5px; }
@@ -51,16 +59,25 @@
       .count{ font-size:15.5px; color:var(--ink-soft); white-space:nowrap; }
       .clock{ font-size:15.5px; color:var(--ink-soft); white-space:nowrap; }
       .hud .tool{
-        border:1px solid var(--line); background:var(--btn); color:var(--ink);
-        border-radius:9px; padding:9px 16px; font-size:16px; cursor:pointer; min-height:44px;
+        border:1.5px solid var(--line); background:var(--btn-grad); color:var(--ink);
+        border-radius:999px; padding:9px 18px; font-size:16px; cursor:pointer; min-height:44px;
+        box-shadow:var(--tool-shadow);
+        transition:transform .08s ease, box-shadow .08s ease, filter .15s ease;
       }
-      .hud .tool:active{ transform:translateY(1px); }
+      .hud .tool:hover{ filter:brightness(1.04); }
+      .hud .tool:active{ transform:translateY(2px); box-shadow:0 0 0 rgba(0,0,0,0), 0 1px 3px rgba(30,25,10,.18); }
+      button:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
 
       /* ---------- Stage ---------- */
       .stage{
         position:relative; border:3px solid #4a3b28; border-radius:6px;
         background:#79a04b; overflow:hidden;
-        box-shadow:0 6px 24px rgba(30,25,10,.28);
+        box-shadow:0 6px 24px rgba(30,25,10,.28), 0 0 0 1px rgba(184,134,46,.45);
+      }
+      /* 画框内缘的柔和收光（不挡操作，仅作质感层） */
+      .stage::after{
+        content:""; position:absolute; inset:0; z-index:4; pointer-events:none;
+        box-shadow:inset 0 0 26px rgba(30,25,10,.20), inset 0 0 3px rgba(30,25,10,.25);
       }
       @media (prefers-color-scheme: dark){ .stage{ border-color:#0c0e10; } }
       canvas#game{
@@ -106,15 +123,30 @@
       .spells .srow .scost{ font-size:13px; color:#3d7ea6; white-space:nowrap; min-width:52px; text-align:right; }
       .spells .srow:disabled{ opacity:.45; cursor:default; }
       .spells .smana{ text-align:center; font-size:13px; color:#3d7ea6; margin-top:2px; }
+      .spells.open{ animation:dlgIn .25s cubic-bezier(.2,.8,.3,1); }
+      @media (prefers-reduced-motion: reduce){ .spells.open{ animation:none; } }
+      .spells .srow{ transition:transform .08s ease, box-shadow .08s ease, filter .15s ease; }
+      .spells .srow:hover{ filter:brightness(1.05); }
+      .spells .srow:active{ transform:translate(1px,1px); box-shadow:1px 1px 0 rgba(74,59,40,.35); }
+      /* 笔记本内各键的状态过渡，与全页同一套手感 */
+      .card.book .tabs button, .booknav button, .savebtn, .itemcell .use, .spellrow .cast{
+        transition:transform .08s ease, box-shadow .08s ease, filter .15s ease, background .15s ease, color .15s ease;
+      }
+      .card.book .tabs button:hover, .booknav button:hover, .savebtn:hover, .itemcell .use:hover, .spellrow .cast:hover{ filter:brightness(1.07); }
 
       /* ---------- Dialogue ---------- */
       .dialog{
         position:absolute; left:10px; right:10px; bottom:10px;
-        background:var(--panel); border:2px solid #4a3b28; border-radius:8px;
+        background:
+          repeating-linear-gradient(0deg, var(--paper-line) 0 2px, transparent 2px 6px),
+          var(--panel);
+        border:2px solid #4a3b28; border-radius:8px;
         padding:12px 14px 10px; min-height:96px; display:none;
-        box-shadow:0 4px 14px rgba(20,16,6,.35); z-index:6;
+        box-shadow:0 4px 14px rgba(20,16,6,.35), inset 0 0 0 3px var(--panel), inset 0 0 0 4px rgba(184,134,46,.45); z-index:6;
       }
-      .dialog.open{ display:block; }
+      .dialog.open{ display:block; animation:dlgIn .28s cubic-bezier(.2,.8,.3,1); }
+      @keyframes dlgIn{ from{ opacity:0; transform:translateY(8px); } to{ opacity:1; transform:translateY(0); } }
+      @media (prefers-reduced-motion: reduce){ .dialog.open{ animation:none; } }
       .dialog .who{
         position:absolute; top:-13px; left:12px; background:var(--accent); color:#fdf6e3;
         font-size:13.5px; padding:3px 12px; border-radius:6px; letter-spacing:1px;
@@ -122,6 +154,66 @@
       .dialog .text{ font-size:18px; line-height:1.7; min-height:56px; margin:4px 0 2px; }
       .dialog .who{ font-size:15px; padding:4px 14px; }
       .dialog .next{ text-align:right; font-size:14px; color:var(--ink-soft); animation:bob 1s infinite; }
+      /* 对话立绘（仙剑式）：立绘在左、姓名与对白在右，仅主角团对话时出现 */
+      #dlgPortrait{ display:none; }
+      .dialog.open.has-portrait{ display:flex; align-items:flex-end; gap:12px; }
+      .dialog.has-portrait #dlgPortrait{
+        display:block; flex:none; width:110px; height:128px;
+        image-rendering:pixelated; image-rendering:crisp-edges;
+        margin:-22px 0 -4px 2px;
+      }
+      .dialog .dlg-main{ flex:1 1 auto; min-width:0; }
+      .dialog.has-portrait .who{ left:134px; }
+      /* ---------- 开场卷轴：叙事文字展卷呈现，两端轴杆、纸面留纹 ---------- */
+      .dialog.scroll{
+        left:16px; right:16px; bottom:14px;
+        padding:16px 40px 12px;
+        border:2px solid #8a6f4d; border-radius:3px;
+        color:#2e2a20;
+        background:
+          repeating-linear-gradient(0deg, rgba(122,90,52,.05) 0 2px, transparent 2px 6px),
+          linear-gradient(90deg, #d9c69c 0, #f3e9cf 7%, #f6efdb 50%, #f3e9cf 93%, #d9c69c 100%);
+        box-shadow:
+          inset 16px 0 22px -14px rgba(90,64,40,.55),
+          inset -16px 0 22px -14px rgba(90,64,40,.55),
+          inset 0 0 0 3px #f3e9cf, inset 0 0 0 4px rgba(138,111,77,.55),
+          0 8px 22px rgba(20,16,6,.45);
+      }
+      @media (prefers-color-scheme: dark){
+        .dialog.scroll{
+          color:#ece0c2;
+          background:
+            repeating-linear-gradient(0deg, rgba(0,0,0,.14) 0 2px, transparent 2px 6px),
+            linear-gradient(90deg, #2c251a 0, #3d3424 7%, #453a28 50%, #3d3424 93%, #2c251a 100%);
+          box-shadow:
+            inset 16px 0 22px -14px rgba(0,0,0,.7),
+            inset -16px 0 22px -14px rgba(0,0,0,.7),
+            inset 0 0 0 3px #3d3424, inset 0 0 0 4px rgba(184,134,46,.5),
+            0 8px 22px rgba(0,0,0,.55);
+        }
+      }
+      /* 轴杆：上下带金色轴头的木杆 */
+      .dialog.scroll::before, .dialog.scroll::after{
+        content:""; position:absolute; top:-9px; bottom:-9px; width:15px; border-radius:8px; z-index:2;
+        background:
+          radial-gradient(circle 4px at 50% 5px, #d9a84e 3.5px, #8a6420 4.5px, transparent 5.5px),
+          radial-gradient(circle 4px at 50% calc(100% - 5px), #d9a84e 3.5px, #8a6420 4.5px, transparent 5.5px),
+          linear-gradient(90deg, #4c3a20 0, #8a6a42 38%, #a5824f 55%, #5a4028 100%);
+        box-shadow:0 3px 7px rgba(20,14,4,.45), inset 0 0 0 1.5px rgba(46,33,19,.65);
+      }
+      .dialog.scroll::before{ left:-8px; }
+      .dialog.scroll::after{ right:-8px; }
+      .dialog.scroll.open{ animation:unroll .6s cubic-bezier(.25,.8,.3,1); transform-origin:50% 100%; }
+      @keyframes unroll{ from{ opacity:.35; transform:scaleX(.42); } to{ opacity:1; transform:scaleX(1); } }
+      @media (prefers-reduced-motion: reduce){ .dialog.scroll.open{ animation:none; } }
+      .dialog.scroll .who{ background:#8e3220; box-shadow:0 2px 5px rgba(40,16,6,.35); }
+      .dialog.scroll .next{ color:#8a6f3f; }
+      @media (prefers-color-scheme: dark){ .dialog.scroll .next{ color:#b39b5e; } }
+      .dialog.scroll.has-portrait .who{ left:164px; }
+      @media (max-width:560px){
+        .dialog.scroll{ left:10px; right:10px; padding:14px 30px 10px; }
+        .dialog.scroll.has-portrait .who{ left:128px; }
+      }
       @keyframes bob{ 0%,100%{ transform:translateY(0);} 50%{ transform:translateY(3px);} }
       @media (prefers-reduced-motion: reduce){ .dialog .next{ animation:none; } }
 
@@ -133,21 +225,40 @@
       }
       .veil.open{ display:flex; }
       .card{
-        background:var(--panel); color:var(--ink); border:2px solid #4a3b28; border-radius:10px;
+        background:
+          radial-gradient(circle 4px at 14px 14px, var(--gold) 3.5px, rgba(184,134,46,.35) 4.5px, transparent 5.5px),
+          radial-gradient(circle 4px at calc(100% - 14px) 14px, var(--gold) 3.5px, rgba(184,134,46,.35) 4.5px, transparent 5.5px),
+          radial-gradient(circle 4px at 14px calc(100% - 14px), var(--gold) 3.5px, rgba(184,134,46,.35) 4.5px, transparent 5.5px),
+          radial-gradient(circle 4px at calc(100% - 14px) calc(100% - 14px), var(--gold) 3.5px, rgba(184,134,46,.35) 4.5px, transparent 5.5px),
+          repeating-linear-gradient(0deg, var(--paper-line) 0 2px, transparent 2px 6px),
+          var(--panel);
+        color:var(--ink); border:2px solid #4a3b28; border-radius:10px;
         max-width:min(520px, 100%); width:100%; min-width:0; max-height:calc(100dvh - 48px); overflow:auto; padding:20px 24px 16px;
-        box-shadow:0 10px 30px rgba(0,0,0,.4); margin:auto;
+        box-shadow:0 10px 30px rgba(0,0,0,.4), inset 0 0 0 3px var(--panel), inset 0 0 0 4px rgba(184,134,46,.5); margin:auto;
       }
+      .veil.open .card{ animation:cardIn .32s cubic-bezier(.2,.8,.3,1); }
+      @keyframes cardIn{ from{ opacity:0; transform:translateY(10px) scale(.985); } to{ opacity:1; transform:translateY(0) scale(1); } }
+      @media (prefers-reduced-motion: reduce){ .veil.open .card{ animation:none; } }
       .card.wide{ max-width:600px; }
       .card h1{ font-size:27px; margin:0 0 4px; letter-spacing:4px; text-align:center; }
       .card h2{ font-size:21px; margin:0 0 10px; letter-spacing:3px; text-align:center; }
       .card .sub{ text-align:center; color:var(--ink-soft); font-size:13.5px; letter-spacing:2px; margin-bottom:14px; }
+      .card .sub::before, .card .sub::after{
+        content:""; display:inline-block; width:30px; height:1px; vertical-align:middle;
+        background:linear-gradient(90deg, transparent, var(--gold)); margin:0 10px 2px 0;
+      }
+      .card .sub::after{ background:linear-gradient(90deg, var(--gold), transparent); margin:0 0 2px 10px; }
       .card p{ font-size:15.5px; line-height:1.8; margin:0 0 10px; }
       .card .keys{ font-size:13.5px; color:var(--ink-soft); line-height:1.9; border-top:1px dashed var(--line); padding-top:10px; }
       .card .go{
-        display:block; margin:16px auto 4px; background:var(--accent); color:#fdf6e3; border:none;
+        display:block; margin:16px auto 4px; color:#fdf6e3; border:2px solid #6e2716;
+        background:linear-gradient(180deg,#bc4c2c,#93331d);
         font-size:17px; letter-spacing:3px; padding:10px 34px; border-radius:8px; cursor:pointer; min-height:2.75rem;
+        box-shadow:inset 0 2px 0 rgba(253,230,190,.35), inset 0 -3px 0 rgba(40,10,4,.30), 0 4px 0 #571e10, 0 6px 12px rgba(30,16,6,.30);
+        transition:transform .08s ease, box-shadow .08s ease, filter .15s ease;
       }
-      .card .go:active{ transform:translateY(1px); }
+      .card .go:hover{ filter:brightness(1.07); }
+      .card .go:active{ transform:translateY(3px); box-shadow:inset 0 2px 0 rgba(253,230,190,.25), inset 0 -2px 0 rgba(40,10,4,.30), 0 1px 0 #571e10, 0 2px 5px rgba(30,16,6,.30); }
 
       /* ---------- Notebook：一本摊开在画面里的像素书 ---------- */
       .card.book{
@@ -313,20 +424,92 @@
       }
       @media (prefers-color-scheme: dark){ #saveCode{ background:rgba(0,0,0,.3); color:#ece5d3; } }
 
-      /* ---------- Touch controls ---------- */
-      .touch{ display:none; margin-top:14px; }
-      @media (pointer:coarse){ .touch{ display:flex; } }
-      .touch{ justify-content:space-between; align-items:flex-end; gap:10px; padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
-      .pad{ display:grid; grid-template-columns:repeat(3,64px); grid-template-rows:repeat(3,64px); gap:6px; }
-      .pad button, .ab button{
-        border:1px solid var(--line); background:var(--btn); color:var(--ink);
-        border-radius:14px; font-size:24px; cursor:pointer; touch-action:none;
+      /* ---------- Touch controls：掌机式按键区（木纹键面 · 金纹 · 成套质感） ---------- */
+      .touch{ display:none; margin-top:12px; padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+      @media (pointer:coarse){ .touch{ display:block; } }
+      .trow{ display:flex; justify-content:space-between; align-items:flex-end; gap:10px; }
+      /* 方向键：十字键，键面木纹渐变、箭头刻金纹，中心轴帽 */
+      .pad{
+        display:grid; gap:3px; flex:none;
+        grid-template-columns:repeat(3, clamp(52px, 15.5vw, 66px));
+        grid-template-rows:repeat(3, clamp(52px, 15.5vw, 66px));
+        filter:drop-shadow(0 5px 8px rgba(20,16,6,.30));
       }
-      .pad button.on, .ab button.on{ background:var(--accent); color:#fdf6e3; }
-      .pad .up{ grid-area:1/2; } .pad .left{ grid-area:2/1; } .pad .right{ grid-area:2/3; } .pad .down{ grid-area:3/2; }
-      .ab{ display:flex; gap:12px; align-items:flex-end; }
-      .ab button{ width:76px; height:76px; border-radius:50%; font-size:20px; }
-      .ab .bbtn{ width:64px; height:64px; margin-bottom:20px; font-size:17px; }
+      .pad button{
+        border:2px solid var(--wood-deep); color:#f0d492; cursor:pointer; touch-action:none;
+        background:linear-gradient(155deg,#6f573c,#4a3b28 58%,#382b1c);
+        box-shadow:inset 0 2px 0 rgba(240,212,146,.38), inset 0 -4px 0 rgba(16,10,4,.35), inset 2px 0 3px rgba(240,212,146,.12);
+        display:flex; align-items:center; justify-content:center; padding:0;
+        transition:transform .06s ease, box-shadow .06s ease, background .12s ease, filter .12s ease;
+      }
+      .pad button svg{ width:62%; height:62%; display:block; }
+      .pad .up{ grid-area:1/2; border-radius:13px 13px 5px 5px; }
+      .pad .left{ grid-area:2/1; border-radius:13px 5px 5px 13px; }
+      .pad .left svg{ transform:rotate(-90deg); }
+      .pad .right{ grid-area:2/3; border-radius:5px 13px 13px 5px; }
+      .pad .right svg{ transform:rotate(90deg); }
+      .pad .down{ grid-area:3/2; border-radius:5px 5px 13px 13px; }
+      .pad .down svg{ transform:rotate(180deg); }
+      .pad .hub{
+        grid-area:2/2; border-radius:50%; border:2px solid var(--wood-deep);
+        background:radial-gradient(circle at 42% 36%, #8a6f47, #54432c 62%, #3a2c1b);
+        box-shadow:inset 0 2px 3px rgba(240,212,146,.35), inset 0 -3px 4px rgba(16,10,4,.4);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .pad .hub::after{ content:""; width:34%; height:34%; border-radius:50%; background:radial-gradient(circle at 40% 35%, #e9c979, #b8862e 70%, #8a6420); box-shadow:inset 0 -1px 2px rgba(60,40,8,.5); }
+      .pad button.on, .pad button:active{
+        background:linear-gradient(155deg,#c05a34,#93331d 60%,#7c2a16); color:#ffe9b0;
+        transform:translateY(2px); filter:brightness(1.08);
+        box-shadow:inset 0 2px 0 rgba(255,233,176,.4), inset 0 -2px 0 rgba(30,8,2,.4);
+      }
+      /* 动作键：圆键成套，A 语（朱）· B 杖（青）· 咒（金），图标加字标 */
+      .ab{ display:flex; align-items:flex-end; gap:10px; flex:none; }
+      .ab-sub{ display:flex; flex-direction:column; align-items:center; gap:10px; }
+      .ab button{
+        border-radius:50%; cursor:pointer; touch-action:none; padding:0;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+        color:#fdf6e3;
+        transition:transform .06s ease, box-shadow .06s ease, filter .12s ease;
+      }
+      .ab button svg{ display:block; }
+      .ab button .blab{ font-size:13px; line-height:1.15; letter-spacing:1px; }
+      .ab #btnA{
+        width:clamp(66px, 18.5vw, 78px); height:clamp(66px, 18.5vw, 78px);
+        border:2.5px solid #571e10;
+        background:radial-gradient(circle at 38% 30%, #cf6242, #a03a24 58%, #7c2a16);
+        box-shadow:inset 0 3px 0 rgba(253,230,190,.4), inset 0 -5px 0 rgba(40,10,4,.32), 0 5px 0 #571e10, 0 8px 12px rgba(30,16,6,.32);
+      }
+      .ab #btnA svg{ width:30px; height:30px; }
+      .ab #btnB{
+        width:clamp(56px, 15.5vw, 66px); height:clamp(56px, 15.5vw, 66px);
+        border:2.5px solid #22384a;
+        background:radial-gradient(circle at 38% 30%, #5d7f9c, #3d6182 58%, #2c4a63);
+        box-shadow:inset 0 3px 0 rgba(220,238,250,.35), inset 0 -5px 0 rgba(6,16,26,.35), 0 5px 0 #22384a, 0 8px 12px rgba(20,16,6,.30);
+      }
+      .ab #btnB svg{ width:25px; height:25px; }
+      .ab #btnC{
+        width:clamp(50px, 14vw, 58px); height:clamp(50px, 14vw, 58px);
+        border:2.5px solid #6b4f27; color:#3a2a12;
+        background:radial-gradient(circle at 38% 30%, #e3bc62, #c99b3f 58%, #a37c2c);
+        box-shadow:inset 0 3px 0 rgba(255,246,214,.55), inset 0 -5px 0 rgba(70,48,10,.30), 0 5px 0 #6b4f27, 0 8px 12px rgba(30,22,6,.28);
+      }
+      .ab #btnC svg{ width:23px; height:23px; }
+      .ab button.on, .ab button:active{ transform:translateY(4px); filter:brightness(1.13); }
+      .ab #btnA.on, .ab #btnA:active{ box-shadow:inset 0 3px 0 rgba(253,230,190,.3), inset 0 -2px 0 rgba(40,10,4,.32), 0 1px 0 #571e10, 0 3px 6px rgba(30,16,6,.3); }
+      .ab #btnB.on, .ab #btnB:active{ box-shadow:inset 0 3px 0 rgba(220,238,250,.25), inset 0 -2px 0 rgba(6,16,26,.35), 0 1px 0 #22384a, 0 3px 6px rgba(20,16,6,.3); }
+      .ab #btnC.on, .ab #btnC:active{ box-shadow:inset 0 3px 0 rgba(255,246,214,.4), inset 0 -2px 0 rgba(70,48,10,.3), 0 1px 0 #6b4f27, 0 3px 6px rgba(30,22,6,.28); }
+      /* 辅助键：居中一排小扁键（掌机 SELECT / START 式） */
+      .aux{ display:flex; justify-content:center; align-items:center; gap:10px; flex-wrap:wrap; margin-top:16px; }
+      .aux button{
+        display:inline-flex; align-items:center; gap:6px;
+        border:2px solid var(--wood-deep); border-radius:999px; cursor:pointer; touch-action:manipulation;
+        background:linear-gradient(180deg,#5d4832,#41321f); color:var(--cream);
+        font-size:13.5px; letter-spacing:2px; padding:7px 16px 8px; min-height:36px;
+        box-shadow:inset 0 2px 0 rgba(240,212,146,.30), inset 0 -3px 0 rgba(16,10,4,.35), 0 3px 0 #241a0e, 0 4px 7px rgba(20,16,6,.28);
+        transition:transform .06s ease, box-shadow .06s ease, filter .12s ease;
+      }
+      .aux button svg{ width:15px; height:15px; display:block; }
+      .aux button:active{ transform:translateY(2px); filter:brightness(1.15); box-shadow:inset 0 2px 0 rgba(240,212,146,.22), inset 0 -1px 0 rgba(16,10,4,.35), 0 1px 0 #241a0e, 0 2px 4px rgba(20,16,6,.28); }
       .hintline{ margin-top:12px; font-size:14.5px; color:var(--ink-soft); text-align:center; line-height:1.7; }
       @media (pointer:coarse){ .hintline .kbd{ display:none; } }
       /* 窄屏：卡片收紧，保证底部按钮不落进手机底栏 */
@@ -344,15 +527,17 @@
         .objective{ order:5; flex:1 1 100%; font-size:16px; }
         .count{ order:3; } .clock{ order:4; }
         .hud .tool{ flex:1 1 auto; text-align:center; }
-        /* 触控：整排塞进窄屏（方向盘 161 + 间隔 8 + 动作键 178 ≤ 窄屏内容宽），键面仍够手指按 */
-        .touch{ gap:8px; }
-        .pad{ grid-template-columns:repeat(3,52px); grid-template-rows:repeat(3,52px); gap:5px; flex:none; }
-        .pad button{ font-size:21px; }
-        .ab{ gap:8px; flex:none; }
-        .ab button{ width:62px; height:62px; font-size:18px; }
-        .ab .bbtn{ width:52px; height:52px; margin-bottom:16px; font-size:15px; }
+        /* 手机竖屏：画面全幅撑满屏幕宽度，两侧不再留白 */
+        .wrap{ padding:8px 0 14px; }
+        .hud{ padding-left:10px; padding-right:10px; }
+        .stage{ border-left:none; border-right:none; border-radius:0; }
+        .touch{ padding-left:10px; padding-right:10px; }
+        .hintline{ padding-left:12px; padding-right:12px; }
         .dialog{ left:6px; right:6px; bottom:6px; padding:11px 12px 9px; }
-        .dialog .text{ font-size:17.5px; }
+        .dialog .text{ font-size:18px; }
+        .dialog.has-portrait #dlgPortrait{ width:84px; height:98px; margin:-14px 0 -3px 0; }
+        .dialog.has-portrait .who{ left:106px; }
+        .dialog.has-portrait{ gap:9px; }
         .card.book{ padding:16px 14px 12px 30px; }
         .card.book .tabs button{ padding:7px 12px 8px; font-size:15.5px; min-height:40px; }
         .booknav button{ padding:8px 14px; font-size:15px; min-height:44px; }
@@ -360,9 +545,6 @@
         .savebtn{ padding:8px 14px; font-size:15px; min-height:44px; }
       }
       @media (max-width:380px){
-        .pad{ grid-template-columns:repeat(3,48px); grid-template-rows:repeat(3,48px); }
-        .ab button{ width:58px; height:58px; }
-        .ab .bbtn{ width:48px; height:48px; }
         .hearts{ min-width:140px; } .hearts canvas{ width:140px; height:27px; }
         #manaCv{ width:150px; height:30px; }
       }
@@ -388,9 +570,12 @@
         <button class="skipintro" id="skipIntroBtn" type="button">跳过出场 ▸</button>
 
         <div class="dialog" id="dialog">
-          <div class="who" id="dlgWho"></div>
-          <div class="text" id="dlgText"></div>
-          <div class="next" id="dlgNext">▼ 继续</div>
+          <canvas id="dlgPortrait" width="96" height="112" aria-hidden="true"></canvas>
+          <div class="dlg-main">
+            <div class="who" id="dlgWho"></div>
+            <div class="text" id="dlgText"></div>
+            <div class="next" id="dlgNext">▼ 继续</div>
+          </div>
         </div>
 
         <div class="spells" id="spellPanel">
@@ -471,16 +656,26 @@
       </div>
 
       <div class="touch" aria-hidden="true">
-        <div class="pad">
-          <button class="up" data-k="up" type="button">▲</button>
-          <button class="left" data-k="left" type="button">◀</button>
-          <button class="right" data-k="right" type="button">▶</button>
-          <button class="down" data-k="down" type="button">▼</button>
+        <div class="trow">
+          <div class="pad">
+            <button class="up" data-k="up" type="button" aria-label="上"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L22 15.5 L17.8 15.5 L12 9 L6.2 15.5 L2 15.5 Z" fill="currentColor"/></svg></button>
+            <button class="left" data-k="left" type="button" aria-label="左"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L22 15.5 L17.8 15.5 L12 9 L6.2 15.5 L2 15.5 Z" fill="currentColor"/></svg></button>
+            <div class="hub" aria-hidden="true"></div>
+            <button class="right" data-k="right" type="button" aria-label="右"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L22 15.5 L17.8 15.5 L12 9 L6.2 15.5 L2 15.5 Z" fill="currentColor"/></svg></button>
+            <button class="down" data-k="down" type="button" aria-label="下"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L22 15.5 L17.8 15.5 L12 9 L6.2 15.5 L2 15.5 Z" fill="currentColor"/></svg></button>
+          </div>
+          <div class="ab">
+            <div class="ab-sub">
+              <button id="btnC" type="button" aria-label="施放咒语"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 3.2a8.8 8.8 0 1 1-8.8 8.8 6.6 6.6 0 1 0 6.6-6.6 4.3 4.3 0 1 1-4.3 4.3"/></svg><span class="blab">咒</span></button>
+              <button id="btnB" type="button" aria-label="挥杖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="5.6" r="3.1"/><path d="M12 8.7 V21"/><path d="M8.2 12.5 h7.6"/></svg><span class="blab">杖</span></button>
+            </div>
+            <button id="btnA" type="button" aria-label="对话 / 进门"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3 h14 a2 2 0 0 1 2 2 v9 a2 2 0 0 1-2 2 h-7.5 L6 20.5 V16 H5 a2 2 0 0 1-2-2 V5 a2 2 0 0 1 2-2 Z" fill="currentColor"/><circle cx="8.2" cy="9.5" r="1.6" fill="#571e10"/><circle cx="12.4" cy="9.5" r="1.6" fill="#571e10"/><circle cx="16.6" cy="9.5" r="1.6" fill="#571e10"/></svg><span class="blab">语</span></button>
+          </div>
         </div>
-        <div class="ab">
-          <button class="bbtn" id="btnC" type="button">咒</button>
-          <button class="bbtn" id="btnB" type="button">杖</button>
-          <button id="btnA" type="button">语</button>
+        <div class="aux">
+          <button id="auxNote" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3.5 H19 V20.5 H7 Z"/><path d="M7 3.5 V20.5"/><path d="M10.5 8 H16 M10.5 12 H16"/></svg>笔记本</button>
+          <button id="auxSound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2 v5.6 h3.8 L12.5 19 V5 L7.3 9.2 Z" fill="currentColor"/><path d="M15.8 9.2 a4.2 4.2 0 0 1 0 5.6 M18.2 6.8 a7.6 7.6 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>声音</button>
+          <button id="auxMusic" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9.5 18.2 V6.8 L19.5 4.6 V15"/><circle cx="6.8" cy="18.2" r="2.7"/><circle cx="16.8" cy="15" r="2.7"/></svg>氛围乐</button>
         </div>
       </div>
 
@@ -934,6 +1129,694 @@ function npcSprite(kind, robe, trim){
   }
   return spr;
 }
+
+/* ================================================================
+   高清像素调色与笔法（ramp8 八阶明暗、不用纯黑描边、轮廓以该部位
+   最深一阶收边）：行走图已退回原版小图，此套工艺现只用于下方
+   「对话立绘」的半身像绘制。
+   ================================================================ */
+function ramp8(hex){
+  var f = [0.36, 0.50, 0.64, 0.78, 0.89, 1.0, 1.13, 1.28], out = [];
+  for (var i = 0; i < 8; i++) out.push(shadeHex(hex, f[i]));
+  return out;
+}
+var HI_SK = ramp8('#f0b878'), HI_HAIR = ramp8('#4b3421'), HI_GOLD = ramp8('#e8b93e'),
+    HI_GREY = ramp8('#cfc8ba'), HI_SHOE = ramp8('#7a5230'), HI_LEAF = ramp8('#4c8a3d');
+var HI_EYE = '#38281a', HI_MOUTH = '#a84e32', HI_CHEEK = '#e08a5f';
+function hiCv(){
+  var c = document.createElement('canvas'); c.width = 32; c.height = 40; c._dispW = 16;
+  return c;
+}
+function RR(g, x, y, w, h, col){ g.fillStyle = col; g.fillRect(x, y, w, h); }
+/* 袍身：肩窄摆宽，左亮右暗，中褶与衣纹以深阶勾出，缘饰、腰带、袖与手 */
+function hiRobe(g, RB, TR, o){
+  o = o || {};
+  var hem = o.hem || 36;
+  RR(g, 8, 17, 16, 2, RB[1]); RR(g, 7, 19, 18, 2, RB[1]);
+  RR(g, 3, 19, 4, 9, RB[1]); RR(g, 25, 19, 4, 9, RB[1]);            /* 袖轮廓 */
+  RR(g, 3, 28, 4, 2, RB[2]); RR(g, 25, 28, 4, 2, RB[2]);
+  RR(g, 6, 21, 20, 6, RB[1]); RR(g, 5, 27, 22, 5, RB[1]); RR(g, 4, 32, 24, hem - 31, RB[1]);
+  RR(g, 9, 18, 14, 2, RB[5]); RR(g, 8, 20, 15, 7, RB[5]);
+  RR(g, 7, 27, 16, 5, RB[5]); RR(g, 6, 32, 18, hem - 32, RB[4]);
+  RR(g, 10, 18, 3, hem - 19, RB[6]); RR(g, 10, 18, 1, hem - 19, RB[7]);   /* 左高光 */
+  RR(g, 20, 18, 3, hem - 19, RB[3]); RR(g, 23, 20, 1, hem - 21, RB[2]);   /* 右影 */
+  RR(g, 4, 20, 2, 7, RB[4]); RR(g, 26, 20, 2, 7, RB[3]);                  /* 袖面 */
+  RR(g, 15, 23, 1, hem - 24, RB[3]); RR(g, 17, 24, 1, hem - 25, RB[6]);   /* 衣褶 */
+  RR(g, 12, 30, 1, hem - 31, RB[3]); RR(g, 20, 29, 1, hem - 30, RB[2]);
+  RR(g, 4, 29, 3, 3, HI_SK[5]); RR(g, 4, 31, 3, 1, HI_SK[3]);             /* 手 */
+  RR(g, 25, 29, 3, 3, HI_SK[5]); RR(g, 25, 31, 3, 1, HI_SK[3]);
+  /* 交领：金/饰缘 V 领，深阶收边 */
+  RR(g, 12, 17, 3, 4, TR[1]); RR(g, 17, 17, 3, 4, TR[1]);
+  RR(g, 13, 17, 2, 3, TR[5]); RR(g, 17, 17, 2, 3, TR[4]);
+  RR(g, 14, 20, 4, 2, TR[3]); RR(g, 15, 20, 2, 1, TR[6]);
+  RR(g, 14, 16, 4, 2, HI_SK[4]);                                          /* 颈 */
+  if (!o.noBelt){
+    RR(g, 5, 26, 22, 3, TR[1]); RR(g, 5, 26, 22, 1, TR[6]); RR(g, 5, 27, 22, 1, TR[4]);
+    RR(g, 14, 26, 4, 3, HI_GOLD[4]); RR(g, 15, 27, 2, 1, HI_GOLD[7]);
+  }
+  RR(g, 4, hem - 1, 24, 2, TR[2]); RR(g, 4, hem - 1, 24, 1, TR[5]);        /* 下摆缘 */
+  if (!o.noShoes){
+    RR(g, 10, 37, 5, 2, HI_SHOE[3]); RR(g, 10, 38, 5, 1, HI_SHOE[0]); RR(g, 10, 37, 2, 1, HI_SHOE[5]);
+    RR(g, 18, 37, 5, 2, HI_SHOE[3]); RR(g, 18, 38, 5, 1, HI_SHOE[0]); RR(g, 18, 37, 2, 1, HI_SHOE[5]);
+  }
+}
+/* 面部：左亮右影、腮红、眉眼口；o.beard/o.smile/o.old/o.down 调神态 */
+function hiFace(g, o){
+  o = o || {};
+  RR(g, 11, 5, 10, 10, HI_SK[5]);
+  RR(g, 11, 5, 10, 1, HI_SK[6]); RR(g, 12, 6, 3, 6, HI_SK[6]); RR(g, 12, 6, 1, 3, HI_SK[7]);
+  RR(g, 19, 6, 2, 9, HI_SK[3]); RR(g, 20, 8, 1, 6, HI_SK[2]);
+  RR(g, 12, 15, 8, 1, HI_SK[4]); RR(g, 10, 8, 1, 5, HI_SK[4]); RR(g, 21, 8, 1, 5, HI_SK[4]); /* 耳 */
+  RR(g, 12, 12, 2, 1, HI_CHEEK); RR(g, 18, 12, 2, 1, HI_CHEEK);
+  RR(g, 12, 8, 3, 1, HI_HAIR[1]); RR(g, 17, 8, 3, 1, HI_HAIR[1]);          /* 眉 */
+  if (o.stern){ RR(g, 12, 9, 1, 1, HI_HAIR[1]); RR(g, 19, 9, 1, 1, HI_HAIR[1]); }
+  if (o.down){ RR(g, 13, 10, 2, 1, HI_SK[2]); RR(g, 17, 10, 2, 1, HI_SK[2]); RR(g, 13, 11, 2, 1, HI_EYE); RR(g, 17, 11, 2, 1, HI_EYE); }
+  else { RR(g, 13, 10, 2, 2, HI_EYE); RR(g, 17, 10, 2, 2, HI_EYE); RR(g, 13, 10, 1, 1, '#fdf6e3'); RR(g, 17, 10, 1, 1, '#fdf6e3'); }
+  RR(g, 16, 11, 1, 2, HI_SK[3]);                                           /* 鼻 */
+  if (o.smile){ RR(g, 13, 13, 6, 1, HI_MOUTH); RR(g, 14, 14, 4, 1, HI_MOUTH); RR(g, 13, 12, 1, 1, HI_MOUTH); RR(g, 18, 12, 1, 1, HI_MOUTH); }
+  else RR(g, 14, 13, 4, 1, HI_MOUTH);
+  if (o.old){ RR(g, 11, 9, 2, 1, HI_SK[3]); RR(g, 19, 9, 2, 1, HI_SK[3]); RR(g, 13, 14, 6, 1, HI_SK[3]); }
+  if (o.beard){
+    var B = o.beard;
+    RR(g, 11, 12, 2, 6, B[4]); RR(g, 19, 12, 2, 6, B[4]);
+    RR(g, 13, 15, 6, 2, B[4]); RR(g, 12, 17, 8, 3, B[4]); RR(g, 13, 20, 6, 2, B[3]);
+    RR(g, 14, 16, 1, 5, B[2]); RR(g, 17, 16, 1, 5, B[6]); RR(g, 15, 20, 2, 1, B[2]);
+    RR(g, 13, 12, 2, 1, B[3]); RR(g, 17, 12, 2, 1, B[3]);                  /* 髭 */
+  }
+}
+/* 宝冠：五叶金冠，深阶收边，正中宝珠 */
+function hiCrown(g, jewel){
+  RR(g, 10, 3, 12, 3, HI_GOLD[1]);
+  RR(g, 10, 3, 12, 1, HI_GOLD[6]); RR(g, 10, 4, 12, 1, HI_GOLD[4]);
+  RR(g, 10, 0, 2, 3, HI_GOLD[3]); RR(g, 14, 0, 4, 3, HI_GOLD[4]); RR(g, 20, 0, 2, 3, HI_GOLD[3]);
+  RR(g, 15, 0, 2, 1, HI_GOLD[7]); RR(g, 10, 5, 12, 1, HI_GOLD[0]);
+  RR(g, 15, 3, 2, 2, jewel || '#c22e2e'); RR(g, 15, 3, 1, 1, '#f2c4d8');
+  RR(g, 11, 5, 10, 1, HI_HAIR[2]);                                         /* 冠下发际 */
+}
+/* 发顶：男髻 / 女髻 */
+function hiHairTop(g, female){
+  RR(g, 10, 3, 12, 3, HI_HAIR[2]); RR(g, 11, 2, 10, 1, HI_HAIR[3]); RR(g, 12, 3, 3, 2, HI_HAIR[4]);
+  RR(g, 20, 4, 1, 2, HI_HAIR[0]);
+  if (female){ RR(g, 14, 0, 4, 2, HI_HAIR[2]); RR(g, 15, 0, 2, 1, HI_HAIR[4]); RR(g, 15, 0, 2, 1, HI_GOLD[5]); }
+  else { RR(g, 14, 1, 4, 2, HI_HAIR[2]); RR(g, 15, 0, 2, 1, HI_HAIR[3]); }
+}
+/* 璎珞：胸前金点连珠 */
+function hiNecklace(g){
+  var pts = [[12,19],[13,21],[14,22],[16,23],[18,22],[19,21],[20,19]];
+  for (var i = 0; i < pts.length; i++) RR(g, pts[i][0], pts[i][1], 1, 1, HI_GOLD[5]);
+  RR(g, 15, 23, 2, 2, HI_GOLD[4]); RR(g, 15, 23, 1, 1, HI_GOLD[7]);
+}
+
+/* ---------- 善财童子：双髻红绦、红衣金缘，正/背/侧三向各两帧行走 ---------- */
+function hiShancai(dir, fr){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#c23b2a'), TR = ramp8('#e8912d'), PN = ramp8('#33526b'), RD = ramp8('#d94f30');
+  var step = fr === 0 ? 0 : 1;
+  if (dir === 'up'){
+    /* 背面：双髻在上，发覆后脑，袍背腰带，红绦垂背 */
+    RR(g, 5, 1, 5, 5, HI_HAIR[2]); RR(g, 22, 1, 5, 5, HI_HAIR[2]);
+    RR(g, 6, 2, 2, 2, HI_HAIR[4]); RR(g, 23, 2, 2, 2, HI_HAIR[4]);
+    RR(g, 5, 0, 5, 1, HI_GOLD[4]); RR(g, 22, 0, 5, 1, HI_GOLD[4]);
+    RR(g, 10, 3, 12, 13, HI_HAIR[2]); RR(g, 11, 3, 4, 10, HI_HAIR[3]); RR(g, 19, 5, 2, 10, HI_HAIR[0]);
+    RR(g, 13, 6, 1, 7, HI_HAIR[4]); RR(g, 17, 6, 1, 7, HI_HAIR[1]);
+    RR(g, 8, 17, 16, 2, RB[1]); RR(g, 6, 19, 20, 13, RB[1]);
+    RR(g, 9, 18, 14, 13, RB[5]); RR(g, 10, 18, 3, 13, RB[6]); RR(g, 20, 18, 3, 13, RB[3]);
+    RR(g, 15, 20, 1, 10, RB[3]); RR(g, 17, 20, 1, 10, RB[6]);
+    RR(g, 14, 18, 4, 6, RD[4]); RR(g, 15, 18, 2, 6, RD[6]);                 /* 背后红绦结 */
+    RR(g, 6, 26, 20, 3, TR[1]); RR(g, 6, 26, 20, 1, TR[6]); RR(g, 6, 27, 20, 1, TR[4]);
+    RR(g, 4, 20, 3, 8, RB[2]); RR(g, 25, 20, 3, 8, RB[2]);
+    RR(g, 4, 28, 3, 3, HI_SK[5]); RR(g, 25, 28, 3, 3, HI_SK[5]);
+    RR(g, 5, 32, 22, 2, TR[2]); RR(g, 5, 32, 22, 1, TR[5]);
+  } else if (dir === 'side'){
+    /* 侧面朝右：单髻、红绦飘后、侧脸一目，袍侧收窄 */
+    RR(g, 8, 1, 6, 5, HI_HAIR[2]); RR(g, 9, 2, 2, 2, HI_HAIR[4]); RR(g, 8, 0, 6, 1, HI_GOLD[4]);
+    RR(g, 3, 4, 4, 2, RD[4]); RR(g, 2, 7, 3, 2, RD[3]); RR(g, 3, 10, 2, 2, RD[5]);   /* 飘带 */
+    RR(g, 10, 4, 11, 12, HI_HAIR[2]); RR(g, 11, 4, 3, 9, HI_HAIR[3]); RR(g, 19, 6, 2, 9, HI_HAIR[0]);
+    RR(g, 13, 5, 8, 10, HI_SK[5]); RR(g, 13, 5, 3, 6, HI_SK[6]);
+    RR(g, 20, 9, 2, 2, HI_SK[5]);                                            /* 鼻 */
+    RR(g, 21, 13, 1, 2, HI_SK[3]);
+    RR(g, 16, 8, 3, 1, HI_HAIR[1]); RR(g, 17, 10, 2, 2, HI_EYE); RR(g, 17, 10, 1, 1, '#fdf6e3');
+    RR(g, 14, 12, 2, 1, HI_CHEEK); RR(g, 18, 13, 3, 1, HI_MOUTH);
+    RR(g, 9, 17, 15, 2, RB[1]); RR(g, 8, 19, 17, 13, RB[1]);
+    RR(g, 10, 18, 12, 13, RB[5]); RR(g, 11, 18, 3, 13, RB[6]); RR(g, 20, 18, 3, 13, RB[3]);
+    RR(g, 16, 21, 1, 10, RB[3]);
+    RR(g, 12, 17, 3, 4, TR[1]); RR(g, 13, 17, 2, 3, TR[5]);
+    RR(g, 8, 26, 17, 3, TR[1]); RR(g, 8, 26, 17, 1, TR[6]); RR(g, 8, 27, 17, 1, TR[4]);
+    RR(g, 19, 22, 4, 6, RB[2]); RR(g, 20, 28, 3, 3, HI_SK[5]);               /* 前臂与手 */
+    RR(g, 7, 32, 19, 2, TR[2]); RR(g, 7, 32, 19, 1, TR[5]);
+  } else {
+    /* 正面：双髻系金、红绦垂肩，圆脸大眼 */
+    RR(g, 5, 1, 5, 5, HI_HAIR[2]); RR(g, 22, 1, 5, 5, HI_HAIR[2]);
+    RR(g, 6, 2, 2, 2, HI_HAIR[4]); RR(g, 23, 2, 2, 2, HI_HAIR[4]);
+    RR(g, 5, 0, 5, 1, HI_GOLD[4]); RR(g, 22, 0, 5, 1, HI_GOLD[4]);
+    RR(g, 4, 6, 2, 6, RD[4]); RR(g, 26, 6, 2, 6, RD[4]); RR(g, 4, 12, 2, 3, RD[6]); RR(g, 26, 12, 2, 3, RD[6]);
+    hiFace(g, {});
+    RR(g, 10, 3, 12, 3, HI_HAIR[2]); RR(g, 11, 3, 4, 2, HI_HAIR[4]); RR(g, 19, 4, 2, 2, HI_HAIR[0]);
+    RR(g, 15, 1, 2, 2, '#c22e2e');                                           /* 额间朱点 */
+    RR(g, 8, 17, 16, 2, RB[1]); RR(g, 6, 19, 20, 13, RB[1]);
+    RR(g, 9, 18, 14, 13, RB[5]); RR(g, 10, 18, 3, 13, RB[6]); RR(g, 10, 18, 1, 13, RB[7]);
+    RR(g, 20, 18, 3, 13, RB[3]); RR(g, 15, 22, 1, 9, RB[3]); RR(g, 17, 22, 1, 9, RB[6]);
+    RR(g, 12, 17, 3, 4, TR[1]); RR(g, 17, 17, 3, 4, TR[1]); RR(g, 13, 17, 2, 3, TR[5]); RR(g, 17, 17, 2, 3, TR[4]); RR(g, 14, 20, 4, 2, TR[3]);
+    RR(g, 6, 26, 20, 3, TR[1]); RR(g, 6, 26, 20, 1, TR[6]); RR(g, 6, 27, 20, 1, TR[4]);
+    RR(g, 14, 26, 4, 3, HI_GOLD[4]); RR(g, 15, 27, 2, 1, HI_GOLD[7]);
+    RR(g, 3, 20, 4, 8, RB[2]); RR(g, 25, 20, 4, 8, RB[2]);
+    RR(g, 3, 28, 4, 3, HI_SK[5]); RR(g, 25, 28, 4, 3, HI_SK[5]);
+    RR(g, 5, 32, 22, 2, TR[2]); RR(g, 5, 32, 22, 1, TR[5]);
+  }
+  /* 裤腿与鞋：两帧步态不同（A 并步、B 迈步） */
+  if (dir === 'side'){
+    if (step === 0){ RR(g, 11, 34, 4, 3, PN[3]); RR(g, 19, 34, 4, 3, PN[2]); RR(g, 9, 37, 6, 2, HI_SHOE[3]); RR(g, 9, 38, 6, 1, HI_SHOE[0]); RR(g, 20, 37, 6, 2, HI_SHOE[3]); RR(g, 20, 38, 6, 1, HI_SHOE[0]); }
+    else { RR(g, 13, 34, 4, 3, PN[3]); RR(g, 17, 34, 4, 3, PN[2]); RR(g, 12, 37, 6, 2, HI_SHOE[3]); RR(g, 12, 38, 6, 1, HI_SHOE[0]); RR(g, 18, 36, 6, 2, HI_SHOE[2]); RR(g, 18, 37, 6, 1, HI_SHOE[0]); }
+  } else {
+    if (step === 0){ RR(g, 11, 34, 4, 3, PN[3]); RR(g, 18, 34, 4, 3, PN[3]); RR(g, 10, 37, 6, 2, HI_SHOE[3]); RR(g, 10, 38, 6, 1, HI_SHOE[0]); RR(g, 17, 37, 6, 2, HI_SHOE[3]); RR(g, 17, 38, 6, 1, HI_SHOE[0]); }
+    else { RR(g, 13, 34, 4, 3, PN[3]); RR(g, 16, 34, 4, 3, PN[2]); RR(g, 12, 37, 6, 2, HI_SHOE[3]); RR(g, 12, 38, 6, 1, HI_SHOE[0]); RR(g, 15, 36, 6, 2, HI_SHOE[2]); RR(g, 15, 37, 6, 1, HI_SHOE[0]); }
+  }
+  return c;
+}
+
+/* ---------- 文殊菩萨：蓝袍金冠、黑须，右手智慧剑（焰锋），左手莲上经函 ---------- */
+function hiWen(){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#3d6ea5'), TR = HI_GOLD, ST = ramp8('#b9c9d6'), BK = ramp8('#2c4a7a');
+  hiRobe(g, RB, TR, {});
+  hiFace(g, { beard: HI_HAIR });
+  hiCrown(g, '#3d6ea5');
+  hiNecklace(g);
+  /* 智慧剑（画面左，竖持）：钢锋三阶、焰尖、金镡、棕柄 */
+  RR(g, 2, 6, 3, 13, ST[1]); RR(g, 2, 6, 1, 13, ST[6]); RR(g, 3, 6, 1, 13, ST[4]); RR(g, 4, 6, 1, 13, ST[2]);
+  RR(g, 2, 2, 1, 4, '#e8912d'); RR(g, 3, 0, 1, 6, '#c23b2a'); RR(g, 4, 3, 1, 3, '#e8b93e'); RR(g, 3, 6, 1, 1, '#f2dd96');
+  RR(g, 1, 19, 5, 2, HI_GOLD[3]); RR(g, 1, 19, 5, 1, HI_GOLD[6]);
+  RR(g, 2, 21, 3, 5, '#5a4028'); RR(g, 2, 22, 3, 1, '#33231a'); RR(g, 2, 24, 3, 1, '#33231a');
+  RR(g, 3, 25, 4, 3, HI_SK[5]); RR(g, 3, 27, 4, 1, HI_SK[3]);
+  /* 莲上经函（画面右）：绿莲托、蓝函金莲纹 */
+  RR(g, 24, 24, 7, 2, HI_LEAF[3]); RR(g, 23, 26, 9, 2, HI_LEAF[2]); RR(g, 25, 26, 5, 1, HI_LEAF[5]);
+  RR(g, 24, 14, 7, 10, BK[1]); RR(g, 25, 15, 5, 8, BK[4]); RR(g, 25, 15, 1, 8, BK[6]);
+  RR(g, 24, 14, 7, 1, HI_GOLD[5]); RR(g, 24, 23, 7, 1, HI_GOLD[3]);
+  RR(g, 27, 17, 1, 1, HI_GOLD[5]); RR(g, 26, 18, 3, 1, HI_GOLD[5]); RR(g, 27, 19, 1, 1, HI_GOLD[6]); RR(g, 25, 18, 1, 1, HI_GOLD[4]); RR(g, 29, 18, 1, 1, HI_GOLD[4]);
+  RR(g, 25, 24, 4, 3, HI_SK[5]); RR(g, 25, 26, 4, 1, HI_SK[3]);
+  return c;
+}
+
+/* ---------- 观自在菩萨：白衣垂帔、宝冠，怀抱净瓶、瓶口杨柳 ---------- */
+function hiGuan(){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#ddd6ea'), TR = HI_GOLD, VEIL = ramp8('#e9e6f2'), VS = ramp8('#cfd8d2');
+  RR(g, 5, 5, 3, 26, VEIL[2]); RR(g, 24, 5, 3, 26, VEIL[2]);               /* 垂帔 */
+  RR(g, 5, 5, 1, 26, VEIL[4]); RR(g, 26, 5, 1, 26, VEIL[0]);
+  hiRobe(g, RB, TR, {});
+  hiFace(g, {});
+  hiHairTop(g, true);
+  RR(g, 13, 0, 6, 3, HI_GOLD[3]); RR(g, 14, 0, 4, 1, HI_GOLD[6]); RR(g, 15, 1, 2, 2, '#c22e2e'); RR(g, 15, 1, 1, 1, '#f2c4d8');
+  hiNecklace(g);
+  /* 杨柳枝：自瓶口斜出，绿叶点点 */
+  RR(g, 16, 16, 1, 6, HI_LEAF[3]); RR(g, 14, 14, 1, 3, HI_LEAF[3]); RR(g, 12, 12, 1, 3, HI_LEAF[3]);
+  RR(g, 13, 13, 2, 1, HI_LEAF[5]); RR(g, 11, 11, 2, 1, HI_LEAF[5]); RR(g, 15, 15, 2, 1, HI_LEAF[4]); RR(g, 10, 13, 2, 1, HI_LEAF[4]); RR(g, 13, 16, 2, 1, HI_LEAF[6]);
+  /* 净瓶：瓷白三阶，细颈丰腹，双手托抱 */
+  RR(g, 15, 22, 3, 3, VS[1]); RR(g, 15, 22, 1, 3, VS[6]); RR(g, 17, 22, 1, 3, VS[2]);
+  RR(g, 13, 25, 7, 7, VS[1]); RR(g, 14, 25, 5, 6, VS[5]); RR(g, 14, 25, 2, 5, VS[7]); RR(g, 18, 26, 1, 5, VS[2]);
+  RR(g, 14, 31, 5, 1, VS[2]);
+  RR(g, 11, 27, 3, 3, HI_SK[5]); RR(g, 19, 27, 3, 3, HI_SK[5]); RR(g, 11, 29, 3, 1, HI_SK[3]); RR(g, 19, 29, 3, 1, HI_SK[3]);
+  return c;
+}
+
+/* ---------- 普贤菩萨：紫袍金冠，手持莲华（粉瓣金心、绿茎） ---------- */
+function hiPuxian(){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#7a4a8e'), TR = HI_GOLD, PK = ramp8('#e88bb0');
+  hiRobe(g, RB, TR, {});
+  hiFace(g, {});
+  hiCrown(g, '#7a4a8e');
+  hiNecklace(g);
+  /* 莲华（画面右举起）：绿茎斜上，粉瓣三层、金心 */
+  RR(g, 26, 20, 1, 9, HI_LEAF[3]); RR(g, 25, 24, 1, 5, HI_LEAF[4]);
+  RR(g, 22, 10, 3, 6, PK[2]); RR(g, 28, 10, 3, 6, PK[2]);
+  RR(g, 23, 9, 7, 7, PK[3]); RR(g, 24, 9, 5, 6, PK[5]); RR(g, 25, 8, 3, 6, PK[6]); RR(g, 26, 9, 1, 4, PK[7]);
+  RR(g, 25, 12, 3, 2, HI_GOLD[5]); RR(g, 26, 11, 1, 1, HI_GOLD[7]);
+  RR(g, 22, 16, 9, 2, HI_LEAF[2]); RR(g, 24, 16, 5, 1, HI_LEAF[5]);
+  RR(g, 24, 27, 4, 3, HI_SK[5]); RR(g, 24, 29, 4, 1, HI_SK[3]);
+  return c;
+}
+
+/* ---------- 弥勒菩萨：红袍敞怀、袒腹含笑，胸挂念珠、肩负布袋 ---------- */
+function hiMile(){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#c8402a'), TR = HI_GOLD, BD = ramp8('#5a3a22'), SK2 = ramp8('#8a6a3e');
+  RR(g, 1, 26, 6, 10, SK2[1]); RR(g, 2, 27, 4, 8, SK2[4]); RR(g, 2, 27, 1, 8, SK2[6]); RR(g, 3, 25, 2, 2, SK2[2]); /* 布袋 */
+  hiRobe(g, RB, TR, { noBelt: true });
+  /* 敞怀袒腹：腹圆三阶、脐点、袍襟两侧垂下 */
+  RR(g, 11, 18, 10, 12, HI_SK[2]); RR(g, 12, 18, 8, 11, HI_SK[5]); RR(g, 13, 19, 3, 8, HI_SK[6]); RR(g, 13, 19, 1, 5, HI_SK[7]);
+  RR(g, 19, 20, 1, 8, HI_SK[3]); RR(g, 15, 25, 2, 1, HI_SK[2]);
+  RR(g, 9, 17, 3, 14, RB[2]); RR(g, 20, 17, 3, 14, RB[2]); RR(g, 10, 18, 1, 12, RB[6]); RR(g, 21, 18, 1, 12, RB[3]);
+  RR(g, 5, 30, 22, 3, TR[1]); RR(g, 5, 30, 22, 1, TR[6]); RR(g, 5, 31, 22, 1, TR[4]);   /* 低腰带 */
+  /* 念珠：乌木珠串斜挂腹前 */
+  var bd = [[11,19],[12,21],[13,23],[14,25],[16,26],[18,25],[19,23],[20,21],[21,19]];
+  for (var i = 0; i < bd.length; i++){ RR(g, bd[i][0], bd[i][1], 2, 2, BD[2]); RR(g, bd[i][0], bd[i][1], 1, 1, BD[5]); }
+  hiFace(g, { smile: true });
+  RR(g, 12, 8, 3, 1, HI_HAIR[1]); RR(g, 17, 8, 3, 1, HI_HAIR[1]);
+  RR(g, 13, 10, 2, 1, HI_EYE); RR(g, 17, 10, 2, 1, HI_EYE);               /* 笑眼弯弯 */
+  hiHairTop(g, false);
+  RR(g, 13, 1, 6, 2, HI_GOLD[3]); RR(g, 14, 1, 4, 1, HI_GOLD[6]); RR(g, 15, 1, 2, 1, '#c8402a');
+  return c;
+}
+/* ---------- 龙树菩萨：剃发戒疤、朱红田相袈裟（金缘），手持念珠 ---------- */
+function hiLongshu(){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#7a2e35'), TR = HI_GOLD, BD = ramp8('#4a2c16');
+  hiRobe(g, RB, TR, {});
+  /* 田相格纹：袈裟分田，深阶为界、金线为缘 */
+  var gx, gy;
+  for (gx = 9; gx <= 21; gx += 4){ RR(g, gx, 20, 1, 15, RB[1]); }
+  for (gy = 23; gy <= 32; gy += 4){ RR(g, 6, gy, 20, 1, RB[1]); }
+  RR(g, 8, 19, 1, 16, TR[3]); RR(g, 23, 19, 1, 16, TR[2]);
+  RR(g, 12, 17, 3, 4, TR[1]); RR(g, 17, 17, 3, 4, TR[1]); RR(g, 13, 17, 2, 3, TR[5]); RR(g, 17, 17, 2, 3, TR[4]);
+  /* 剃发：头皮三阶、戒疤三点、长耳垂 */
+  RR(g, 11, 4, 10, 11, HI_SK[5]); RR(g, 11, 4, 10, 2, HI_SK[4]); RR(g, 12, 4, 4, 2, HI_SK[6]);
+  RR(g, 19, 6, 2, 9, HI_SK[3]); RR(g, 20, 8, 1, 6, HI_SK[2]);
+  RR(g, 13, 5, 1, 1, HI_SK[2]); RR(g, 16, 4, 1, 1, HI_SK[2]); RR(g, 18, 5, 1, 1, HI_SK[2]);
+  RR(g, 10, 8, 1, 7, HI_SK[4]); RR(g, 21, 8, 1, 7, HI_SK[4]); RR(g, 10, 13, 1, 3, HI_SK[5]); RR(g, 21, 13, 1, 3, HI_SK[5]);
+  RR(g, 12, 12, 2, 1, HI_CHEEK); RR(g, 18, 12, 2, 1, HI_CHEEK);
+  RR(g, 12, 8, 3, 1, HI_SK[2]); RR(g, 17, 8, 3, 1, HI_SK[2]);
+  RR(g, 13, 10, 2, 1, HI_SK[2]); RR(g, 17, 10, 2, 1, HI_SK[2]); RR(g, 13, 11, 2, 1, HI_EYE); RR(g, 17, 11, 2, 1, HI_EYE);
+  RR(g, 16, 11, 1, 2, HI_SK[3]); RR(g, 14, 13, 4, 1, HI_MOUTH);
+  RR(g, 11, 9, 2, 1, HI_SK[3]); RR(g, 13, 14, 6, 1, HI_SK[3]);             /* 年纹 */
+  RR(g, 14, 16, 4, 2, HI_SK[4]);
+  /* 念珠：右手垂串，乌木珠环、金穗 */
+  var bd = [[26,29],[28,30],[28,32],[27,34],[25,34],[24,32],[24,30],[25,28]];
+  for (var i = 0; i < bd.length; i++){ RR(g, bd[i][0], bd[i][1], 2, 2, BD[1]); RR(g, bd[i][0], bd[i][1], 1, 1, BD[4]); }
+  RR(g, 25, 35, 2, 3, HI_GOLD[4]); RR(g, 25, 35, 1, 2, HI_GOLD[6]);
+  RR(g, 24, 27, 4, 3, HI_SK[5]); RR(g, 24, 29, 4, 1, HI_SK[3]);
+  return c;
+}
+
+/* ---------- 龙女：龙角双髻、水色飘带，双手捧龙宫明珠 ---------- */
+function hiLongnv(){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#e88bb0'), TR = ramp8('#7fc4de'), AQ = ramp8('#bfe6f2');
+  RR(g, 3, 14, 3, 18, TR[2]); RR(g, 26, 14, 3, 18, TR[2]);                  /* 飘带（后层） */
+  RR(g, 3, 14, 1, 18, TR[5]); RR(g, 28, 14, 1, 18, TR[0]);
+  RR(g, 2, 24, 3, 2, TR[4]); RR(g, 27, 22, 3, 2, TR[3]);
+  hiRobe(g, RB, TR, { hem: 35 });
+  RR(g, 4, 35, 24, 1, TR[4]); RR(g, 6, 36, 4, 1, TR[3]); RR(g, 14, 36, 4, 1, TR[3]); RR(g, 22, 36, 4, 1, TR[3]); /* 水纹裙裾 */
+  RR(g, 10, 37, 5, 2, '#b45a7a'); RR(g, 18, 37, 5, 2, '#b45a7a'); RR(g, 10, 38, 5, 1, '#7a2c48'); RR(g, 18, 38, 5, 1, '#7a2c48');
+  hiFace(g, {});
+  hiHairTop(g, true);
+  /* 龙角：小角分叉，淡金三阶 */
+  RR(g, 8, 0, 2, 4, HI_GOLD[3]); RR(g, 8, 0, 1, 3, HI_GOLD[6]); RR(g, 10, 1, 2, 2, HI_GOLD[4]);
+  RR(g, 22, 0, 2, 4, HI_GOLD[3]); RR(g, 23, 0, 1, 3, HI_GOLD[6]); RR(g, 20, 1, 2, 2, HI_GOLD[4]);
+  RR(g, 6, 5, 2, 8, TR[4]); RR(g, 24, 5, 2, 8, TR[4]); RR(g, 6, 5, 1, 8, TR[6]);   /* 鬓边水绦 */
+  hiNecklace(g);
+  /* 明珠：双手捧持，水色三阶、白心、珠光四射 */
+  RR(g, 12, 28, 3, 3, HI_SK[5]); RR(g, 17, 28, 3, 3, HI_SK[5]);
+  RR(g, 13, 22, 6, 7, AQ[1]); RR(g, 14, 21, 4, 9, AQ[1]);
+  RR(g, 14, 22, 4, 6, AQ[4]); RR(g, 14, 22, 2, 3, AQ[7]); RR(g, 15, 23, 2, 2, '#ffffff');
+  RR(g, 18, 26, 1, 2, AQ[2]); RR(g, 15, 28, 2, 1, AQ[2]);
+  RR(g, 11, 20, 1, 1, AQ[6]); RR(g, 20, 20, 1, 1, AQ[6]); RR(g, 16, 19, 1, 1, '#ffffff'); RR(g, 10, 25, 1, 1, AQ[5]); RR(g, 21, 25, 1, 1, AQ[5]);
+  return c;
+}
+
+/* ---------- 大吉祥天女：金衣红缘、宝冠璎珞，双手托聚宝盆（金锭宝珠） ---------- */
+function hiJixiang(){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#e0aa30'), TR = ramp8('#c23b2a'), BW = ramp8('#8a6a1c');
+  hiRobe(g, RB, TR, {});
+  RR(g, 8, 30, 2, 2, TR[3]); RR(g, 14, 32, 2, 2, TR[3]); RR(g, 21, 30, 2, 2, TR[3]); RR(g, 11, 21, 1, 1, TR[4]); RR(g, 20, 22, 1, 1, TR[4]); /* 衣上宝纹 */
+  hiFace(g, {});
+  hiHairTop(g, true);
+  /* 高冠：金叶层叠、红宝正中、两侧凤翅 */
+  RR(g, 9, 0, 14, 3, HI_GOLD[1]); RR(g, 9, 0, 14, 1, HI_GOLD[6]); RR(g, 10, 1, 12, 1, HI_GOLD[4]);
+  RR(g, 7, 1, 2, 3, HI_GOLD[3]); RR(g, 23, 1, 2, 3, HI_GOLD[3]);
+  RR(g, 15, 0, 2, 2, '#c22e2e'); RR(g, 15, 0, 1, 1, '#f2c4d8');
+  RR(g, 12, 3, 2, 2, '#3d7ea6'); RR(g, 18, 3, 2, 2, '#4c8a3d');             /* 冠上嵌宝 */
+  hiNecklace(g);
+  RR(g, 15, 20, 2, 2, '#c22e2e'); RR(g, 11, 19, 1, 1, '#3d7ea6'); RR(g, 20, 19, 1, 1, '#4c8a3d');
+  /* 聚宝盆：铜盆三阶，盆中金锭与红宝 */
+  RR(g, 12, 25, 8, 2, HI_GOLD[5]); RR(g, 13, 24, 6, 1, HI_GOLD[6]); RR(g, 15, 23, 2, 2, '#c22e2e'); RR(g, 15, 23, 1, 1, '#f2c4d8');
+  RR(g, 11, 27, 10, 4, BW[1]); RR(g, 12, 27, 8, 3, BW[4]); RR(g, 12, 27, 2, 3, BW[6]); RR(g, 19, 28, 1, 2, BW[2]);
+  RR(g, 13, 31, 6, 1, BW[0]);
+  RR(g, 9, 28, 3, 3, HI_SK[5]); RR(g, 20, 28, 3, 3, HI_SK[5]); RR(g, 9, 30, 3, 1, HI_SK[3]); RR(g, 20, 30, 3, 1, HI_SK[3]);
+  return c;
+}
+
+/* ---------- 婆珊婆演底主夜神：长发及腰、月簪，靛蓝星纹袍，手提一盏灯 ---------- */
+function hiPoshan(){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#3a3a6e'), TR = ramp8('#b9a5e8');
+  RR(g, 7, 4, 4, 28, HI_HAIR[1]); RR(g, 21, 4, 4, 28, HI_HAIR[1]);          /* 长发后层及腰 */
+  RR(g, 7, 4, 1, 28, HI_HAIR[3]); RR(g, 24, 4, 1, 28, HI_HAIR[0]);
+  hiRobe(g, RB, TR, {});
+  var st = [[9,24],[13,28],[18,25],[22,29],[11,33],[17,32],[21,34],[15,22],[20,20],[10,19]];
+  for (var i = 0; i < st.length; i++){ RR(g, st[i][0], st[i][1], 1, 1, TR[6]); }
+  RR(g, 16, 27, 1, 1, '#fdf6e3'); RR(g, 12, 30, 1, 1, '#fdf6e3'); RR(g, 19, 31, 1, 1, TR[7]);
+  RR(g, 9, 6, 2, 20, HI_HAIR[2]); RR(g, 21, 6, 2, 20, HI_HAIR[1]); RR(g, 9, 6, 1, 20, HI_HAIR[4]); /* 前发垂颊 */
+  hiFace(g, { down: true });
+  RR(g, 10, 3, 12, 3, HI_HAIR[2]); RR(g, 11, 3, 4, 2, HI_HAIR[4]); RR(g, 19, 4, 2, 2, HI_HAIR[0]);
+  /* 月簪：银金弯月斜插髻侧 */
+  RR(g, 23, 0, 2, 2, HI_GOLD[6]); RR(g, 25, 1, 2, 3, HI_GOLD[5]); RR(g, 25, 4, 2, 2, HI_GOLD[6]); RR(g, 24, 2, 1, 2, HI_HAIR[1]);
+  /* 灯：破暗之灯，暖光三层、铜架 */
+  RR(g, 2, 21, 1, 4, '#5a4028');
+  RR(g, 0, 25, 5, 7, '#f2c14e'); RR(g, 1, 26, 3, 5, '#f7dc8a'); RR(g, 2, 27, 1, 3, '#fff3c4');
+  RR(g, 0, 25, 5, 1, '#8a6a1c'); RR(g, 0, 31, 5, 1, '#8a6a1c'); RR(g, 0, 25, 1, 7, '#8a6a1c'); RR(g, 4, 25, 1, 7, '#8a6a1c');
+  RR(g, 3, 29, 4, 3, HI_SK[5]); RR(g, 3, 31, 4, 1, HI_SK[3]);
+  return c;
+}
+
+/* ---------- 无厌足王：冕冠垂旒、灰须及胸，绛袍金缘、胸悬宝珠、手持金节 ---------- */
+function hiWuyan(){
+  var c = hiCv(), g = c.getContext('2d');
+  var RB = ramp8('#5e2f2f'), TR = HI_GOLD;
+  hiRobe(g, RB, TR, { noBelt: true });
+  RR(g, 5, 26, 22, 3, TR[1]); RR(g, 5, 26, 22, 1, TR[6]); RR(g, 5, 27, 22, 1, TR[4]);
+  RR(g, 14, 26, 4, 3, '#7fb6a8'); RR(g, 15, 27, 2, 1, '#d8efe8');          /* 玉带 */
+  hiFace(g, { beard: HI_GREY, stern: true });
+  RR(g, 12, 8, 3, 1, HI_GREY[2]); RR(g, 17, 8, 3, 1, HI_GREY[2]);          /* 灰眉 */
+  /* 胸前宝珠：金链红珠 */
+  RR(g, 13, 18, 1, 1, HI_GOLD[5]); RR(g, 18, 18, 1, 1, HI_GOLD[5]); RR(g, 14, 20, 1, 1, HI_GOLD[5]); RR(g, 17, 20, 1, 1, HI_GOLD[5]);
+  RR(g, 15, 21, 3, 3, '#c22e2e'); RR(g, 15, 21, 1, 1, '#f2c4d8'); RR(g, 14, 22, 5, 1, HI_GOLD[3]);
+  /* 冕：平天冠板、檐金线，前后垂旒（额侧两串，不掩眉眼） */
+  RR(g, 8, 1, 16, 2, '#2e2a20'); RR(g, 8, 1, 16, 1, HI_GOLD[5]); RR(g, 8, 2, 16, 1, '#4a4438');
+  RR(g, 9, 3, 2, 3, HI_GOLD[3]); RR(g, 21, 3, 2, 3, HI_GOLD[3]);
+  RR(g, 10, 3, 1, 6, HI_GOLD[4]); RR(g, 10, 5, 1, 1, '#2e2a20'); RR(g, 10, 7, 1, 1, '#2e2a20');
+  RR(g, 21, 3, 1, 6, HI_GOLD[4]); RR(g, 21, 5, 1, 1, '#2e2a20'); RR(g, 21, 7, 1, 1, '#2e2a20');
+  RR(g, 10, 4, 12, 2, HI_HAIR[1]); RR(g, 11, 4, 3, 1, HI_GREY[3]); RR(g, 18, 4, 3, 1, HI_GREY[3]); /* 鬓发灰白 */
+  /* 金节（画面左竖持）：金节三段、节环、棕杆 */
+  RR(g, 1, 10, 3, 3, HI_GOLD[3]); RR(g, 1, 10, 1, 3, HI_GOLD[6]); RR(g, 2, 8, 1, 2, HI_GOLD[5]);
+  RR(g, 1, 14, 3, 1, HI_GOLD[2]); RR(g, 1, 18, 3, 1, HI_GOLD[2]);
+  RR(g, 2, 13, 1, 20, '#5a4028'); RR(g, 2, 16, 1, 1, '#33231a'); RR(g, 2, 22, 1, 1, '#33231a'); RR(g, 2, 28, 1, 1, '#33231a');
+  RR(g, 3, 24, 4, 3, HI_SK[5]); RR(g, 3, 26, 4, 1, HI_SK[3]);
+  return c;
+}
+
+/* 注：上方 32×40 高清行走图绘制函数已停用（行走图退回原版小图），仅保留其调色工具供对话立绘使用 */
+/* 行走图用原版小图（善财 SPR 与诸参 npcSprite 皆为原始版本），高清像素工艺只用于下方对话立绘 */
+
+/* ================================================================
+   对话立绘（仙剑式）：与主角团十人对话时，对话框左侧出大幅半身像
+   （画布 96×112，与人物图同一套像素工艺放大重绘：八阶明暗、
+   无纯黑描边）。造型服饰配色以封面为准，与行走图同源同色。
+   名单外人物无立绘，对话框维持原样。
+   ================================================================ */
+function pCv(){ var c = document.createElement('canvas'); c.width = 96; c.height = 112; return c; }
+function P(g, x, y, w, h, col){ g.fillStyle = col; g.fillRect(x, y, w, h); }
+var PSK = HI_SK, PHAIR = HI_HAIR, PGOLD = HI_GOLD, PGREY = HI_GREY, PLEAF = HI_LEAF;
+var PEYE = HI_EYE, PMOUTH = HI_MOUTH, PCHEEK = '#e59a6b';
+/* 面部：左亮右影、腮红、眉眼鼻口；o.down 垂目 / o.smile 笑眼 / o.stern 威颜 / o.old 年纹 */
+function pFace(g, o){
+  o = o || {};
+  P(g, 33, 20, 30, 5, PSK[5]); P(g, 30, 25, 36, 31, PSK[5]);
+  P(g, 33, 56, 30, 4, PSK[5]); P(g, 38, 60, 20, 3, PSK[5]); P(g, 43, 63, 10, 2, PSK[4]);
+  P(g, 32, 25, 9, 28, PSK[6]); P(g, 33, 26, 3, 18, PSK[7]); P(g, 35, 21, 12, 2, PSK[6]);
+  P(g, 59, 25, 7, 31, PSK[3]); P(g, 64, 29, 2, 22, PSK[2]); P(g, 40, 60, 16, 1, PSK[3]);
+  P(g, 27, 38, 3, 11, PSK[4]); P(g, 66, 38, 3, 11, PSK[3]);
+  P(g, 28, 41, 1, 5, PSK[2]); P(g, 67, 41, 1, 5, PSK[2]);
+  P(g, 33, 50, 5, 2, PCHEEK); P(g, 58, 50, 5, 2, PCHEEK);
+  if (o.stern){ P(g, 35, 34, 9, 2, PHAIR[1]); P(g, 35, 36, 2, 2, PHAIR[1]); P(g, 52, 34, 9, 2, PHAIR[1]); P(g, 59, 36, 2, 2, PHAIR[1]); }
+  else { P(g, 35, 35, 9, 2, PHAIR[1]); P(g, 52, 35, 9, 2, PHAIR[1]); }
+  if (o.smile){
+    P(g, 36, 42, 8, 2, PEYE); P(g, 36, 40, 2, 2, PEYE); P(g, 42, 40, 2, 2, PEYE);
+    P(g, 53, 42, 8, 2, PEYE); P(g, 53, 40, 2, 2, PEYE); P(g, 59, 40, 2, 2, PEYE);
+  } else if (o.down){
+    P(g, 36, 41, 8, 2, PSK[2]); P(g, 53, 41, 8, 2, PSK[2]);
+    P(g, 37, 43, 6, 2, PEYE); P(g, 54, 43, 6, 2, PEYE);
+  } else {
+    P(g, 36, 40, 8, 7, '#fdf6e3'); P(g, 53, 40, 8, 7, '#fdf6e3');
+    P(g, 38, 41, 4, 5, PEYE); P(g, 55, 41, 4, 5, PEYE);
+    P(g, 38, 41, 2, 2, '#ffffff'); P(g, 55, 41, 2, 2, '#ffffff');
+    P(g, 36, 40, 8, 1, PSK[2]); P(g, 53, 40, 8, 1, PSK[2]);
+  }
+  P(g, 47, 47, 2, 6, PSK[3]); P(g, 45, 53, 5, 1, PSK[3]);
+  if (o.smile){ P(g, 42, 56, 12, 2, PMOUTH); P(g, 43, 58, 10, 1, PMOUTH); P(g, 41, 54, 2, 2, PMOUTH); P(g, 53, 54, 2, 2, PMOUTH); }
+  else P(g, 43, 57, 10, 2, PMOUTH);
+  if (o.old){ P(g, 31, 44, 3, 1, PSK[3]); P(g, 62, 44, 3, 1, PSK[3]); P(g, 40, 61, 16, 1, PSK[3]); }
+}
+/* 袍身半身：肩斜摆阔、左亮右暗、衣褶、交领饰缘、下摆缘 */
+function pRobe(g, RB, TR, o){
+  o = o || {};
+  P(g, 42, 62, 12, 9, PSK[4]); P(g, 42, 62, 5, 9, PSK[5]);
+  P(g, 18, 72, 60, 6, RB[1]); P(g, 10, 78, 76, 34, RB[1]); P(g, 4, 88, 88, 24, RB[1]);
+  P(g, 20, 73, 56, 5, RB[5]); P(g, 13, 78, 70, 34, RB[5]); P(g, 7, 88, 82, 24, RB[4]);
+  P(g, 22, 74, 9, 38, RB[6]); P(g, 23, 76, 3, 34, RB[7]);
+  P(g, 63, 74, 11, 38, RB[3]); P(g, 76, 84, 9, 28, RB[2]); P(g, 86, 92, 4, 20, RB[1]);
+  P(g, 38, 82, 1, 26, RB[3]); P(g, 58, 80, 1, 28, RB[2]); P(g, 30, 92, 1, 18, RB[6]); P(g, 68, 94, 1, 16, RB[3]);
+  P(g, 5, 84, 8, 28, RB[2]); P(g, 83, 84, 8, 28, RB[2]);
+  if (!o.openChest){
+    P(g, 37, 70, 6, 15, TR[1]); P(g, 53, 70, 6, 15, TR[1]);
+    P(g, 39, 71, 3, 11, TR[5]); P(g, 54, 71, 3, 11, TR[4]);
+    P(g, 44, 83, 8, 4, TR[3]); P(g, 46, 83, 4, 2, TR[6]);
+  }
+  P(g, 6, 108, 84, 4, TR[2]); P(g, 6, 108, 84, 1, TR[5]);
+}
+/* 璎珞：胸前金珠弧线与坠饰 */
+function pNecklace(g){
+  var pts = [[31,80],[34,84],[37,87],[41,89],[45,90],[50,90],[54,89],[58,87],[61,84],[64,80]];
+  for (var i = 0; i < pts.length; i++) P(g, pts[i][0], pts[i][1], 2, 2, PGOLD[5]);
+  P(g, 46, 91, 4, 5, PGOLD[4]); P(g, 46, 91, 2, 2, PGOLD[7]); P(g, 47, 96, 2, 3, PGOLD[3]);
+}
+/* 宝冠：金带五叶、正中宝珠 */
+function pCrown(g, jewel){
+  P(g, 27, 13, 42, 7, PGOLD[1]); P(g, 27, 13, 42, 2, PGOLD[6]); P(g, 27, 16, 42, 2, PGOLD[4]); P(g, 27, 19, 42, 1, PGOLD[0]);
+  P(g, 28, 6, 6, 7, PGOLD[3]); P(g, 36, 4, 7, 9, PGOLD[4]); P(g, 45, 2, 6, 11, PGOLD[4]); P(g, 53, 4, 7, 9, PGOLD[4]); P(g, 62, 6, 6, 7, PGOLD[3]);
+  P(g, 46, 3, 4, 3, PGOLD[7]); P(g, 37, 5, 2, 2, PGOLD[6]); P(g, 56, 5, 2, 2, PGOLD[6]);
+  P(g, 45, 13, 6, 5, jewel || '#c22e2e'); P(g, 45, 13, 2, 2, '#f2c4d8');
+  P(g, 29, 20, 38, 2, PHAIR[2]);
+}
+/* 女髻：发顶覆额、中央小髻 */
+function pHairF(g){
+  P(g, 29, 15, 38, 8, PHAIR[2]); P(g, 31, 13, 34, 3, PHAIR[2]); P(g, 32, 14, 10, 5, PHAIR[4]); P(g, 60, 16, 5, 6, PHAIR[0]);
+  P(g, 43, 6, 10, 8, PHAIR[2]); P(g, 44, 5, 8, 2, PHAIR[3]); P(g, 45, 6, 3, 4, PHAIR[4]);
+  P(g, 43, 12, 10, 2, PGOLD[4]);
+}
+/* 须：颊须与长髯，B 为调色 */
+function pBeard(g, B, long){
+  P(g, 30, 48, 4, 16, B[4]); P(g, 62, 48, 4, 16, B[4]);
+  P(g, 34, 58, 28, 6, B[4]); P(g, 36, 64, 24, long ? 16 : 8, B[4]); P(g, 40, long ? 80 : 72, 16, 6, B[3]); P(g, 44, long ? 86 : 76, 8, 4, B[3]);
+  P(g, 39, 62, 2, long ? 20 : 10, B[2]); P(g, 55, 62, 2, long ? 20 : 10, B[6]); P(g, 47, 66, 2, long ? 16 : 8, B[2]);
+  P(g, 36, 54, 6, 2, B[3]); P(g, 54, 54, 6, 2, B[3]);
+  P(g, 43, 56, 10, 2, PMOUTH);
+}
+
+/* ---------- 善财：双髻红绦、红衣金缘、双手合十、额间朱点 ---------- */
+function ptShancai(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#c23b2a'), TR = ramp8('#e8912d'), RD = ramp8('#d94f30');
+  pRobe(g, RB, TR, {});
+  P(g, 23, 18, 3, 34, RD[4]); P(g, 70, 18, 3, 34, RD[4]); P(g, 23, 18, 1, 34, RD[6]); P(g, 72, 18, 1, 34, RD[2]);
+  pFace(g, {});
+  P(g, 12, 4, 17, 17, PHAIR[2]); P(g, 67, 4, 17, 17, PHAIR[2]);
+  P(g, 14, 6, 6, 6, PHAIR[4]); P(g, 69, 6, 6, 6, PHAIR[4]); P(g, 24, 8, 4, 10, PHAIR[0]); P(g, 68, 8, 4, 10, PHAIR[0]);
+  P(g, 12, 18, 17, 3, PGOLD[4]); P(g, 67, 18, 17, 3, PGOLD[4]); P(g, 12, 18, 17, 1, PGOLD[6]);
+  P(g, 29, 14, 38, 9, PHAIR[2]); P(g, 31, 13, 12, 4, PHAIR[4]); P(g, 60, 15, 5, 7, PHAIR[0]);
+  P(g, 47, 26, 2, 3, '#c22e2e');
+  /* 合十：双掌当胸相合，指尖向上，袖口金缘在两侧 */
+  P(g, 34, 92, 9, 14, RB[2]); P(g, 53, 92, 9, 14, RB[2]); P(g, 34, 92, 9, 2, TR[5]); P(g, 53, 92, 9, 2, TR[5]);
+  P(g, 42, 84, 5, 24, PSK[5]); P(g, 49, 84, 5, 24, PSK[5]);
+  P(g, 42, 84, 5, 3, PSK[6]); P(g, 49, 84, 5, 3, PSK[6]); P(g, 45, 90, 1, 16, PSK[3]); P(g, 50, 90, 1, 16, PSK[2]);
+  P(g, 47, 82, 2, 4, PSK[6]);
+  return c;
+}
+/* ---------- 文殊：蓝袍金冠黑须，右火焰剑、左莲上经函 ---------- */
+function ptWen(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#3d6ea5'), TR = PGOLD, ST = ramp8('#b9c9d6'), BK = ramp8('#2c4a7a');
+  pRobe(g, RB, TR, {});
+  pNecklace(g);
+  P(g, 26, 20, 4, 26, PHAIR[2]); P(g, 66, 20, 4, 26, PHAIR[1]);
+  pFace(g, { stern: true });
+  pBeard(g, PHAIR, false);
+  pCrown(g, '#3d6ea5');
+  /* 火焰剑（画面左竖持）：焰尖三色、钢锋三阶、金镡棕柄，手握柄上 */
+  P(g, 7, 2, 2, 8, '#e8912d'); P(g, 5, 8, 2, 10, '#c23b2a'); P(g, 9, 6, 2, 12, '#e8b93e'); P(g, 6, 14, 4, 8, '#e8912d'); P(g, 7, 10, 2, 8, '#f2dd96');
+  P(g, 5, 22, 6, 46, ST[1]); P(g, 5, 22, 2, 46, ST[6]); P(g, 7, 22, 2, 46, ST[4]); P(g, 9, 22, 2, 46, ST[2]);
+  P(g, 3, 68, 10, 3, PGOLD[3]); P(g, 3, 68, 10, 1, PGOLD[6]);
+  P(g, 6, 71, 4, 16, '#5a4028'); P(g, 6, 75, 4, 2, '#33231a'); P(g, 6, 81, 4, 2, '#33231a');
+  P(g, 4, 78, 9, 7, PSK[5]); P(g, 4, 83, 9, 2, PSK[3]);
+  /* 莲上经函（画面右）：绿莲托、蓝函金纹，手托函底 */
+  P(g, 76, 84, 16, 3, PLEAF[2]); P(g, 78, 82, 12, 2, PLEAF[5]); P(g, 74, 86, 20, 2, PLEAF[3]);
+  P(g, 77, 56, 14, 26, BK[1]); P(g, 78, 57, 12, 24, BK[4]); P(g, 78, 57, 3, 24, BK[6]);
+  P(g, 77, 56, 14, 2, PGOLD[5]); P(g, 77, 80, 14, 2, PGOLD[3]);
+  P(g, 83, 64, 2, 2, PGOLD[5]); P(g, 81, 66, 6, 2, PGOLD[5]); P(g, 83, 68, 2, 2, PGOLD[6]); P(g, 79, 66, 2, 2, PGOLD[4]); P(g, 87, 66, 2, 2, PGOLD[4]);
+  P(g, 78, 88, 11, 6, PSK[5]); P(g, 78, 92, 11, 2, PSK[3]);
+  return c;
+}
+/* ---------- 观自在：白衣垂帔、垂目，怀抱净瓶、瓶口杨柳 ---------- */
+function ptGuan(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#ddd6ea'), TR = PGOLD, VEIL = ramp8('#e9e6f2'), VS = ramp8('#cfd8d2');
+  P(g, 16, 12, 10, 92, VEIL[2]); P(g, 70, 12, 10, 92, VEIL[2]);
+  P(g, 16, 12, 3, 92, VEIL[4]); P(g, 77, 12, 3, 92, VEIL[0]);
+  pRobe(g, RB, TR, {});
+  P(g, 14, 76, 9, 36, VEIL[3]); P(g, 73, 76, 9, 36, VEIL[1]); P(g, 14, 76, 2, 36, VEIL[5]); P(g, 80, 76, 2, 36, VEIL[0]);
+  pNecklace(g);
+  pFace(g, { down: true });
+  pHairF(g);
+  P(g, 40, 0, 16, 7, PGOLD[3]); P(g, 40, 0, 16, 2, PGOLD[6]); P(g, 46, 1, 4, 4, '#c22e2e'); P(g, 46, 1, 2, 2, '#f2c4d8');
+  /* 杨柳：自瓶口向左上斜出，叶点疏朗 */
+  P(g, 45, 62, 2, 22, PLEAF[3]); P(g, 40, 54, 2, 10, PLEAF[3]); P(g, 34, 46, 2, 9, PLEAF[3]);
+  P(g, 36, 52, 4, 2, PLEAF[5]); P(g, 30, 44, 4, 2, PLEAF[5]); P(g, 42, 60, 4, 2, PLEAF[4]); P(g, 28, 50, 4, 2, PLEAF[4]); P(g, 38, 64, 4, 2, PLEAF[6]);
+  /* 净瓶：瓷白三阶，细颈丰腹，双手托抱 */
+  P(g, 44, 82, 8, 6, VS[1]); P(g, 44, 82, 2, 6, VS[6]); P(g, 50, 82, 2, 6, VS[2]);
+  P(g, 38, 88, 20, 20, VS[1]); P(g, 40, 89, 16, 18, VS[5]); P(g, 40, 89, 5, 16, VS[7]); P(g, 52, 91, 3, 15, VS[2]); P(g, 41, 106, 14, 2, VS[2]);
+  P(g, 33, 94, 6, 8, PSK[5]); P(g, 57, 94, 6, 8, PSK[5]); P(g, 33, 100, 6, 2, PSK[3]); P(g, 57, 100, 6, 2, PSK[3]);
+  return c;
+}
+/* ---------- 普贤：紫袍金冠，手持莲华 ---------- */
+function ptPuxian(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#7a4a8e'), TR = PGOLD, PK = ramp8('#e88bb0');
+  pRobe(g, RB, TR, {});
+  pNecklace(g);
+  P(g, 26, 20, 4, 24, PHAIR[2]); P(g, 66, 20, 4, 24, PHAIR[1]);
+  pFace(g, {});
+  pCrown(g, '#7a4a8e');
+  /* 莲华（画面右举起）：绿茎斜上、粉瓣三层、金心 */
+  P(g, 80, 62, 2, 30, PLEAF[3]); P(g, 77, 74, 2, 18, PLEAF[4]);
+  P(g, 68, 34, 8, 16, PK[2]); P(g, 88, 34, 8, 16, PK[2]);
+  P(g, 71, 30, 22, 20, PK[3]); P(g, 74, 30, 16, 18, PK[5]); P(g, 78, 28, 8, 18, PK[6]); P(g, 81, 30, 2, 12, PK[7]);
+  P(g, 78, 40, 8, 4, PGOLD[5]); P(g, 80, 38, 3, 3, PGOLD[7]);
+  P(g, 70, 50, 24, 3, PLEAF[2]); P(g, 75, 50, 14, 2, PLEAF[5]);
+  P(g, 76, 88, 10, 7, PSK[5]); P(g, 76, 93, 10, 2, PSK[3]);
+  return c;
+}
+/* ---------- 弥勒：红袍敞怀袒腹、含笑，念珠斜挂、肩负布袋 ---------- */
+function ptMile(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#c8402a'), TR = PGOLD, BD = ramp8('#5a3a22'), SK2 = ramp8('#8a6a3e');
+  P(g, 2, 84, 13, 28, SK2[1]); P(g, 3, 86, 10, 24, SK2[4]); P(g, 3, 86, 3, 24, SK2[6]); P(g, 5, 80, 6, 5, SK2[2]);
+  pRobe(g, RB, TR, { openChest: true });
+  /* 袒腹：腹圆三阶、脐点，袍襟两侧垂下 */
+  P(g, 33, 76, 30, 36, PSK[2]); P(g, 35, 77, 26, 34, PSK[5]); P(g, 37, 79, 9, 28, PSK[6]); P(g, 37, 79, 3, 18, PSK[7]);
+  P(g, 56, 80, 5, 28, PSK[3]); P(g, 46, 95, 3, 2, PSK[2]);
+  P(g, 27, 72, 7, 40, RB[2]); P(g, 62, 72, 7, 40, RB[2]); P(g, 28, 74, 2, 36, RB[6]); P(g, 66, 74, 2, 36, RB[3]);
+  /* 念珠：乌木珠串斜挂腹前 */
+  var bd = [[34,80],[37,85],[40,90],[44,94],[49,96],[54,94],[57,90],[59,85],[60,81]];
+  for (var i = 0; i < bd.length; i++){ P(g, bd[i][0], bd[i][1], 3, 3, BD[2]); P(g, bd[i][0], bd[i][1], 1, 1, BD[5]); }
+  pFace(g, { smile: true });
+  P(g, 29, 14, 38, 9, PHAIR[2]); P(g, 31, 13, 12, 4, PHAIR[4]); P(g, 60, 15, 5, 7, PHAIR[0]);
+  P(g, 42, 4, 12, 9, PHAIR[2]); P(g, 43, 3, 10, 3, PHAIR[3]);
+  P(g, 41, 11, 14, 3, PGOLD[3]); P(g, 41, 11, 14, 1, PGOLD[6]); P(g, 46, 12, 4, 2, '#c8402a');
+  return c;
+}
+/* ---------- 龙树：剃发戒疤、朱红田相袈裟，手持念珠 ---------- */
+function ptLongshu(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#7a2e35'), TR = PGOLD, BD = ramp8('#4a2c16');
+  pRobe(g, RB, TR, {});
+  var gx, gy;
+  for (gx = 24; gx <= 68; gx += 11){ P(g, gx, 80, 1, 30, RB[1]); }
+  for (gy = 88; gy <= 104; gy += 8){ P(g, 10, gy, 76, 1, RB[1]); }
+  P(g, 17, 78, 2, 32, TR[3]); P(g, 77, 78, 2, 32, TR[2]);
+  /* 长耳垂 */
+  P(g, 26, 38, 4, 20, PSK[4]); P(g, 66, 38, 4, 20, PSK[3]); P(g, 27, 52, 2, 6, PSK[5]); P(g, 67, 52, 2, 6, PSK[4]);
+  pFace(g, { down: true, old: true });
+  /* 剃发头皮：三阶弧顶、戒疤三点 */
+  P(g, 33, 12, 30, 9, PSK[4]); P(g, 30, 16, 36, 6, PSK[4]); P(g, 34, 13, 12, 5, PSK[6]); P(g, 58, 15, 6, 6, PSK[3]);
+  P(g, 38, 14, 2, 2, PSK[2]); P(g, 47, 12, 2, 2, PSK[2]); P(g, 55, 14, 2, 2, PSK[2]);
+  P(g, 35, 34, 9, 2, PSK[2]); P(g, 52, 34, 9, 2, PSK[2]);
+  /* 念珠：右手垂串，乌木珠环、金穗 */
+  var bd = [[79,90],[83,92],[84,96],[82,100],[78,101],[75,98],[75,94],[77,91]];
+  for (var i = 0; i < bd.length; i++){ P(g, bd[i][0], bd[i][1], 3, 3, BD[1]); P(g, bd[i][0], bd[i][1], 1, 1, BD[4]); }
+  P(g, 77, 102, 3, 6, PGOLD[4]); P(g, 77, 102, 1, 4, PGOLD[6]);
+  P(g, 74, 84, 10, 7, PSK[5]); P(g, 74, 89, 10, 2, PSK[3]);
+  return c;
+}
+/* ---------- 龙女：龙角双鬟、水色飘带，双手捧明珠 ---------- */
+function ptLongnv(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#e88bb0'), TR = ramp8('#7fc4de'), AQ = ramp8('#bfe6f2');
+  P(g, 6, 40, 7, 66, TR[2]); P(g, 83, 40, 7, 66, TR[2]); P(g, 6, 40, 2, 66, TR[5]); P(g, 88, 40, 2, 66, TR[0]);
+  pRobe(g, RB, TR, {});
+  pNecklace(g);
+  pFace(g, {});
+  P(g, 13, 5, 16, 16, PHAIR[2]); P(g, 67, 5, 16, 16, PHAIR[2]);
+  P(g, 15, 7, 5, 5, PHAIR[4]); P(g, 69, 7, 5, 5, PHAIR[4]);
+  P(g, 13, 18, 16, 3, TR[4]); P(g, 67, 18, 16, 3, TR[4]); P(g, 13, 18, 16, 1, TR[6]);
+  /* 龙角：小角分叉，淡金三阶 */
+  P(g, 17, 0, 4, 6, PGOLD[3]); P(g, 17, 0, 2, 4, PGOLD[6]); P(g, 21, 1, 4, 3, PGOLD[4]);
+  P(g, 75, 0, 4, 6, PGOLD[3]); P(g, 77, 0, 2, 4, PGOLD[6]); P(g, 71, 1, 4, 3, PGOLD[4]);
+  P(g, 29, 14, 38, 9, PHAIR[2]); P(g, 31, 13, 12, 4, PHAIR[4]); P(g, 60, 15, 5, 7, PHAIR[0]);
+  P(g, 24, 22, 3, 26, TR[4]); P(g, 69, 22, 3, 26, TR[4]); P(g, 24, 22, 1, 26, TR[6]);
+  /* 明珠：双手捧持，水色三阶、白心、珠光四点 */
+  P(g, 36, 92, 8, 9, PSK[5]); P(g, 52, 92, 8, 9, PSK[5]); P(g, 36, 99, 8, 2, PSK[3]); P(g, 52, 99, 8, 2, PSK[3]);
+  P(g, 39, 80, 18, 18, AQ[1]); P(g, 41, 78, 14, 22, AQ[1]);
+  P(g, 41, 80, 14, 16, AQ[4]); P(g, 42, 81, 6, 8, AQ[7]); P(g, 43, 82, 4, 4, '#ffffff');
+  P(g, 53, 92, 3, 5, AQ[2]); P(g, 43, 97, 10, 2, AQ[2]);
+  P(g, 35, 76, 2, 2, AQ[6]); P(g, 59, 76, 2, 2, AQ[6]); P(g, 47, 72, 2, 2, '#ffffff'); P(g, 31, 88, 2, 2, AQ[5]); P(g, 63, 88, 2, 2, AQ[5]);
+  return c;
+}
+/* ---------- 大吉祥天女：金衣红缘、高冠璎珞，双手托聚宝盆 ---------- */
+function ptJixiang(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#e0aa30'), TR = ramp8('#c23b2a'), BW = ramp8('#8a6a1c');
+  pRobe(g, RB, TR, {});
+  P(g, 20, 92, 3, 3, TR[3]); P(g, 34, 100, 3, 3, TR[3]); P(g, 62, 94, 3, 3, TR[3]); P(g, 26, 82, 2, 2, TR[4]); P(g, 68, 84, 2, 2, TR[4]);
+  pNecklace(g);
+  P(g, 46, 91, 4, 5, '#c22e2e'); P(g, 46, 91, 2, 2, '#f2c4d8'); P(g, 33, 82, 2, 2, '#3d7ea6'); P(g, 59, 82, 2, 2, '#4c8a3d');
+  pFace(g, {});
+  pHairF(g);
+  /* 高冠：金叶层叠、红宝正中、两侧凤翅、嵌宝 */
+  P(g, 24, 2, 48, 6, PGOLD[1]); P(g, 24, 2, 48, 2, PGOLD[6]); P(g, 26, 4, 44, 2, PGOLD[4]);
+  P(g, 18, 4, 6, 8, PGOLD[3]); P(g, 72, 4, 6, 8, PGOLD[3]); P(g, 19, 5, 2, 4, PGOLD[6]); P(g, 75, 5, 2, 4, PGOLD[6]);
+  P(g, 45, 2, 6, 5, '#c22e2e'); P(g, 45, 2, 2, 2, '#f2c4d8');
+  P(g, 33, 4, 4, 3, '#3d7ea6'); P(g, 59, 4, 4, 3, '#4c8a3d');
+  P(g, 28, 9, 40, 3, PGOLD[2]); P(g, 28, 9, 40, 1, PGOLD[5]);
+  /* 聚宝盆：铜盆三阶，盆中金锭与红宝，双手托侧 */
+  P(g, 38, 92, 20, 4, PGOLD[5]); P(g, 40, 90, 16, 2, PGOLD[6]); P(g, 46, 86, 5, 5, '#c22e2e'); P(g, 46, 86, 2, 2, '#f2c4d8');
+  P(g, 34, 97, 28, 11, BW[1]); P(g, 36, 97, 24, 9, BW[4]); P(g, 36, 97, 6, 9, BW[6]); P(g, 56, 99, 3, 7, BW[2]);
+  P(g, 38, 108, 20, 2, BW[0]);
+  P(g, 28, 98, 7, 8, PSK[5]); P(g, 61, 98, 7, 8, PSK[5]); P(g, 28, 104, 7, 2, PSK[3]); P(g, 61, 104, 7, 2, PSK[3]);
+  return c;
+}
+/* ---------- 婆珊婆演底主夜神：长发及腰、月簪，靛蓝星纹袍，手提破暗灯 ---------- */
+function ptPoshan(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#3a3a6e'), TR = ramp8('#b9a5e8');
+  P(g, 14, 8, 68, 104, PHAIR[1]); P(g, 14, 8, 6, 104, PHAIR[3]); P(g, 76, 8, 6, 104, PHAIR[0]);
+  pRobe(g, RB, TR, {});
+  var st = [[22,86],[32,96],[58,90],[70,98],[26,104],[48,100],[66,84],[38,106],[74,92],[18,96]];
+  for (var i = 0; i < st.length; i++) P(g, st[i][0], st[i][1], 2, 2, TR[6]);
+  P(g, 44, 92, 2, 2, '#fdf6e3'); P(g, 28, 90, 2, 2, '#fdf6e3'); P(g, 62, 102, 2, 2, TR[7]);
+  pFace(g, { down: true });
+  P(g, 22, 16, 6, 62, PHAIR[2]); P(g, 68, 16, 6, 62, PHAIR[1]); P(g, 22, 16, 2, 62, PHAIR[4]); P(g, 72, 16, 2, 62, PHAIR[0]);
+  P(g, 29, 13, 38, 8, PHAIR[2]); P(g, 31, 12, 12, 4, PHAIR[4]); P(g, 60, 14, 5, 6, PHAIR[0]);
+  /* 月簪：银金弯月斜插髻右 */
+  P(g, 71, 4, 3, 3, PGOLD[6]); P(g, 75, 6, 3, 6, PGOLD[5]); P(g, 75, 13, 3, 3, PGOLD[6]); P(g, 73, 8, 2, 4, PHAIR[1]);
+  /* 灯：破暗之灯，暖光三层、铜架，垂在左手边 */
+  P(g, 8, 66, 2, 12, '#5a4028');
+  P(g, 3, 78, 12, 26, '#f2c14e'); P(g, 5, 80, 8, 22, '#f7dc8a'); P(g, 8, 83, 3, 16, '#fff3c4');
+  P(g, 3, 78, 12, 2, '#8a6a1c'); P(g, 3, 102, 12, 2, '#8a6a1c'); P(g, 3, 78, 2, 26, '#8a6a1c'); P(g, 13, 78, 2, 26, '#8a6a1c');
+  P(g, 12, 70, 8, 7, PSK[5]); P(g, 12, 75, 8, 2, PSK[3]);
+  return c;
+}
+/* ---------- 无厌足王：冕冠垂旒、灰须及胸，绛袍金缘、胸悬宝珠、手持金节 ---------- */
+function ptWuyan(){
+  var c = pCv(), g = c.getContext('2d');
+  var RB = ramp8('#5e2f2f'), TR = PGOLD;
+  pRobe(g, RB, TR, {});
+  pFace(g, { stern: true, old: true });
+  P(g, 35, 34, 9, 2, PGREY[2]); P(g, 52, 34, 9, 2, PGREY[2]);
+  pBeard(g, PGREY, true);
+  /* 胸前宝珠：悬于髯前，金环红珠 */
+  P(g, 44, 82, 8, 8, '#c22e2e'); P(g, 44, 82, 3, 3, '#f2c4d8'); P(g, 42, 84, 12, 2, PGOLD[3]);
+  /* 鬓发灰白 */
+  P(g, 28, 18, 4, 14, PGREY[3]); P(g, 64, 18, 4, 14, PGREY[3]);
+  /* 冕：平天冠板金线，前后垂旒在面侧（不掩眉眼） */
+  P(g, 22, 5, 52, 5, '#2e2a20'); P(g, 22, 5, 52, 2, PGOLD[5]); P(g, 22, 8, 52, 2, '#4a4438');
+  P(g, 27, 10, 4, 5, PGOLD[3]); P(g, 65, 10, 4, 5, PGOLD[3]);
+  var by;
+  for (by = 0; by < 5; by++){ P(g, 25, 13 + by * 6, 3, 3, PGOLD[4]); P(g, 68, 13 + by * 6, 3, 3, PGOLD[4]); }
+  P(g, 25, 16, 3, 1, '#2e2a20'); P(g, 68, 16, 3, 1, '#2e2a20'); P(g, 25, 28, 3, 1, '#2e2a20'); P(g, 68, 28, 3, 1, '#2e2a20');
+  /* 金节（画面左竖持）：金节三段、棕杆 */
+  P(g, 3, 34, 6, 8, PGOLD[3]); P(g, 3, 34, 2, 8, PGOLD[6]); P(g, 4, 30, 3, 4, PGOLD[5]);
+  P(g, 3, 46, 6, 2, PGOLD[2]); P(g, 3, 58, 6, 2, PGOLD[2]);
+  P(g, 5, 42, 2, 62, '#5a4028'); P(g, 5, 52, 2, 2, '#33231a'); P(g, 5, 70, 2, 2, '#33231a'); P(g, 5, 88, 2, 2, '#33231a');
+  P(g, 7, 72, 9, 7, PSK[5]); P(g, 7, 77, 9, 2, PSK[3]);
+  return c;
+}
+/* 说话人 → 立绘（按对话姓名查；名单外无立绘） */
+var PORTRAITS = {
+  '善财': ptShancai(), '文殊菩萨': ptWen(), '观自在菩萨': ptGuan(), '普贤菩萨': ptPuxian(),
+  '弥勒菩萨': ptMile(), '龙树菩萨': ptLongshu(), '龙女': ptLongnv(), '大吉祥天女': ptJixiang(),
+  '婆珊婆演底主夜神': ptPoshan(), '无厌足王': ptWuyan()
+};
 
 /* ---------- creatures ---------- */
 var WISP_A = [
@@ -3206,6 +4089,7 @@ TEACHERS.forEach(function(t, i){
   }
   delete t.line;
 });
+/* 主角团行走图与诸参同例，用 npcSprite 原版小图 */
 
 /* ---------- villagers & ambient ---------- */
 var VILLAGERS = [
@@ -3948,7 +4832,7 @@ function storyTalk(n){
 var dlcStage = 0, soulsMet = {}, soulsGone = false;
 var sail = null, boatAt = null;
 var LONGSHU_SPR = npcSprite('monk', '#7a2e35', '#e8b93e');
-var DRAGON_GIRL_SPR = npcSprite('goddess', '#e88bb0', '#bfe0f2');
+var DRAGON_GIRL_SPR = npcSprite('girl', '#e88bb0', '#7fc4de');
 var FRIEND_SOULS = [
   { id:'bo', name:'亡友 · 伯玉', x:38, y:24,
     lines:[ L('亡友 · 伯玉','（一缕淡影立在旧宫基的断墙边，望着东海方向。听见脚步，他转过头，神情竟是安闲的）咦，还有活人记得这地方？'),
@@ -4196,13 +5080,103 @@ function pickAfflType(night){
   return AFFL_TYPES[AFFL_TYPES.length - 1];
 }
 
-/* ---------- wisps（游魄，栖于定点，皆在野外，远离城镇与善知识驻地） ---------- */
-var WISP_SPOTS = [ [38,72],[38,88],[56,84],[46,16],[38,9],[110,18],[98,38],[63,63],[102,62],[36,66] ];
+/* ================================================================
+   随机刷怪（定版：随机刷新，绝不在固定地点重复刷）
+   - 取消一切固定刷怪点：怪物在野外随机选点生成，每次位置随机；
+     选点只落在草地、花草地、金草地、林地、荒地等地表，避开水面、
+     建筑、道路（土路）、沙滩与桥，避开城镇/寺庙/民居安全半径与
+     善知识驻地核心，且绝不在玩家视野内生成。
+   - 刷怪点冷却：同一小片区域（半径 12 格）240 秒内不重复选点，
+     不会在同一格或同一小片地点反复刷出。
+   - 数量上限：每类怪物同时存在数有上限；被驱散后进入长冷却，
+     冷却结束在新的随机点出现，绝不在玩家眼前原地立刻重生。
+   - 生成间隔随机；玩家在安全区时不生成；昼疏夜密的节奏不变。
+   ================================================================ */
+var SPAWN_GROUND = { '.':1, ',':1, 'G':1, 'F':1, 'D':1 };
+var SPAWN_CELL_CD = 240000, SPAWN_CELL_R = 8;
+var spawnLog = [];
+function noteSpawn(tx, ty){
+  spawnLog.push({ tx:tx, ty:ty, at:Date.now() });
+  if (spawnLog.length > 60) spawnLog.splice(0, spawnLog.length - 60);
+}
+function spawnCellFresh(tx, ty){
+  var now = Date.now();
+  for (var i = spawnLog.length - 1; i >= 0; i--){
+    if (now - spawnLog[i].at > SPAWN_CELL_CD){ spawnLog.splice(i, 1); continue; }
+    var dx = tx - spawnLog[i].tx, dy = ty - spawnLog[i].ty;
+    if (dx * dx + dy * dy < SPAWN_CELL_R * SPAWN_CELL_R) return false;
+  }
+  return true;
+}
+function validSpawnTile(tx, ty){
+  if (tx < 2 || ty < 2 || tx >= MAP_W - 2 || ty >= MAP_H - 2) return false;
+  if (!SPAWN_GROUND[map[ty][tx]]) return false;
+  if (inSafeZone(tx, ty)) return false;
+  if (nearTeacherCore(tx, ty, 6)) return false;
+  return true;
+}
+function spawnInView(x, y){
+  var m = 28;
+  return x > camX - m && x < camX + VIEW_W + m && y > camY - m && y < camY + VIEW_H + m;
+}
+/* 在玩家周边环带内随机选点（夜鬼、烦恼魔影用）：必在视野之外、必是冷却已过的新鲜点 */
+function pickSpawnNearPlayer(minD, maxD){
+  for (var i = 0; i < 16; i++){
+    var ang = Math.random() * Math.PI * 2, dd = minD + Math.random() * (maxD - minD);
+    var x = player.x + 8 + Math.cos(ang) * dd, y = player.y + 8 + Math.sin(ang) * dd;
+    var tx = Math.floor(x / TILE), ty = Math.floor(y / TILE);
+    if (!validSpawnTile(tx, ty)) continue;
+    if (spawnInView(x, y)) continue;
+    if (!spawnCellFresh(tx, ty)) continue;
+    noteSpawn(tx, ty);
+    return { x: tx * TILE, y: ty * TILE };
+  }
+  return null;
+}
+/* 在指定分区（或全图野外）随机选点（游魄、狱卒用）：与玩家保持距离、同类之间彼此拉开；
+   第一遍严守刷怪点冷却；小分区（如地狱道）被冷却盖满时第二遍放宽冷却，
+   但仍随机、仍避安全区/道路/水面、仍与同类拉开距离，不会退回固定点 */
+function pickSpawnInZone(zone, minPlayerPx, others, otherMinTiles){
+  for (var pass = 0; pass < 2; pass++){
+   for (var i = 0; i < 48; i++){
+    var tx, ty;
+    if (zone === 'hell'){ tx = 107 + Math.floor(Math.random() * (MAP_W - 110)); ty = 90 + Math.floor(Math.random() * (MAP_H - 93)); }
+    else { tx = 2 + Math.floor(Math.random() * (MAP_W - 4)); ty = 2 + Math.floor(Math.random() * (MAP_H - 4)); }
+    if (zone && zoneAt(tx, ty) !== zone) continue;
+    if (!validSpawnTile(tx, ty)) continue;
+    if (pass === 0 && !spawnCellFresh(tx, ty)) continue;
+    var x = tx * TILE, y = ty * TILE;
+    if (typeof player !== 'undefined' && player){
+      var pdx = x - player.x, pdy = y - player.y;
+      if (pdx * pdx + pdy * pdy < minPlayerPx * minPlayerPx) continue;
+      if (minPlayerPx > 0 && spawnInView(x, y)) continue;
+    }
+    if (others){
+      var ok = true;
+      for (var j = 0; j < others.length; j++){
+        if (!others[j]) continue;
+        var odx = tx - Math.floor(others[j].ox / TILE), ody = ty - Math.floor(others[j].oy / TILE);
+        if (odx * odx + ody * ody < otherMinTiles * otherMinTiles){ ok = false; break; }
+      }
+      if (!ok) continue;
+    }
+    noteSpawn(tx, ty);
+    return { x: x, y: y };
+   }
+  }
+  return null;
+}
+
+/* ---------- wisps（游魄：无固定栖点，全图野外随机栖止；被散后冷却四分钟、换新点重现） ---------- */
+var WISP_COUNT = 10;
 var wisps = [];
 function spawnWisps(){
-  wisps = WISP_SPOTS.map(function(s, i){
-    return { x:s[0]*TILE, y:s[1]*TILE, ox:s[0]*TILE, oy:s[1]*TILE, t: i*1.7, hp:2, maxHp:2, alive:true, respawn:0, type:'wisp', spark:'#b9a5e8', dropTier:0 };
-  });
+  wisps = [];
+  for (var i = 0; i < WISP_COUNT; i++){
+    var s = pickSpawnInZone(null, 460, wisps, 10);
+    if (!s) break;
+    wisps.push({ x:s.x, y:s.y, ox:s.x, oy:s.y, t: i * 1.7, hp:2, maxHp:2, alive:true, respawn:0, type:'wisp', spark:'#b9a5e8', dropTier:0 });
+  }
 }
 spawnWisps();
 
@@ -4315,7 +5289,19 @@ function isNight(){ return nightFactor() > 0.5; }
 
 /* 游荡者与漂浮物（皆是待度化的有情与烦恼，不作敌人看） */
 var ghosts = [], afflictions = [], jailers = [], guards = [];
-var ghostTimer = 0, afflTimer = 2000, afflGone = 0;
+var ghostTimer = 0, afflTimer = 2500 + Math.random() * 3500, afflGone = 0;
+/* 狱卒：名册固定两名，只复活换位、永不追加新名额（根除旧版在地狱道反复叠加补刷） */
+function makeJailer(){
+  var s = pickSpawnInZone('hell', 0, jailers, 14);
+  if (!s){   /* 随机久试不中时顺序扫一遍地狱道取第一个合格点 */
+    outer: for (var sy = 90; sy < MAP_H - 2; sy += 2) for (var sx = 107; sx < MAP_W - 2; sx += 2)
+      if (validSpawnTile(sx, sy)){ s = { x: sx * TILE, y: sy * TILE }; break outer; }
+  }
+  if (!s) s = { x: 120 * TILE, y: 94 * TILE };
+  return { x:s.x, y:s.y, ox:s.x, oy:s.y, hp:3, maxHp:3, alive:true, respawn:0, type:'jailer', t: Math.random() * 6, spark:'#ffb59e', dropTier:2 };
+}
+function initJailers(){ var arr = []; jailers = arr; arr.push(makeJailer()); arr.push(makeJailer()); }
+initJailers();
 var chantFx = 0, chantColor = '#e8b93e', chantR = 56, chantCountSoul = 0;
 var sparks = [], lotuses = [];
 /* 画面内反馈：飘字（净化进度／体力增减）与轻微震屏 */
@@ -4601,6 +5587,7 @@ var dlgEl = document.getElementById('dialog');
 var dlgWho = document.getElementById('dlgWho');
 var dlgText = document.getElementById('dlgText');
 var dlgNext = document.getElementById('dlgNext');
+var dlgPortrait = document.getElementById('dlgPortrait');
 var noteVeil = document.getElementById('noteVeil');
 
 function toast(msg, ms){
@@ -4797,6 +5784,17 @@ function openDialog(lines, onDone){
 function showLine(){
   var line = dlg.lines[dlg.idx];
   dlgWho.textContent = line.who;
+  /* 主角团十人出立绘（仙剑式左像右文）；名单外维持原对话框 */
+  var pt = (typeof PORTRAITS !== 'undefined') ? PORTRAITS[line.who] : null;
+  if (pt){
+    dlgEl.classList.add('has-portrait');
+    var pg = dlgPortrait.getContext('2d');
+    pg.clearRect(0, 0, dlgPortrait.width, dlgPortrait.height);
+    pg.imageSmoothingEnabled = false;
+    pg.drawImage(pt, 0, 0);
+  } else {
+    dlgEl.classList.remove('has-portrait');
+  }
   dlgText.textContent = '';
   dlg.shown = 0;
   dlgNext.style.visibility = 'hidden';
@@ -5261,13 +6259,14 @@ function applySave(d){
     var idx = (d.worshipped && d.worshipped[b.id]) || [];
     b.interior.decor.forEach(function(dc, i){ dc.worshipped = idx.indexOf(i) >= 0; });
   });
-  /* 临时活物一律散去重生：游魄回原位，卫队按未赶跑之数补回 */
+  /* 临时活物一律散去重生（整体替换、不叠加）：游魄与狱卒各回随机新点，卫队按未赶跑之数补回 */
   dlg = null; dlgEl.classList.remove('open');
   spellPanel.classList.remove('open');
   ghosts = []; afflictions = []; jailers = []; guards = [];
   sparks = []; lotuses = []; floaters = []; amb = [];
   healPool = 0; healTimer = 0; pondTrans = 0; chantFx = 0; redFlashT = 0;
   spawnWisps();
+  initJailers();
   var dq = questById('deer');
   if (dq && dq.state === 'active' && d.guardsSpawned && guardsFled < 6){
     guardsSpawned = false; spawnGuards();
@@ -6268,6 +7267,8 @@ function spawnBurst(x, y, color, n){
 function dispelEnemy(e){
   if (e.type === 'guard'){ startGuardFlee(e); return; }   /* 卫队只可赶跑，不可伤杀 */
   e.alive = false;
+  if (e.type === 'wisp') e.respawn = 240000;    /* 游魄：冷却四分钟后换随机新点重现 */
+  if (e.type === 'jailer') e.respawn = 180000;  /* 狱卒：冷却三分钟后换随机新点复活 */
   spawnSparks(e.x + 8, e.y + 6, e.spark || '#ffe9a8');
   lotuses.push({ x: e.x + 1, y: e.y + 6, t: 0 });
   if (e.type === 'jailer'){
@@ -6482,6 +7483,10 @@ document.querySelectorAll('.pad button').forEach(function(btn){
 bindHold(document.getElementById('btnA'), function(){ interact(); });
 bindHold(document.getElementById('btnB'), function(){ doSwing(); });
 bindHold(document.getElementById('btnC'), function(){ castEquipped(); });
+/* 辅助键与 HUD 按钮同效：笔记本 / 声音 / 氛围乐 */
+document.getElementById('auxNote').addEventListener('click', function(){ document.getElementById('noteBtn').click(); });
+document.getElementById('auxSound').addEventListener('click', function(){ document.getElementById('soundBtn').click(); });
+document.getElementById('auxMusic').addEventListener('click', function(){ document.getElementById('musicBtn').click(); });
 canvas.addEventListener('touchstart', function(e){ e.preventDefault(); if (dlg) advanceDialog(); }, { passive:false });
 
 /* ---------- HUD buttons ---------- */
@@ -6508,6 +7513,7 @@ var INTRO_LINES = [
 function finishIntro(){
   if (introDone) return;
   introDone = true; introActive = false;
+  dlgEl.classList.remove('scroll');
   document.getElementById('skipIntroBtn').classList.remove('show');
   diary('【开篇】善财生于福城长者之家，出生时种种珍宝从地涌现，故名善财。文殊师利莅临福城说法，我于众中出场顶礼，陈求法之志，文殊指示：亲近善知识，是成就一切智的根本。先入大慈寺谒文殊（第一参）。');
   toast('出场已毕，入大慈寺，拜见文殊菩萨（第一参）', 3400);
@@ -6518,6 +7524,7 @@ function beginIntro(){
   INTRO_WEN.sprite = TEACHERS[0].sprite;
   player.dir = 'up';
   document.getElementById('skipIntroBtn').classList.add('show');
+  dlgEl.classList.add('scroll');
   openDialog(INTRO_LINES, finishIntro);
 }
 document.getElementById('skipIntroBtn').addEventListener('click', function(){
@@ -6969,7 +7976,16 @@ function update(dt){
   if (world === 'out'){
     /* 游魄 */
     wisps.forEach(function(w){
-      if (!w.alive){ if (!w.respawn) w.respawn = 900; w.respawn -= dt; if (w.respawn <= 0){ w.alive = true; w.hp = 2; w.x = w.ox; w.y = w.oy; } return; }
+      if (!w.alive){
+        if (!w.respawn) w.respawn = 240000;   /* 冷却四分钟（旧版仅 900 毫秒原地复活，已废） */
+        w.respawn -= dt;
+        if (w.respawn <= 0){
+          var ns = pickSpawnInZone(null, 460, wisps, 10);   /* 换一个远离玩家的新随机栖点 */
+          if (ns){ w.ox = ns.x; w.oy = ns.y; w.x = ns.x; w.y = ns.y; w.alive = true; w.hp = 2; w.respawn = 0; }
+          else w.respawn = 30000;
+        }
+        return;
+      }
       w.t += dt / 1000;
       var wx = w.ox + Math.sin(w.t * 0.9) * 22;
       var wy = w.oy + Math.cos(w.t * 1.3) * 14;
@@ -6978,26 +7994,19 @@ function update(dt){
       var dist = Math.sqrt(ddx*ddx + ddy*ddy);
       if (dist < 52 && dist > 1){ wx += ddx / dist * 0.35; wy += ddy / dist * 0.35; }
       w.x += (wx - w.x) * 0.06; w.y += (wy - w.y) * 0.06;
-      if (inSafeZonePx(w.x + 8, w.y + 6)){ spawnSparks(w.x + 8, w.y + 6, '#b9a5e8'); w.alive = false; return; }  /* 误入城镇：退散 */
+      if (inSafeZonePx(w.x + 8, w.y + 6)){ spawnSparks(w.x + 8, w.y + 6, '#b9a5e8'); w.alive = false; w.respawn = 240000; return; }  /* 误入城镇：退散，同样长冷却换点 */
       if (Math.abs(w.x + 8 - pcx) < 11 && Math.abs(w.y + 6 - pcy) < 11) hurtPlayer(w.x + 8, w.y + 6);
     });
-    /* 夜鬼：只在夜里、只在野外刷新；远离玩家落点，绝不落进城镇安全区与善知识驻地核心 */
+    /* 夜鬼：只在夜里、只在野外刷新；随机间隔，在玩家周边随机选点（视野之外、
+       冷却已过的新鲜点），同时存在上限五只；绝不落进城镇安全区与善知识驻地核心 */
     if (isNight() && gameStarted && !gameEnded){
       ghostTimer -= dt;
       if (ghostTimer <= 0){
-        ghostTimer = 1700;
-        var aliveG = ghosts.filter(function(g){ return g.alive; }).length;
-        if (aliveG < 7 && !playerInSafe()){
-          for (var att = 0; att < 8; att++){
-            var ang = Math.random() * Math.PI * 2, dd = 300 + Math.random() * 90;
-            var gx = player.x + Math.cos(ang) * dd, gy = player.y + Math.sin(ang) * dd;
-            var gt = tileAt(gx, gy);
-            if (gt.tx > 1 && gt.ty > 1 && gt.tx < MAP_W - 2 && gt.ty < MAP_H - 2 && !SOLID[map[gt.ty][gt.tx]] &&
-                !inSafeZone(gt.tx, gt.ty) && !nearTeacherCore(gt.tx, gt.ty, 6)){
-              ghosts.push({ x:gx, y:gy, hp:2, maxHp:2, alive:true, type:'ghost', t: Math.random()*6, spark:'#cfd8ec', dropTier:1 });
-              break;
-            }
-          }
+        ghostTimer = 2400 + Math.random() * 3600;   /* 随机间隔，不再固定节拍 */
+        ghosts = ghosts.filter(function(g){ return g.alive; });   /* 死者出册，名册不膨胀、不叠加 */
+        if (ghosts.length < 5 && !playerInSafe()){
+          var gs = pickSpawnNearPlayer(340, 580);
+          if (gs) ghosts.push({ x:gs.x, y:gs.y, hp:2, maxHp:2, alive:true, type:'ghost', t: Math.random()*6, spark:'#cfd8ec', dropTier:1 });
         }
       }
     }
@@ -7014,27 +8023,28 @@ function update(dt){
       if (d2 > 460) g.alive = false;
       if (Math.abs(g.x + 8 - pcx2) < 11 && Math.abs(g.y + 6 - pcy2) < 11) hurtPlayer(g.x + 8, g.y + 6);
     });
-    /* 烦恼魔影：白天野外零星（贪、嗔），入夜加密且高阶增多；刷新点在画面之外，
-       且绝不落进城镇安全区与善知识驻地核心；飘到城镇边界即折返 */
+    /* 烦恼魔影：白天野外零星（贪、嗔），入夜加密且高阶增多；随机间隔，在玩家周边
+       随机选点生成（视野之外、冷却已过的新鲜点，同一小片不叠刷），向玩家方向飘来；
+       绝不落进城镇安全区与善知识驻地核心；飘到城镇边界即折返 */
     afflTimer -= dt;
     if (afflTimer <= 0 && gameStarted && !gameEnded){
       var nightA = isNight();
-      afflTimer = nightA ? 1900 : 5200;
-      var aliveA = afflictions.filter(function(a){ return a.alive; }).length;
+      afflTimer = nightA ? 2200 + Math.random() * 2800 : 5500 + Math.random() * 4500;   /* 随机间隔，夜密昼疏 */
+      afflictions = afflictions.filter(function(a){ return a.alive; });   /* 死者出册，名册不膨胀、不叠加 */
       var capA = nightA ? 6 : 2;
-      if (aliveA < capA && !playerInSafe()){
-        var side = Math.floor(Math.random() * 4);
-        var ax, ay, avx, avy;
-        if (side === 0){ ax = camX - 56; ay = camY + Math.random() * VIEW_H; avx = 1; avy = 0; }
-        else if (side === 1){ ax = camX + VIEW_W + 40; ay = camY + Math.random() * VIEW_H; avx = -1; avy = 0; }
-        else if (side === 2){ ax = camX + Math.random() * VIEW_W; ay = camY - 56; avx = 0; avy = 1; }
-        else { ax = camX + Math.random() * VIEW_W; ay = camY + VIEW_H + 40; avx = 0; avy = -1; }
-        var at2 = tileAt(ax, ay);
-        if (!inSafeZone(at2.tx, at2.ty) && !nearTeacherCore(at2.tx, at2.ty, 6)){
-          var tp = pickAfflType(nightA);
-          afflictions.push({ x:ax, y:ay, vx:avx * (0.018 + Math.random() * 0.012), vy:avy * (0.018 + Math.random() * 0.012),
-            hp:tp.hp, maxHp:tp.hp, size:tp.size, dropTier:tp.tier, spark:tp.spark,
-            alive:true, type:'affl', name:tp.name, spr:tp.spr, t: Math.random()*6, life: 26000 });
+      if (afflictions.length < capA && !playerInSafe()){
+        var as2 = pickSpawnNearPlayer(330, 580);
+        if (as2){
+          var nearN = 0;
+          afflictions.forEach(function(a){ var ndx = a.x - as2.x, ndy = a.y - as2.y; if (ndx * ndx + ndy * ndy < 300 * 300) nearN++; });
+          if (nearN < 2){   /* 选点周边已有两只以上便不叠刷 */
+            var tp = pickAfflType(nightA);
+            var tvx = (player.x + 8) - (as2.x + 8), tvy = (player.y + 8) - (as2.y + 6);
+            var tl = Math.sqrt(tvx * tvx + tvy * tvy) || 1, tsp = 0.018 + Math.random() * 0.012;
+            afflictions.push({ x:as2.x, y:as2.y, vx: tvx / tl * tsp, vy: tvy / tl * tsp,
+              hp:tp.hp, maxHp:tp.hp, size:tp.size, dropTier:tp.tier, spark:tp.spark,
+              alive:true, type:'affl', name:tp.name, spr:tp.spr, t: Math.random()*6, life: 26000 });
+          }
         }
       }
     }
@@ -7052,19 +8062,18 @@ function update(dt){
       var cr = 9 + (a.size || 1) * 4;
       if (Math.abs(a.x + 8 - pcx3) < cr && Math.abs(a.y + 6 - pcy3) < cr){ a.alive = false; hurtPlayer(a.x + 8, a.y + 6); }
     });
-    /* 狱卒（地狱道） */
-    var pz = tileAt(player.x + 8, player.y + 8);
-    if (zoneAt(pz.tx, pz.ty) === 'hell' && gameStarted){
-      var aliveJ = jailers.filter(function(j){ return j.alive; }).length;
-      if (aliveJ < 2){
-        var spots = [[114,93],[132,90]];
-        spots.forEach(function(s){
-          jailers.push({ x:s[0]*TILE, y:s[1]*TILE, ox:s[0]*TILE, oy:s[1]*TILE, hp:3, maxHp:3, alive:true, type:'jailer', t: Math.random()*6, spark:'#ffb59e', dropTier:2 });
-        });
-      }
-    }
+    /* 狱卒（地狱道）：名册固定两名，不再按区域反复补刷；被散后冷却三分钟、换随机新点复活 */
     jailers.forEach(function(j){
-      if (!j.alive){ j.respawn = (j.respawn || 12000) - dt; if (j.respawn <= 0){ j.alive = true; j.hp = 3; j.x = j.ox; j.y = j.oy; j.respawn = 12000; } return; }
+      if (!j.alive){
+        if (!j.respawn) j.respawn = 180000;
+        j.respawn -= dt;
+        if (j.respawn <= 0){
+          var js = pickSpawnInZone('hell', 420, jailers, 14);
+          if (js){ j.ox = js.x; j.oy = js.y; j.x = js.x; j.y = js.y; j.alive = true; j.hp = 3; j.respawn = 0; }
+          else j.respawn = 20000;
+        }
+        return;
+      }
       j.t += dt / 1000;
       var pcx4 = player.x + 8, pcy4 = player.y + 8;
       var dx4 = pcx4 - (j.x + 8), dy4 = pcy4 - (j.y + 6);
@@ -7248,7 +8257,7 @@ function drawPondTransition(){
 function drawNPC(n, now){
   var bx = (n.px !== undefined ? n.px : n.x * TILE), by = (n.py !== undefined ? n.py : n.y * TILE);
   var px = bx - camX, py = by - camY - 2;
-  var CS = charScale(), dw = n.sprite.width * CS, dh = n.sprite.height * CS;
+  var CS = charScale(), dw = (n.sprite._dispW || n.sprite.width) * CS, dh = dw * n.sprite.height / n.sprite.width;
   var dx = px + 8 - dw / 2, dy = py + 16 - dh;
   if (dx < -40 || dy < -40 || dx > VIEW_W + 8 || dy > VIEW_H + 8) return;
   if (n.halo){
@@ -7286,7 +8295,7 @@ function drawPlayer(now){
   var spr = SPR[player.dir][player.moving ? player.frame : 0];
   /* 受击后先闪红（不闪烁吞掉），其后无敌期内闪烁 */
   if (player.flashRed <= 0 && player.invuln > 0 && Math.floor(now / 90) % 2 === 0) return;
-  var CS = charScale(), dw = 16 * CS, dh = 16 * CS;
+  var CS = charScale(), dw = 16 * CS, dh = dw * spr.height / spr.width;
   var pdx = player.x - camX + 8 - dw / 2, pdy = player.y - camY + 16 - dh;
   ctx.fillStyle = 'rgba(0,0,0,.22)';
   ctx.beginPath(); ctx.ellipse(player.x - camX + 8, player.y - camY + 15, 6 * CS * 0.72, 2.4, 0, 0, Math.PI * 2); ctx.fill();
