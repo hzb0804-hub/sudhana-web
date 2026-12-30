@@ -3187,26 +3187,26 @@ var BUILDINGS = [
   { id:'zangjing', x:157, y:15, w:4, h:3, roof:'#7a4a8e', label:'藏经阁', tower:true, interior:{ name:'藏经阁', npcs:[
       { name:'守经僧', x:3, y:3, kind:'monk', robe:'#6e5a7a', trim:'#463a50', questRole:'none', lines:null } ], items:[ {kind:'page', x:9, y:6} ] } },
   { id:'longgong', x:177, y:53, w:4, h:3, roof:'#3d7ea6', label:'龙宫', gate:true, interior:{ name:'龙宫 · 水晶宝殿', w:30, h:22, doorX:15, npcs:[
-      { name:'龙王', x:15, y:4, kind:'king', robe:'#b8862e', trim:'#e8b93e', questRole:'dragonKing', lines:null },
+      { name:'龙王', x:15, y:3, kind:'king', robe:'#b8862e', trim:'#e8b93e', questRole:'dragonKing', lines:null },
       { name:'龙女', x:6, y:17, kind:'goddess', robe:'#e88bb0', trim:'#bfe0f2', questRole:'dragonGirlIn', lines:null },
-      { name:'蚌精', x:10, y:12, kind:'woman', robe:'#7fb6cf', trim:'#e8e3f2', questRole:'none', lines:null },
-      { name:'虾兵', x:20, y:12, kind:'villager', robe:'#c2481d', trim:'#7a2c10', questRole:'none', lines:null },
-      { name:'蟹将', x:24, y:16, kind:'villager', robe:'#7a4a3a', trim:'#4a2c20', questRole:'none', lines:null },
-      { name:'珊瑚婆婆', x:12, y:18, kind:'oldwoman', robe:'#b06a8a', trim:'#7a4258', questRole:'none', lines:null } ], items:[ {kind:'candleItem', x:7, y:19} ] } },
+      { name:'蚌精', x:9, y:10, kind:'woman', robe:'#7fb6cf', trim:'#e8e3f2', questRole:'none', lines:null },
+      { name:'虾兵', x:12, y:5, kind:'villager', robe:'#c2481d', trim:'#7a2c10', questRole:'none', lines:null },
+      { name:'蟹将', x:18, y:5, kind:'villager', robe:'#7a4a3a', trim:'#4a2c20', questRole:'none', lines:null },
+      { name:'珊瑚婆婆', x:20, y:17, kind:'oldwoman', robe:'#b06a8a', trim:'#7a4258', questRole:'none', lines:null } ], items:[ {kind:'candleItem', x:7, y:19} ] } },
   /* 两镇镇口：大地图上只留城门作出入口，按 E 入镇（小镇为独立地图，见 TOWNS） */
   { id:'gate_fucheng', x:27, y:48, w:4, h:3, roof:'#8a6f4d', label:'福城', town:'fucheng' },
   { id:'gate_shiji', x:141, y:53, w:4, h:3, roof:'#8a6f4d', label:'市集', town:'shiji' },
   /* 鹿苑王宫：国王之宫（与无厌足王严格分开），九色鹿当廷自陈之地 */
   { id:'wangong', x:46, y:60, w:6, h:4, roof:'#b8862e', label:'鹿苑王宫', interior:{ name:'王宫 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[
-      { name:'悅頭檀王', x:7, y:3, kind:'king', robe:'#8e2f22', trim:'#e8b93e', questRole:'jiuseKing', lines:null },
+      { name:'悅頭檀王', x:7, y:2, kind:'king', robe:'#8e2f22', trim:'#e8b93e', questRole:'jiuseKing', lines:null },
       { name:'国王夫人', x:9, y:3, kind:'queen', robe:'#b05a80', trim:'#e8b93e', questRole:'jiuseQueen', lines:null },
-      { name:'宫人', x:3, y:6, kind:'woman', robe:'#7fb6cf', trim:'#4a7a9e', questRole:'none',
+      { name:'宫人', x:2, y:5, kind:'woman', robe:'#7fb6cf', trim:'#4a7a9e', questRole:'none',
         lines:[ L('宫人','（宫人捧着茶盘，轻声）王上这几日总问起山里的鹿，娘娘也是。我们当下人的，只管把茶温好、把话听好。') ] },
-      { name:'宫人', x:11, y:6, kind:'woman', robe:'#a8842c', trim:'#7a5c1a', questRole:'none',
+      { name:'宫人', x:11, y:4, kind:'woman', robe:'#a8842c', trim:'#7a5c1a', questRole:'none',
         lines:[ L('宫人','（宫人整理着幔帐）宫里规矩大，可王上是个讲理的人，谁对谁错，他要听个明白才发话。') ] },
-      { name:'宫中侍卫', x:5, y:8, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
+      { name:'宫中侍卫', x:4, y:7, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
         lines:[ L('宫中侍卫','（侍卫按刀而立，目不斜视）宫门之内，止语止步。小师父是客，王上吩咐过，以礼相待。') ] },
-      { name:'宫中侍卫', x:9, y:8, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
+      { name:'宫中侍卫', x:10, y:7, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
         lines:[ L('宫中侍卫','（侍卫压低声音）听说山里的白鹿会说话……真的假的？我们当差的，只盼着别真有开猎那一天。') ] } ], items:[ {kind:'page', x:3, y:8} ] } },
   /* 南山石窟：山贼据点之侧的洞窟，洞中住着几位外道修行者（人物画廊，只对话，不可击杀） */
   { id:'shandong', x:30, y:108, w:4, h:3, roof:'#6e675c', label:'南山石窟', hut:true, interior:{ name:'南山石窟', w:16, h:12, doorX:8, npcs:[
@@ -3722,6 +3722,19 @@ function drawLandmark(g, lm, camX, camY, now){
     g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(px - 2, py - 9, w + 4, 1);
     g.fillStyle = 'rgba(40,22,8,.3)'; g.fillRect(px - 2, py - 5, w + 4, 1);
     landmarkLabel(g, cx, py + 24, lm.name);
+  } else if (lm.kind === 'well'){
+    /* 石井：井栏一圈、木架井绳、吊着水桶，井台石板被水浸得发暗——镇里人打水说话的地方 */
+    g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(px + 1, py + 12, 14, 3);
+    g.fillStyle = '#8d8578'; g.fillRect(px + 1, py + 7, 14, 7);
+    g.fillStyle = '#a39a88'; g.fillRect(px + 1, py + 7, 14, 2);
+    g.fillStyle = '#2e4a56'; g.fillRect(px + 4, py + 9, 8, 3);
+    g.fillStyle = '#3d7ea6'; g.fillRect(px + 4, py + 9, 8, 1);
+    g.fillStyle = '#5a4028'; g.fillRect(px + 2, py - 4, 2, 11); g.fillRect(px + 12, py - 4, 2, 11);
+    g.fillStyle = '#7a5a34'; g.fillRect(px + 1, py - 6, 14, 2);
+    g.fillStyle = '#8a6f4d'; g.fillRect(px + 7, py - 4, 2, 5);
+    g.fillStyle = '#6b4a2f'; g.fillRect(px + 5, py + 1, 6, 4);
+    g.fillStyle = '#9a743f'; g.fillRect(px + 5, py + 1, 6, 1);
+    landmarkLabel(g, cx, py + 26, lm.name);
   } else if (lm.kind === 'jingchuang'){
     /* 石经幢：须弥座、幢身刻经、宝盖宝珠，海风里立了不知多少年 */
     g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(px + 1, py + 13, 14, 3);
@@ -4085,7 +4098,7 @@ var TEACHERS = [
       L('海云比丘','往西南去，胜光城中有一位善住比丘，你去问他。')
     ],
     done:[ L('海云比丘','胜光城在西南。善住比丘的法门，速疾而无碍。') ] }),
-  T({ id:'shan', name:'善住比丘', place:'胜光城', town:'fucheng', x:5, y:30, kind:'monk', robe:'#a8842c', trim:'#7a5c1a', dharma:'无碍解脱法门',
+  T({ id:'shan', name:'善住比丘', place:'胜光城', town:'fucheng', x:5, y:31, kind:'monk', robe:'#a8842c', trim:'#7a5c1a', dharma:'无碍解脱法门',
     main:[
       L('善住比丘','我得普速疾供养诸佛、成就众生无碍解脱法门，心无所住，行无所碍。我唯知此无碍解脱一门，菩萨无量胜行，非我所知。'),
       L('善住比丘','城南药林之中，住着一位弥伽大士，通晓药草与妙音。近来林中病人多，他正缺人手。'),
@@ -4103,7 +4116,7 @@ var TEACHERS = [
       L('弥伽大士','往北去吧。出生城中有一位解脱长者，他的法门如虚空无碍。')
     ],
     done:[ L('弥伽大士','出生城在北边。解脱长者，是位有意思的人。') ] }),
-  T({ id:'jie', name:'解脱长者', place:'出生城', town:'fucheng', x:14, y:30, kind:'sage', robe:'#7a4a8e', trim:'#4c2c5c', dharma:'无碍庄严法门', quest:'bead',
+  T({ id:'jie', name:'解脱长者', place:'出生城', town:'fucheng', x:15, y:31, kind:'sage', robe:'#7a4a8e', trim:'#4c2c5c', dharma:'无碍庄严法门', quest:'bead',
     ask:[
       L('解脱长者','善男子，你来得不巧，我那串如意念珠，昨日在城外林中散了线，珠子滚了一地，只寻回大半。'),
       L('解脱长者','还差最后一颗，滚进了北边林子深处。你若替我寻回来，我便把这无碍庄严的法门说与你听。')
@@ -4114,7 +4127,7 @@ var TEACHERS = [
       L('解脱长者','往东去，海潮安隐之处，住着休舍优婆夷，你去问她离忧安隐之法。')
     ],
     done:[ L('解脱长者','休舍优婆夷在东边海潮安隐之处。') ] }),
-  T({ id:'xiushe', name:'休舍优婆夷', place:'海潮安隐处', town:'shiji', x:7, y:29, kind:'upasika', robe:'#b06a8a', trim:'#7a4460', dharma:'离忧安隐幢法门',
+  T({ id:'xiushe', name:'休舍优婆夷', place:'海潮安隐处', town:'shiji', x:6, y:29, kind:'upasika', robe:'#b06a8a', trim:'#7a4460', dharma:'离忧安隐幢法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('休舍优婆夷','善男子，我得离忧安隐幢解脱法门。居此海潮安隐之处，凡有众生忧恼逼迫、愁苦缠心，来至我所，我皆令其离忧安隐。'),
@@ -4123,7 +4136,7 @@ var TEACHERS = [
       L('休舍优婆夷','此去伊沙那聚落，有遍行外道，虽在外道，亦行菩萨行。你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('休舍优婆夷','伊沙那聚落在西边。遍行外道走遍聚落，随宜说法，你去问他。') ] }),
-  T({ id:'bianxing', name:'遍行外道', place:'伊沙那聚落', town:'fucheng', x:35, y:35, kind:'sage', robe:'#8e5a2e', trim:'#5c3a1a', dharma:'至一切处菩萨行法门',
+  T({ id:'bianxing', name:'遍行外道', place:'伊沙那聚落', town:'fucheng', x:37, y:35, kind:'sage', robe:'#8e5a2e', trim:'#5c3a1a', dharma:'至一切处菩萨行法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('遍行外道','善男子，我虽名为外道，亦行菩萨行。我得至一切处菩萨行法门：一切城邑聚落、一切众生住处，我皆前往，随其根性，方便说法。'),
@@ -4132,13 +4145,13 @@ var TEACHERS = [
       L('遍行外道','此去妙光城，有无厌足王。其治国之法初看可怖，你须细看。你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('遍行外道','妙光城在东边。无厌足王的法门，要睁大眼睛细看，莫被表面吓退。') ] }),
-  T({ id:'wuyan', name:'无厌足王', place:'妙光城', town:'fucheng', x:23, y:15, kind:'king', robe:'#5e2f2f', trim:'#c8a028', dharma:'如幻解脱法门',
+  T({ id:'wuyan', name:'无厌足王', place:'妙光城 · 王府大殿', inside:'wangfu', x:5, y:3, kind:'king', robe:'#5e2f2f', trim:'#c8a028', dharma:'如幻解脱法门',
     main:[
-      L(SC,'（城门外的广场上，刀斧锃亮，两名罪人正受示现之刑，围观者无不屏息。善财心头一紧，菩萨行慈悲，这位国王怎么……）'),
+      L(SC,'（王府门外的广场上，刀斧锃亮，两名罪人正受示现之刑，围观者无不屏息。善财心头一紧，入殿来问：菩萨行慈悲，这位国王怎么……）'),
       L(SC,'大王，我已发菩提心，欲学菩萨行、修菩萨道。方才见王设刑治罪，心中生疑，特来请问。'),
       L('无厌足王','善男子，你疑得是。我得菩萨如幻解脱法门，我所设刑罚，皆是幻化示现：以方便调伏刚强难化的众生，令其怖罪、悔过、向道。'),
       L('无厌足王','示现虽厉，我心中无一念嗔害，犹如医师执刀疗疮，刀利而心慈。你若不信，去问那受刑的二人，他们身上，可有一处真伤？听他们说说所犯何事、悔过之后如何。'),
-      L('无厌足王','广场南边立着两名受刑者：一是杀生半生的屠户，一是偷盗半生的盗者。你先去分别问他们，各人所犯何事、受此示现之后如何悔过，一一听完。'),
+      L('无厌足王','王府门外的广场上立着两名受刑者：东边是杀生半生的屠户，南边是偷盗半生的盗者。你先去分别问他们，各人所犯何事、受此示现之后如何悔过，一一听完。'),
       L('无厌足王','两人都问过了，再回来见我。你的疑，要在他们的话里解一半，在我这里印证另一半。')
     ],
     seal:[
@@ -4146,10 +4159,10 @@ var TEACHERS = [
       L(SC,'弟子疑释了，王以幻化刑罚为方便，渡的正是他们悔过的心。刑是幻，悔是真。'),
       L('无厌足王','善男子，疑从亲见而生，也从亲闻而释，这正是如幻解脱的门径。示现虽厉，我心中无一念嗔害，你听他们亲口说了，才算真信。'),
       L('无厌足王','我唯知此如幻一门。若论菩萨无量胜行、普贤广大行愿，我云何能知、能说？'),
-      L('无厌足王','此城之中另有大光王，以大慈随顺世间法治国，与我同城而异辙。你去问他，菩萨云何学菩萨行、修菩萨道。')
+      L('无厌足王','这殿中另有大光王，与我同城共治，以大慈随顺世间法，与我异辙同归。他就在东边座上，你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
-    done:[ L('无厌足王','疑释了，便去见大光王吧，他在同城东南。以威折服刚强，以慈随顺世间，两条路都看过，才算全。') ] }),
-  T({ id:'daguang', name:'大光王', place:'妙光城', town:'fucheng', x:28, y:15, kind:'king', robe:'#c8a028', trim:'#8e6e14', dharma:'大慈随顺世间法门',
+    done:[ L('无厌足王','疑释了，便去见大光王吧，他就在这殿中东座。以威折服刚强，以慈随顺世间，两条路都看过，才算全。') ] }),
+  T({ id:'daguang', name:'大光王', place:'妙光城 · 王府大殿', inside:'wangfu', x:9, y:3, kind:'king', robe:'#c8a028', trim:'#8e6e14', dharma:'大慈随顺世间法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？无厌足王以幻化示现治国，大王又以何法治国？'),
       L('大光王','善男子，我得菩萨大慈随顺世间法门。我治此国，不断人命，不夺人财，先问疾苦，再行王法；有罪者令其自陈，使其心服。'),
@@ -4158,7 +4171,7 @@ var TEACHERS = [
       L('大光王','此去安住国，有不动优婆夷，求法之心无有厌足。你去问她，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('大光王','安住国在西南。不动优婆夷心如山峙，你去问她。') ] }),
-  T({ id:'budong', name:'不动优婆夷', place:'安住国', town:'fucheng', x:45, y:15, kind:'upasika', robe:'#5c7a8e', trim:'#3a4f5e', dharma:'无厌足三昧法门',
+  T({ id:'budong', name:'不动优婆夷', place:'安住国', town:'fucheng', x:46, y:16, kind:'upasika', robe:'#5c7a8e', trim:'#3a4f5e', dharma:'无厌足三昧法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('不动优婆夷','善男子，我得求一切法无厌足三昧光明法门。坐在这里看人间聚散，心如山峙，不动不摇。'),
@@ -4185,7 +4198,7 @@ var TEACHERS = [
       L('金刚藏菩萨','此去普眼堂，有普眼长者，能令众生普见诸佛、心得欢喜。你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('金刚藏菩萨','普眼堂在东边。普眼长者在那里。') ] }),
-  T({ id:'puyan', name:'普眼长者', place:'普眼堂', town:'fucheng', x:35, y:15, kind:'sage', robe:'#4a8e6a', trim:'#2c5e44', dharma:'普见欢喜法门',
+  T({ id:'puyan', name:'普眼长者', place:'普眼堂', town:'fucheng', x:37, y:14, kind:'sage', robe:'#4a8e6a', trim:'#2c5e44', dharma:'普见欢喜法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('普眼长者','善男子，我得令一切众生普见诸佛欢喜法门。开这间堂子，不为别的：让每个进来的人，都能欢欢喜喜地看见自己心里的佛。'),
@@ -4221,7 +4234,7 @@ var TEACHERS = [
       L('大吉祥天女','此去名闻国，有遍友童子师，教一邑童子读书识字。你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('大吉祥天女','名闻国在西边。遍友童子师在那里教书。') ] }),
-  T({ id:'bianyou', name:'遍友童子师', place:'名闻国', town:'shiji', x:7, y:11, kind:'child', robe:'#3d7ea6', trim:'#e8e3f2', dharma:'善友教授法门',
+  T({ id:'bianyou', name:'遍友童子师', place:'名闻国', town:'shiji', x:6, y:10, kind:'child', robe:'#3d7ea6', trim:'#e8e3f2', dharma:'善友教授法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('遍友童子师','善男子，我得善友教授法门：教一邑童子读书识字，令其开蒙向善。善友之教，不在高深。'),
@@ -4239,7 +4252,7 @@ var TEACHERS = [
       L('善知众艺童子','此去贤胜宅，有贤胜优婆夷，不依墙垣，自成道场。你去问她，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('善知众艺童子','贤胜宅在西边。贤胜优婆夷在那里。') ] }),
-  T({ id:'xiansheng', name:'贤胜优婆夷', place:'贤胜宅', town:'fucheng', x:5, y:15, kind:'upasika', robe:'#8e7a2e', trim:'#5e5018', dharma:'无依处道场法门',
+  T({ id:'xiansheng', name:'贤胜优婆夷', place:'贤胜宅', town:'fucheng', x:4, y:15, kind:'upasika', robe:'#8e7a2e', trim:'#5e5018', dharma:'无依处道场法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('贤胜优婆夷','善男子，我得无依处道场法门：不依墙垣，不依供养，心安之处，即是道场。'),
@@ -4248,7 +4261,7 @@ var TEACHERS = [
       L('贤胜优婆夷','此去坚固宅，有坚固解脱长者，念无所著，心净如镜。你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('贤胜优婆夷','坚固宅在西南。坚固解脱长者在那里。') ] }),
-  T({ id:'jiangu', name:'坚固解脱长者', place:'坚固宅', town:'fucheng', x:14, y:15, kind:'sage', robe:'#5e5e6e', trim:'#3a3a46', dharma:'无著念清净法门',
+  T({ id:'jiangu', name:'坚固解脱长者', place:'坚固宅', town:'fucheng', x:14, y:16, kind:'sage', robe:'#5e5e6e', trim:'#3a3a46', dharma:'无著念清净法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('坚固解脱长者','善男子，我得无著念清净庄严法门。念头来，不黏；念头去，不追。'),
@@ -4257,7 +4270,7 @@ var TEACHERS = [
       L('坚固解脱长者','此去妙月楼，有妙月长者，望夜观月，净智光明。你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('坚固解脱长者','妙月楼在东边。望夜时去，妙月长者正在楼上观月。') ] }),
-  T({ id:'miaoyue', name:'妙月长者', place:'妙月楼', town:'fucheng', x:24, y:30, kind:'sage', robe:'#4a5e8e', trim:'#2c3a5e', dharma:'净智光明法门',
+  T({ id:'miaoyue', name:'妙月长者', place:'妙月楼', town:'fucheng', x:24, y:32, kind:'sage', robe:'#4a5e8e', trim:'#2c3a5e', dharma:'净智光明法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('妙月长者','善男子，我得净智光明法门。每月望夜，我在楼上观月：月有圆缺，月性不缺。'),
@@ -4275,7 +4288,7 @@ var TEACHERS = [
       L('功德林菩萨','此去无上堂，有无上胜长者，善能调伏众生。此地近饿鬼道，你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('功德林菩萨','无上堂在东边，近饿鬼道。无上胜长者在那里。') ] }),
-  T({ id:'wushang', name:'无上胜长者', place:'无上堂', town:'fucheng', x:42, y:30, kind:'sage', robe:'#7a3a5e', trim:'#4c2440', dharma:'调伏众生法门',
+  T({ id:'wushang', name:'无上胜长者', place:'无上堂', town:'fucheng', x:42, y:32, kind:'sage', robe:'#7a3a5e', trim:'#4c2440', dharma:'调伏众生法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('无上胜长者','善男子，我得教化调伏一切众生法门。此地近饿鬼道，众生多苦，刚强难调。'),
@@ -4293,7 +4306,7 @@ var TEACHERS = [
       L('师子频呻比丘尼','此去明智居，有明智居士。此地再往东南就是地狱道，你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('师子频呻比丘尼','明智居在东边。地狱道在望，留心脚下。') ] }),
-  T({ id:'mingzhi', name:'明智居士', place:'明智居', town:'shiji', x:36, y:29, kind:'sage', robe:'#6e6e4a', trim:'#46462c', dharma:'随意出生法门',
+  T({ id:'mingzhi', name:'明智居士', place:'明智居', town:'shiji', x:35, y:29, kind:'sage', robe:'#6e6e4a', trim:'#46462c', dharma:'随意出生法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('明智居士','善男子，我得随意出生法界藏法门：心净则所至皆净土，心浊则咫尺是火坑。'),
@@ -4311,7 +4324,7 @@ var TEACHERS = [
       L('法宝髻长者','此去海住大城，有具足优婆夷，净行具足。你去问她，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('法宝髻长者','海住大城在西边。具足优婆夷在那里。') ] }),
-  T({ id:'juzu', name:'具足优婆夷', place:'海住大城', town:'shiji', x:46, y:29, kind:'upasika', robe:'#2e7a7a', trim:'#1a4f4f', dharma:'净行法门',
+  T({ id:'juzu', name:'具足优婆夷', place:'海住大城', town:'shiji', x:45, y:29, kind:'upasika', robe:'#2e7a7a', trim:'#1a4f4f', dharma:'净行法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('具足优婆夷','善男子，我得菩萨净行法门，具足净行：饮食有度，言语有信，步步有惭愧。'),
@@ -4320,7 +4333,7 @@ var TEACHERS = [
       L('具足优婆夷','此去妙德城，有最寂静婆罗门，修诚愿语，所说皆实。你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('具足优婆夷','妙德城在西边。最寂静婆罗门在那里。') ] }),
-  T({ id:'zuiji', name:'最寂静婆罗门', place:'妙德城', town:'fucheng', x:33, y:30, kind:'sage', robe:'#e8e3f2', trim:'#8a8474', dharma:'诚愿语法门',
+  T({ id:'zuiji', name:'最寂静婆罗门', place:'妙德城', town:'fucheng', x:34, y:31, kind:'sage', robe:'#e8e3f2', trim:'#8a8474', dharma:'诚愿语法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('最寂静婆罗门','善男子，我修菩萨诚愿语解脱法门：所说皆实，所愿皆成。言语是愿的种子，种子真，果才真。'),
@@ -4466,7 +4479,7 @@ var TEACHERS = [
       L('妙德圆满神','此去瞿波宅，有释迦瞿波女，修观察法门。你去问她，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('妙德圆满神','瞿波宅在东边。释迦瞿波女在那里。') ] }),
-  T({ id:'qubo', name:'释迦瞿波女', place:'瞿波宅', town:'fucheng', x:14, y:24, kind:'woman', robe:'#4a7a5e', trim:'#2c4f3c', dharma:'观察法门',
+  T({ id:'qubo', name:'释迦瞿波女', place:'瞿波宅', town:'fucheng', x:11, y:25, kind:'woman', robe:'#4a7a5e', trim:'#2c4f3c', dharma:'观察法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('释迦瞿波女','善男子，我修观察法门：观察一朵花开的全过程，不催它。修行也是花，催不得。'),
@@ -4475,7 +4488,7 @@ var TEACHERS = [
       L('释迦瞿波女','此去摩耶堂，有摩耶夫人，得大愿智幻法门。你去问她，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('释迦瞿波女','摩耶堂在东边。摩耶夫人在那里。') ] }),
-  T({ id:'moye', name:'摩耶夫人', place:'摩耶堂', town:'fucheng', x:40, y:24, kind:'bodhif', robe:'#e8e3f2', trim:'#b8862e', halo:'#ffe9a8', dharma:'大愿智幻法门',
+  T({ id:'moye', name:'摩耶夫人', place:'摩耶堂', town:'fucheng', x:41, y:24, kind:'bodhif', robe:'#e8e3f2', trim:'#b8862e', halo:'#ffe9a8', dharma:'大愿智幻法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('摩耶夫人','善男子，我得菩萨大愿智幻法门。一切法如幻，而众生之苦真实不虚。'),
@@ -4484,7 +4497,7 @@ var TEACHERS = [
       L('摩耶夫人','此去天主宫，有王女天主光，得无碍念法门。你去问她，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('摩耶夫人','天主宫在东北。王女天主光在那里。') ] }),
-  T({ id:'tianzhu', name:'王女天主光', place:'天主宫', town:'shiji', x:26, y:11, kind:'bodhif', robe:'#e8b93e', trim:'#7a4a8e', halo:'#ffe9a8', dharma:'无碍念法门',
+  T({ id:'tianzhu', name:'王女天主光', place:'天主宫', town:'shiji', x:25, y:10, kind:'bodhif', robe:'#e8b93e', trim:'#7a4a8e', halo:'#ffe9a8', dharma:'无碍念法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('王女天主光','善男子，我得无碍念清净庄严法门：心念所至，天宫海藏，一时现前，无有障碍。'),
@@ -5217,87 +5230,114 @@ DECOR.fosi = [
   { k:'plant', x:12, y:8, name:'供花', text:'一瓶新摘的茉莉，是镇上卖花女阿莲清早送来的，花瓣上还带着露。' }
 ];
 
+/* 妙光王府大殿：二王分座东西，威慈同殿 */
+DECOR.wangfu = [
+  { k:'throne', x:4, y:1, w:2, name:'西座', text:'西边王座，座后屏风画着雪山刑场，笔意森然。无厌足王理事，先看这幅画：威是摆给人看的，心要先冷下来，才不会真动怒。' },
+  { k:'throne', x:8, y:1, w:2, name:'东座', text:'东边王座，座后屏风画着春水田畴，笔意温然。大光王理事，也先看这幅画：法是给人留路的，话说到人心里，才算数。' },
+  { k:'banner', x:2, y:1, name:'幢幡', text:'幡上绣着「妙光」二字。这一城的光，一半来自威，一半来自慈。' },
+  { k:'banner', x:11, y:1 },
+  { k:'censer', x:6, y:4, name:'香炉', text:'殿中香炉烟气袅袅。二王议事时点香，香尽了，话也该议完了，从不拖到第二炷。' },
+  { k:'table', x:2, y:8, w:2, name:'案几', text:'案上是刑名文书，最上头一份判词，朱批只有四个字：示现而已。' },
+  { k:'table', x:10, y:8, w:2, name:'案几', text:'案上是劝农与赈济的文书，边角都翻毛了。大光王说，文书多看一遍，百姓就少跑一趟。' },
+  { k:'lamp', x:1, y:4, name:'宫灯', text:'宫灯彻夜不熄。守夜的侍卫说，二王留着这盏灯，是给夜里来告状、来求医的人照路的。' },
+  { k:'plant', x:12, y:7, name:'盆栽', text:'一盆兰草，是大光王亲手养的。他说治国跟养兰一样，手重了，根就伤了。' },
+  { k:'cushion', x:6, y:6, solid:false },
+  { k:'cushion', x:7, y:6, solid:false }
+];
+
 var TOWNS = {
   fucheng: { name:'福城', w:54, h:38, spawn:{ x:27, y:32 },
     buildings:[
       { id:'fosi', x:3, y:2, w:6, h:4, roof:'#a03a24', label:'大慈寺', temple:true, interior:{ name:'大慈寺 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[ { name:'鬼子母', x:4, y:6, kind:'goddess', robe:'#b05a80', trim:'#7a3a56', questRole:'none', vigNpc:true, vigId:'guizimu', lines:null } ], items:[ {kind:'page', x:3, y:8} ] } },
-      { id:'chusheng', x:45, y:2, w:4, h:3, roof:'#3d7ea6', label:'出生城商号', interior:{ name:'商号', npcs:[
+      { id:'chusheng', x:45, y:3, w:4, h:3, roof:'#3d7ea6', label:'出生城商号', interior:{ name:'商号', npcs:[
           { name:'商人', x:8, y:3, kind:'sage', robe:'#7a6a2f', trim:'#4a3f1a', questRole:'none', lines:null } ], items:[ {kind:'page', x:3, y:6} ] } },
       { id:'house1', x:14, y:2, w:4, h:3, roof:'#a03a24', label:'民居', interior:{ name:'福城民居', npcs:[
           { name:'老妇人', x:3, y:3, kind:'oldwoman', robe:'#8a6d8e', trim:'#5c4660', lines:null, questRole:'fcBoxGiver' } ], items:[ {kind:'page', x:8, y:3} ] } },
-      { id:'fcH3', x:24, y:2, w:4, h:3, roof:'#b05a80', label:'刘绣娘家', interior:{ name:'刘绣娘家 · 绣坊', npcs:[
+      { id:'fcH3', x:27, y:3, w:4, h:3, roof:'#b05a80', label:'刘绣娘家', interior:{ name:'刘绣娘家 · 绣坊', npcs:[
           { name:'刘绣娘', x:3, y:3, kind:'villagerf', robe:'#b05a80', trim:'#7a3a56', questRole:'fcThimbleGiver', lines:null } ], items:[] } },
-      { id:'fcH2', x:34, y:2, w:4, h:3, roof:'#6b4a2f', label:'陈木匠家', interior:{ name:'陈木匠家', npcs:[
+      { id:'fcH2', x:38, y:3, w:4, h:3, roof:'#6b4a2f', label:'陈木匠家', interior:{ name:'陈木匠家', npcs:[
           { name:'陈木匠', x:3, y:3, kind:'villager', robe:'#6b4a2f', trim:'#3d2a18', questRole:'fcMedTarget', lines:null } ], items:[ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] } },
       { id:'xianshengzhai', x:3, y:11, w:4, h:3, roof:'#8e7a2e', label:'贤胜宅', hut:true },
-      { id:'jianguzhai', x:12, y:11, w:4, h:3, roof:'#5e5e6e', label:'坚固宅', hut:true },
-      { id:'wangfu', x:22, y:10, w:6, h:3, roof:'#5e2f2f', label:'妙光王府', hut:true },
-      { id:'puyantang', x:33, y:11, w:4, h:3, roof:'#4a8e6a', label:'普眼堂', hut:true },
-      { id:'budongan', x:43, y:11, w:4, h:3, roof:'#5c7a8e', label:'不动庵', hut:true },
-      { id:'qubozhai', x:12, y:20, w:4, h:3, roof:'#4a7a5e', label:'瞿波宅', hut:true },
-      { id:'moyetang', x:38, y:20, w:4, h:3, roof:'#e8e3f2', label:'摩耶堂', hut:true },
+      { id:'jianguzhai', x:12, y:12, w:4, h:3, roof:'#5e5e6e', label:'坚固宅', hut:true },
+      { id:'wangfu', x:22, y:9, w:7, h:4, roof:'#5e2f2f', label:'妙光王府', interior:{ name:'妙光王府 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[
+          { name:'宫人', x:2, y:5, kind:'woman', robe:'#7fb6cf', trim:'#4a7a9e', questRole:'none',
+            lines:[ L('宫人','（宫人捧着茶盘，脚步放得极轻）两位王上议事，一位主威，一位主慈，议到最后，总是一同点头。外人只道二王并立，不知这殿里的茶，从来只温一壶。') ] },
+          { name:'宫人', x:11, y:4, kind:'woman', robe:'#a8842c', trim:'#7a5c1a', questRole:'none',
+            lines:[ L('宫人','（宫人整理着幔帐）广场上示现的刑具，夜里都收回库里，擦得锃亮——都是木头纸糊的道具，伤不得人。知道的人不多，王上也不许我们多嘴。') ] },
+          { name:'宫中侍卫', x:4, y:7, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
+            lines:[ L('宫中侍卫','（侍卫按刀而立，目不斜视）殿内止语。小师父是求法的客，王上吩咐过，以礼相待。') ] },
+          { name:'宫中侍卫', x:10, y:7, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
+            lines:[ L('宫中侍卫','（侍卫压低声音）无厌足王那副冷脸，唬得住人；大光王那副笑脸，留得住人。我们当差的，两位都服。') ] } ], items:[ {kind:'page', x:12, y:2} ] } },
+      { id:'puyantang', x:36, y:10, w:4, h:3, roof:'#4a8e6a', label:'普眼堂', hut:true },
+      { id:'budongan', x:45, y:12, w:4, h:3, roof:'#5c7a8e', label:'不动庵', hut:true },
+      { id:'qubozhai', x:10, y:21, w:4, h:3, roof:'#4a7a5e', label:'瞿波宅', hut:true },
+      { id:'moyetang', x:40, y:20, w:4, h:3, roof:'#e8e3f2', label:'摩耶堂', hut:true },
       { id:'house2', x:48, y:20, w:4, h:3, roof:'#7a4a8e', label:'民居', interior:{ name:'渔翁家', npcs:[
           { name:'渔翁', x:8, y:3, kind:'sage', robe:'#4a6a7a', trim:'#2c4450', questRole:'fcBoxTarget', lines:null } ], items:[] } },
-      { id:'fcH1', x:48, y:27, w:4, h:3, roof:'#5c7a3a', label:'王婆婆家', interior:{ name:'王婆婆家', npcs:[
+      { id:'fcH1', x:47, y:26, w:4, h:3, roof:'#5c7a3a', label:'王婆婆家', interior:{ name:'王婆婆家', npcs:[
           { name:'王婆婆', x:3, y:3, kind:'oldwoman', robe:'#7a5c6e', trim:'#4f3a46', questRole:'fcMedGiver', lines:null },
           { name:'玉耶女', x:8, y:3, kind:'villagerf', robe:'#e88bb0', trim:'#b05a80', questRole:'none', vigNpc:true, vigId:'yuye', lines:null } ], items:[] } },
-      { id:'shenguang_an', x:3, y:26, w:4, h:3, roof:'#a8842c', label:'胜光庵', hut:true },
-      { id:'zhangzhe', x:12, y:26, w:4, h:3, roof:'#b8862e', label:'长者宅', hut:true },
-      { id:'miaoyuelou', x:22, y:26, w:4, h:3, roof:'#4a5e8e', label:'妙月楼', hut:true },
-      { id:'miaodeshe', x:31, y:26, w:4, h:3, roof:'#e8e3f2', label:'妙德精舍', hut:true },
-      { id:'wushangtang', x:40, y:26, w:4, h:3, roof:'#7a3a5e', label:'无上堂', hut:true },
-      { id:'deshenglu', x:6, y:31, w:4, h:3, roof:'#7ab648', label:'德生庐', hut:true },
-      { id:'bianxinglu', x:33, y:31, w:4, h:3, roof:'#8e5a2e', label:'遍行草庐', hut:true },
-      { id:'youdelu', x:42, y:31, w:4, h:3, roof:'#e88bb0', label:'有德庐', hut:true },
+      { id:'shenguang_an', x:4, y:27, w:4, h:3, roof:'#a8842c', label:'胜光庵', hut:true },
+      { id:'zhangzhe', x:13, y:27, w:4, h:3, roof:'#b8862e', label:'长者宅', hut:true },
+      { id:'miaoyuelou', x:23, y:28, w:4, h:3, roof:'#4a5e8e', label:'妙月楼', hut:true },
+      { id:'miaodeshe', x:32, y:27, w:4, h:3, roof:'#e8e3f2', label:'妙德精舍', hut:true },
+      { id:'wushangtang', x:41, y:28, w:4, h:3, roof:'#7a3a5e', label:'无上堂', hut:true },
+      { id:'deshenglu', x:5, y:31, w:4, h:3, roof:'#7ab648', label:'德生庐', hut:true },
+      { id:'bianxinglu', x:34, y:31, w:4, h:3, roof:'#8e5a2e', label:'遍行草庐', hut:true },
+      { id:'youdelu', x:43, y:31, w:4, h:3, roof:'#e88bb0', label:'有德庐', hut:true },
       { id:'fc_gate', x:24, y:34, w:6, h:3, roof:'#8a6f4d', label:'福城南门', townExit:true }
     ],
-    landmarks:[],
+    landmarks:[
+      { id:'fcwell', kind:'well', x:20, y:20, w:1, h:1, name:'老井' },
+      { id:'fcstall1', kind:'stall', x:11, y:8, w:2, h:1, name:'花摊', hue:'#e88bb0' },
+      { id:'fcstall2', kind:'stall', x:30, y:24, w:2, h:1, name:'菜摊', hue:'#4c8a3d' }
+    ],
     npcs:[
-      { name:'福城老者', x:31, y:11, kind:'sage', robe:'#7a6a4f', trim:'#4a3b28', questRole:'letterGiver',
+      { name:'福城老者', x:17, y:13, kind:'sage', robe:'#7a6a4f', trim:'#4a3b28', questRole:'letterGiver',
         lines:[ L('福城老者','文殊菩萨正在城中说法，童子，你也是来听法的么？'), L('福城老者','听说南方善知识多得很哩，就是路远，你这双小脚，怕不怕？') ] },
-      { name:'赵大娘', x:18, y:18, kind:'villagerf', robe:'#8e5a2e', trim:'#5c3a1a', questRole:'none',
-        lines:[ L('赵大娘','（赵大娘挎着菜篮，嗓门亮堂）今儿的菜水灵！童子，参访是大事，吃饭也是大事，两样都别耽误。') ] },
-      { name:'阿莲', x:33, y:17, kind:'girl', robe:'#e88bb0', trim:'#b05a80', questRole:'none',
-        lines:[ L('阿莲','（卖花女阿莲把花篮往你面前一送）买花供佛么？今晨的茉莉，香得正好。……不买也成，闻闻香，沾沾喜气。') ] },
-      { name:'更夫老周', x:26, y:25, kind:'sage', robe:'#4a4a5e', trim:'#2c2c3a', questRole:'none',
+      { name:'赵大娘', x:21, y:21, kind:'villagerf', robe:'#8e5a2e', trim:'#5c3a1a', questRole:'none',
+        lines:[ L('赵大娘','（赵大娘在井边淘洗青菜，嗓门亮堂）今儿的菜水灵！童子，参访是大事，吃饭也是大事，两样都别耽误。') ] },
+      { name:'阿莲', x:12, y:10, kind:'girl', robe:'#e88bb0', trim:'#b05a80', questRole:'none',
+        lines:[ L('阿莲','（卖花女阿莲守着寺前花摊，把花篮往你面前一送）买花供佛么？今晨的茉莉，香得正好。……不买也成，闻闻香，沾沾喜气。') ] },
+      { name:'更夫老周', x:29, y:26, kind:'sage', robe:'#4a4a5e', trim:'#2c2c3a', questRole:'none',
         lines:[ L('更夫老周','（老周抱着梆子打盹，惊醒了）天干物燥，小心火烛——哦，是参访的童子。夜里我巡街，你巡你的心，咱俩一样。') ] },
-      { name:'须达长者', x:18, y:27, kind:'sage', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', vigNpc:true, vigId:'sudatta', lines:null },
-      { name:'维摩诘居士', x:36, y:22, kind:'sage', robe:'#e8e3f2', trim:'#b8862e', questRole:'none', vigNpc:true, vigId:'weimo', lines:null },
+      { name:'须达长者', x:19, y:27, kind:'sage', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', vigNpc:true, vigId:'sudatta', lines:null },
+      { name:'维摩诘居士', x:35, y:23, kind:'sage', robe:'#e8e3f2', trim:'#b8862e', questRole:'none', vigNpc:true, vigId:'weimo', lines:null },
       { name:'富长者', x:46, y:7, kind:'sage', robe:'#b8862e', trim:'#7a5c1a', story:'qiongziElder', lines:null },
       { name:'穷子', x:49, y:12, kind:'villager', robe:'#7a6a58', trim:'#4a3f30', story:'qiongzi', lines:null },
-      { name:'受刑的屠户', pid:'tu', x:22, y:21, kind:'villager', robe:'#6b4a2f', trim:'#3d2a18',
+      { name:'受刑的屠户', pid:'tu', x:31, y:17, kind:'villager', robe:'#6b4a2f', trim:'#3d2a18',
         lines:[ L('受刑的屠户','小师父莫怕。我杀生半生，夜夜听见猪羊哭。王上让我在广场上「受」这示现之刑，刀斧都是幻化的，不疼，可围观的人和我，心里都真真切切地怕了。'),
                 L('受刑的屠户','那日我跪在王前发誓：再不操刀。如今在城外种菜，夜里睡得着了。这顿「刑」，是救我的。') ] },
-      { name:'受刑的盗者', pid:'dao', x:29, y:21, kind:'villager', robe:'#4a5e6e', trim:'#2c3a46',
+      { name:'受刑的盗者', pid:'dao', x:24, y:21, kind:'villager', robe:'#4a5e6e', trim:'#2c3a46',
         lines:[ L('受刑的盗者','我偷了半辈子，最怕的就是这广场。王上罚我示现受刑，锁链是幻的，可全城人的眼睛是真的，那滋味，比真锁还重。'),
                 L('受刑的盗者','悔过之后，王上让我守城门：贼最懂贼路。如今我拦下的小贼，都先请他吃碗面，再讲我的故事。') ] },
-      { name:'驼背人', x:21, y:34, kind:'oldwoman', robe:'#7a6a58', trim:'#4a3f30',
-        lines:[ L('驼背人','（驼背人扶着墙）小师父，我这背，驼了三十年了。') ] },
-      { name:'江湖郎中', x:16, y:35, kind:'villager', robe:'#a03a24', trim:'#5c1f12',
+      { name:'驼背人', x:30, y:35, kind:'oldwoman', robe:'#7a6a58', trim:'#4a3f30',
+        lines:[ L('驼背人','（驼背人扶着城门边的墙）小师父，我这背，驼了三十年了。') ] },
+      { name:'江湖郎中', x:22, y:35, kind:'villager', robe:'#a03a24', trim:'#5c1f12',
         lines:[ L('江湖郎中','（江湖郎中摇着铃）包治驼背！治不好，不要钱！') ] },
       { name:'有德童女', x:44, y:35, kind:'girl', robe:'#e88bb0', trim:'#b05a80',
         lines:[ L('有德童女','我与德生童子同修幻住解脱法门，同处一参。他在西边德生庐，参访我二人，去他那里一处便算。'),
                 L('有德童女','幻不是空。水中月捞不着，月光却真照在你手上。知幻而不废行，才是幻住。') ] }
     ],
-    lamps:[ {x:26,y:18,r:85}, {x:27,y:32,r:85}, {x:7,y:7,r:75}, {x:46,y:7,r:70}, {x:7,y:29,r:70}, {x:45,y:29,r:70}, {x:26,y:24,r:75} ]
+    lamps:[ {x:26,y:18,r:85}, {x:27,y:33,r:85}, {x:7,y:7,r:75}, {x:46,y:6,r:70}, {x:12,y:29,r:70}, {x:44,y:30,r:70}, {x:20,y:21,r:75} ]
   },
   shiji: { name:'市集', w:50, h:36, spawn:{ x:6, y:17 },
     buildings:[
-      { id:'chayizhan', x:12, y:3, w:4, h:3, roof:'#2e7a7a', label:'茶棚驿站', interior:{ name:'茶棚驿站', npcs:[
+      { id:'chayizhan', x:10, y:2, w:4, h:3, roof:'#2e7a7a', label:'茶棚驿站', interior:{ name:'茶棚驿站', npcs:[
           { name:'茶博士', x:3, y:3, kind:'villager', robe:'#4a7a5c', trim:'#2c4a38', questRole:'teaRest', lines:null } ], items:[] } },
-      { id:'sjH1', x:21, y:3, w:4, h:3, roof:'#3d6ea5', label:'柳先生家', interior:{ name:'柳先生家', npcs:[
+      { id:'sjH1', x:22, y:2, w:4, h:3, roof:'#3d6ea5', label:'柳先生家', interior:{ name:'柳先生家', npcs:[
           { name:'柳先生', x:3, y:3, kind:'sage', robe:'#4a5e7a', trim:'#2c3a4a', questRole:'none', lines:null } ], items:[ {kind:'page', x:8, y:6} ] } },
-      { id:'shenguang', x:31, y:3, w:4, h:3, roof:'#a03a24', label:'胜光城铁匠铺', interior:{ name:'铁匠铺', npcs:[
+      { id:'shenguang', x:32, y:3, w:4, h:3, roof:'#a03a24', label:'胜光城铁匠铺', interior:{ name:'铁匠铺', npcs:[
           { name:'铁匠', x:3, y:3, kind:'villager', robe:'#6b4a2f', trim:'#3d2a18', questRole:'letterTarget', lines:null } ], items:[ {kind:'beadItem', x:8, y:6} ] } },
-      { id:'mingwen', x:5, y:7, w:4, h:3, roof:'#3d7ea6', label:'名闻学舍', hut:true },
+      { id:'mingwen', x:5, y:6, w:4, h:3, roof:'#3d7ea6', label:'名闻学舍', hut:true },
       { id:'yiyuan', x:14, y:7, w:4, h:3, roof:'#c86a2e', label:'艺苑', hut:true },
-      { id:'tianzhugong', x:24, y:7, w:4, h:3, roof:'#e8b93e', label:'天主宫', hut:true },
+      { id:'tianzhugong', x:24, y:6, w:4, h:3, roof:'#e8b93e', label:'天主宫', hut:true },
       { id:'baozhuangyan', x:36, y:9, w:4, h:3, roof:'#c23b6a', label:'宝庄严阁', hut:true },
       { id:'duoluochuang', x:44, y:4, w:4, h:3, roof:'#8e2f22', label:'多罗幢阁', hut:true },
       { id:'xiushean', x:5, y:25, w:4, h:3, roof:'#b06a8a', label:'休舍庵', hut:true },
       { id:'baotianju', x:14, y:25, w:4, h:3, roof:'#a8842c', label:'宝田居', hut:true },
       { id:'shizian', x:24, y:25, w:4, h:3, roof:'#b8862e', label:'狮子庵', hut:true },
-      { id:'mingzhiju', x:34, y:25, w:4, h:3, roof:'#6e6e4a', label:'明智居', hut:true },
+      { id:'mingzhiju', x:34, y:26, w:4, h:3, roof:'#6e6e4a', label:'明智居', hut:true },
       { id:'haizhuju', x:44, y:25, w:4, h:3, roof:'#2e7a7a', label:'海住精舍', hut:true },
       { id:'sjH2', x:34, y:31, w:4, h:3, roof:'#8a6d8e', label:'陶婆婆家', interior:{ name:'陶婆婆家', npcs:[
           { name:'陶婆婆', x:3, y:3, kind:'oldwoman', robe:'#8a6d8e', trim:'#5c4660', questRole:'none', lines:null } ], items:[] } },
@@ -5307,33 +5347,34 @@ var TOWNS = {
     ],
     landmarks:[
       { id:'paifang', kind:'paifang', x:8, y:13, w:1, h:6, name:'市集牌坊', solidTiles:[[8,13],[8,18]] },
-      { id:'zhonglou', kind:'zhonglou', x:21, y:10, w:2, h:3, name:'钟楼' },
-      { id:'gulou', kind:'gulou', x:27, y:10, w:2, h:3, name:'鼓楼' },
-      { id:'stall1', kind:'stall', x:13, y:13, w:2, h:1, name:'绸缎摊', hue:'#a03a24' },
-      { id:'stall2', kind:'stall', x:33, y:13, w:2, h:1, name:'瓷器摊', hue:'#3d7ea6' },
-      { id:'stall3', kind:'stall', x:13, y:21, w:2, h:1, name:'香烛摊', hue:'#c8a028' },
-      { id:'stall4', kind:'stall', x:33, y:21, w:2, h:1, name:'果子摊', hue:'#4c8a3d' },
+      { id:'zhonglou', kind:'zhonglou', x:19, y:9, w:2, h:3, name:'钟楼' },
+      { id:'gulou', kind:'gulou', x:28, y:11, w:2, h:3, name:'鼓楼' },
+      { id:'stall1', kind:'stall', x:19, y:14, w:2, h:1, name:'绸缎摊', hue:'#a03a24' },
+      { id:'stall2', kind:'stall', x:30, y:14, w:2, h:1, name:'瓷器摊', hue:'#3d7ea6' },
+      { id:'stall3', kind:'stall', x:20, y:19, w:2, h:1, name:'香烛摊', hue:'#c8a028' },
+      { id:'stall4', kind:'stall', x:28, y:18, w:2, h:1, name:'果子摊', hue:'#4c8a3d' },
+      { id:'sjwell', kind:'well', x:42, y:17, w:1, h:1, name:'东井' },
       { id:'jingchuang', kind:'jingchuang', x:45, y:17, w:1, h:1, name:'陀罗尼经幢' }
     ],
     npcs:[
-      { name:'货郎', x:22, y:15, kind:'villager', robe:'#8e5a2e', trim:'#5c3a1a', questRole:'sjTagGiver',
+      { name:'货郎', x:22, y:18, kind:'villager', robe:'#8e5a2e', trim:'#5c3a1a', questRole:'sjTagGiver',
         lines:null },
-      { name:'说书人', x:27, y:21, kind:'sage', robe:'#7a4a8e', trim:'#4a2c5c', story:'baiyu', lines:null },
-      { name:'钱有余', x:17, y:17, kind:'villager', robe:'#7a6a2f', trim:'#4a3f1a', questRole:'sjScaleGiver',
-        lines:[ L('钱有余','（钱有余擦着秤杆，眼睛盯着街口）我这秤，十六两一斤，童叟无欺！谁要说它短了一钱，我跟谁急。') ] },
-      { name:'吴三娘', x:32, y:16, kind:'villagerf', robe:'#a03a24', trim:'#5c1f12', questRole:'sjScaleTarget',
-        lines:[ L('吴三娘','（吴三娘把布匹抖得哗哗响）我这布，织一寸是一寸。做买卖，先得对得起自己的手。') ] },
-      { name:'阿泉', x:41, y:18, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', questRole:'sjWaterTarget',
-        lines:[ L('阿泉','（阿泉挑着空水桶，扁担压得吱呀响）东井的水甜，西井的水浑，挑水这行，也得认水。') ] },
-      { name:'善光女', x:36, y:21, kind:'villagerf', robe:'#e8b93e', trim:'#a8842c', questRole:'none', vigNpc:true, vigId:'shanguang', lines:null },
-      { name:'阿福', x:18, y:22, kind:'villager', robe:'#5c4a3a', trim:'#33261a', questRole:'banditGiver',
-        lines:[ L('阿福','（阿福是商队的脚夫，搓着手，满脸是汗）唉，这趟货……不提了，不提了。') ] },
-      { name:'造楼东家', x:25, y:19, kind:'villager', robe:'#8e6e2e', trim:'#e8b93e',
+      { name:'说书人', x:28, y:20, kind:'sage', robe:'#7a4a8e', trim:'#4a2c5c', story:'baiyu', lines:null },
+      { name:'钱有余', x:18, y:16, kind:'villager', robe:'#7a6a2f', trim:'#4a3f1a', questRole:'sjScaleGiver',
+        lines:[ L('钱有余','（钱有余守在绸缎摊边擦着秤杆，眼睛盯着街口）我这秤，十六两一斤，童叟无欺！谁要说它短了一钱，我跟谁急。') ] },
+      { name:'吴三娘', x:31, y:16, kind:'villagerf', robe:'#a03a24', trim:'#5c1f12', questRole:'sjScaleTarget',
+        lines:[ L('吴三娘','（吴三娘在瓷器摊后把布匹抖得哗哗响）我这布，织一寸是一寸。做买卖，先得对得起自己的手。') ] },
+      { name:'阿泉', x:41, y:19, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', questRole:'sjWaterTarget',
+        lines:[ L('阿泉','（阿泉在东井边挑着空水桶，扁担压得吱呀响）东井的水甜，西井的水浑，挑水这行，也得认水。') ] },
+      { name:'善光女', x:37, y:20, kind:'villagerf', robe:'#e8b93e', trim:'#a8842c', questRole:'none', vigNpc:true, vigId:'shanguang', lines:null },
+      { name:'阿福', x:16, y:23, kind:'villager', robe:'#5c4a3a', trim:'#33261a', questRole:'banditGiver',
+        lines:[ L('阿福','（阿福是商队的脚夫，蹲在南巷口搓着手，满脸是汗）唉，这趟货……不提了，不提了。') ] },
+      { name:'造楼东家', x:24, y:19, kind:'villager', robe:'#8e6e2e', trim:'#e8b93e',
         lines:[ L('造楼东家','（造楼东家指着匠人）我就要第三层！这事没商量！') ] },
-      { name:'市集匠人', x:23, y:23, kind:'villager', robe:'#5c4a3a', trim:'#33261a',
-        lines:[ L('市集匠人','（市集匠人刨着一根梁）木头顺纹刨省力，逆纹崩刃。人，也是这个理。') ] }
+      { name:'市集匠人', x:22, y:22, kind:'villager', robe:'#5c4a3a', trim:'#33261a',
+        lines:[ L('市集匠人','（市集匠人在场边刨着一根梁）木头顺纹刨省力，逆纹崩刃。人，也是这个理。') ] }
     ],
-    lamps:[ {x:24,y:17,r:85}, {x:6,y:17,r:85}, {x:16,y:17,r:75}, {x:34,y:17,r:75}, {x:24,y:8,r:75}, {x:24,y:28,r:75}, {x:45,y:17,r:70} ]
+    lamps:[ {x:24,y:17,r:85}, {x:6,y:17,r:85}, {x:15,y:18,r:75}, {x:36,y:17,r:75}, {x:24,y:9,r:75}, {x:24,y:27,r:75}, {x:43,y:18,r:70} ]
   }
 };
 function genTownTiles(tw){
@@ -5349,15 +5390,31 @@ function genTownTiles(tw){
   }
   function rect(x, y, w, h, c){ for (var j = y; j < y + h; j++) for (var i = x; i < x + w; i++) if (rows[j] && rows[j][i] !== undefined) rows[j][i] = c; }
   if (tw === TOWNS.fucheng){
-    rect(19, 13, 16, 12, 'F');                       /* 中央广场：二王说法、刑场示现之地 */
-    rect(2, 17, 50, 2, 'P'); rect(2, 29, 50, 2, 'P');
-    rect(26, 2, 2, 34, 'P'); rect(8, 2, 2, 34, 'P'); rect(44, 2, 2, 34, 'P');
-    rect(4, 20, 4, 3, ','); rect(46, 13, 4, 3, ','); rect(16, 32, 4, 3, ',');
+    /* 布局取法旧城：街有曲直宽窄，屋舍错落，节点自然生出——寺前庭院、王府前广场、
+       老井、老树、摊口、巷口，不再排成方格行列 */
+    rect(3, 6, 11, 4, 'F');                          /* 大慈寺前庭院：说法集散之地 */
+    rect(22, 13, 7, 1, 'F');                         /* 王府门前 */
+    rect(20, 14, 14, 1, 'F'); rect(19, 15, 16, 1, 'F');
+    rect(18, 16, 18, 5, 'F');                        /* 王府前广场：边缘参差，刑场示现、百姓围看之地 */
+    rect(19, 21, 16, 1, 'F'); rect(21, 22, 12, 1, 'F'); rect(23, 23, 8, 1, 'F');
+    rect(26, 24, 3, 13, 'P'); rect(25, 23, 2, 1, 'P');   /* 主街：南门北上，临广场收窄 */
+    rect(8, 10, 2, 12, 'P'); rect(9, 22, 2, 7, 'P');     /* 西街：自寺前南下，中途向东错开一格 */
+    rect(2, 29, 24, 2, 'P'); rect(26, 30, 2, 2, 'P'); rect(28, 31, 23, 2, 'P');   /* 南巷：东西向，中段向南错开 */
+    rect(10, 5, 21, 1, 'P'); rect(31, 6, 16, 1, 'P'); rect(9, 6, 1, 4, 'P');      /* 北巷：民居门前，东段低一格 */
+    rect(36, 16, 13, 2, 'P'); rect(47, 7, 2, 9, 'P'); rect(43, 6, 6, 1, 'P');     /* 东巷：广场东出，北折至商号、不动庵 */
+    rect(37, 13, 2, 3, 'P'); rect(42, 18, 1, 4, 'P');    /* 普眼堂、摩耶堂门前小径 */
+    rect(4, 20, 4, 3, ','); rect(46, 13, 4, 3, ','); rect(16, 32, 4, 3, ','); rect(38, 33, 3, 2, ',');
+    rows[12][16] = 'T';   /* 广场西北老槐：老者在树下乘凉 */
+    rows[26][18] = 'T';   /* 南巷西口老树：须达长者常在此处 */
+    rows[24][36] = 'T';   /* 广场东南角老树：维摩诘居士的座位 */
   } else {
-    rect(2, 16, 46, 3, 'F'); rect(23, 2, 3, 32, 'F');
-    rect(19, 12, 12, 10, 'F');
-    rect(2, 28, 46, 2, 'P'); rect(2, 5, 46, 1, 'P');
+    /* 市集：主街自西门东行，中段向南错开一格再折回；摊位围着一片参差的石板场，
+       钟楼鼓楼一前一后错开，老树下是说书人的场子，东井在街东头 */
+    rect(2, 16, 18, 3, 'P'); rect(20, 17, 14, 3, 'P'); rect(34, 16, 14, 3, 'P');
+    rect(19, 12, 12, 1, 'F'); rect(18, 13, 14, 7, 'F'); rect(19, 20, 12, 1, 'F'); rect(21, 21, 8, 1, 'F');
+    rect(6, 10, 26, 1, 'P'); rect(14, 24, 30, 2, 'P'); rect(38, 11, 2, 5, 'P');
     rect(30, 31, 3, 3, ','); rect(6, 31, 3, 3, ',');
+    rows[19][29] = 'T';   /* 场边老树：说书人在树下开场 */
   }
   tw.tiles = rows;
 }
@@ -6203,8 +6260,7 @@ var EXTRA_NPCS = [
 ];
 EXTRA_NPCS.forEach(function(e){
   e.ox = e.x; e.oy = e.y; e.t = Math.random() * 6; e.px = e.x * TILE; e.py = e.y * TILE;
-  if (e.sprite === 'monkey') e.sprite = SPR_MONKEY;
-  else if (e.sprite === 'turtle') e.sprite = SPR_TURTLE;
+  if (e.sprite === 'monkey' || e.sprite === 'turtle'){ /* 猴/龟精灵定义在本节之后，统一在定义后补解析（见 SPR_TURTLE 定义后） */ }
   else if (e.sprite === 'cat') e.sprite = SPR_CAT2;
   else if (e.hungry) e.sprite = SPR_HUNGRY;
   else e.sprite = npcSprite(e.kind, e.robe, e.trim);
@@ -6894,6 +6950,12 @@ var SPR_TURTLE = makeSprite([
 "....g....g......",
 "................",
 "................"], { g:'#5c7a3a', w:'#7a9a4a', h:'#a8b878' }, 16, 8);
+/* EXTRA_NPCS 先于猴/龟精灵定义执行，当时只能留字符串，此处补解析为真正的精灵图
+   （旧版在此处赋了 undefined，导致大地图 drawNPC 读 _dispW 抛错、主循环停摆——出城冻结的根源） */
+EXTRA_NPCS.forEach(function(e){
+  if (e.sprite === 'monkey') e.sprite = SPR_MONKEY;
+  else if (e.sprite === 'turtle') e.sprite = SPR_TURTLE;
+});
 var SPR_PARROT = makeSprite([
 ".....rr.........",
 "....gggg........",
@@ -7530,7 +7592,7 @@ addPickup('dung', 25, 18, 'dz1', 'fucheng');
 addPickup('dung', 29, 18, 'dz2', 'fucheng');
 addPickup('dung', 27, 19, 'dz3', 'fucheng');
 /* 小镇寻物任务的物件（只在对应小镇内出现） */
-addPickup('thimble', 30, 5, 'thimble1', 'fucheng');
+addPickup('thimble', 32, 6, 'thimble1', 'fucheng');
 addPickup('goodstag', 35, 21, 'tag1', 'shiji');
 /* 塔下经页 */
 TOWERS.forEach(function(t){ if (t.page) addPickup('page', t.x, t.y + 1, 'tapage' + t.x); });
@@ -8791,6 +8853,13 @@ function applySave(d){
     player.y = Math.max(0, Math.min(twp.h * TILE - 16, player.y));
   }
   returnPos = (d.returnPos && typeof d.returnPos.x === 'number') ? { x: d.returnPos.x, y: d.returnPos.y, world: d.returnPos.world || 'out' } : null;
+  if (TOWNS[world] && !(returnPos && returnPos.world === 'out')){
+    /* 人在镇内而档里没有出镇落点：补上本镇镇口，免得出镇时无处可落 */
+    var gg0 = null;
+    BUILDINGS.forEach(function(b){ if (b.town === world) gg0 = b; });
+    if (gg0) returnPos = { world:'out', x: gg0.doorX * TILE, y: (gg0.doorY + 1) * TILE };
+  }
+  ensureStandable();   /* 旧档若把人存进了墙里石里，读回时就近安置到可站之处（治已卡死的档） */
 
   dayTime = (typeof d.dayTime === 'number') ? d.dayTime : 0.34;
   dayCount = d.dayCount || 1;
@@ -10106,6 +10175,19 @@ function vtNpcTalk(n){
 }
 
 /* ---------- doors ---------- */
+/* 落点保险：任何场景切换之后，若落点陷在墙里、石里、水里（四边都迈不开步），
+   就以落点为心向外逐圈寻一处可站之地安置。镇门、寺门、宫门、洞口、龙宫出口一并受益。 */
+function ensureStandable(){
+  if (canStand(player.x, player.y)) return;
+  var cx = Math.floor((player.x + 8) / TILE), cy = Math.floor((player.y + 8) / TILE);
+  for (var r = 1; r <= 8; r++){
+    for (var oy = -r; oy <= r; oy++) for (var ox = -r; ox <= r; ox++){
+      if (Math.max(Math.abs(ox), Math.abs(oy)) !== r) continue;
+      var nx = (cx + ox) * TILE, ny = (cy + oy) * TILE;
+      if (canStand(nx, ny)){ player.x = nx; player.y = ny; return; }
+    }
+  }
+}
 function enterBuilding(b){
   if (!b) return;
   if (b.town){ enterTown(b); return; }
@@ -10116,6 +10198,7 @@ function enterBuilding(b){
   world = b.id;
   player.x = b.interior.doorX * TILE; player.y = (b.interior.doorY - 1) * TILE;
   player.dir = 'up';
+  ensureStandable();
   sfx.door();
   toast(b.interior.name, 1500);
   diary('推门进了' + b.label + '（' + b.interior.name + '）。');
@@ -10128,14 +10211,25 @@ function enterTown(gate){
   world = gate.town;
   player.x = tw.spawn.x * TILE; player.y = tw.spawn.y * TILE;
   player.dir = 'up';
+  ensureStandable();
   sfx.door();
   toast(tw.name, 1600);
   diary('进了' + tw.name + '。镇里人声灯火，与野外是两个世界。');
 }
 function exitTown(){
+  var townId = world;
+  var rp = (returnPos && returnPos.world === 'out') ? returnPos : null;
+  if (!rp){
+    /* 开局即在镇内、从未由镇口入镇，或旧档没记下出镇落点时：按本镇镇口推定落点。
+       旧版此处直接沿用镇内坐标落到大地图上，人嵌进山石里，四边都迈不开步——出城冻结即此。 */
+    var gate = null;
+    BUILDINGS.forEach(function(b){ if (b.town === townId) gate = b; });
+    if (gate) rp = { world:'out', x: gate.doorX * TILE, y: (gate.doorY + 1) * TILE };
+  }
   world = 'out';
-  if (returnPos){ player.x = returnPos.x; player.y = returnPos.y; }
+  if (rp){ player.x = rp.x; player.y = rp.y; returnPos = rp; }
   player.dir = 'down';
+  ensureStandable();
   sfx.door();
 }
 function exitBuilding(){
@@ -10144,6 +10238,7 @@ function exitBuilding(){
   world = (rp && rp.world) ? rp.world : 'out';
   if (rp){ player.x = rp.x; player.y = rp.y; }
   player.dir = 'down';
+  ensureStandable();
   sfx.door();
 }
 /* 注：进出门没有自动踏入，一律走到门口出提示、按 E（手机「语」键）触发，见 interact() */
@@ -11376,6 +11471,7 @@ function drawPondTransition(){
   }
 }
 function drawNPC(n, now){
+  if (!n.sprite) return;   /* 精灵缺失者跳过，绝不让单个 NPC 的绘制异常停摆主循环 */
   var bx = (n.px !== undefined ? n.px : n.x * TILE), by = (n.py !== undefined ? n.py : n.y * TILE);
   var px = bx - camX, py = by - camY - 2;
   var CS = charScale(), dw = (n.sprite._dispW || n.sprite.width) * CS, dh = dw * n.sprite.height / n.sprite.width;
@@ -12487,8 +12583,13 @@ function uiOpenNow(){ return noteVeil.classList.contains('open'); }
 function loop(ts){
   var dt = Math.min(50, ts - lastT || 16);
   lastT = ts;
-  update(dt);
-  render(ts);
+  try {
+    update(dt);
+    render(ts);
+  } catch (err){
+    /* 单帧异常不得停摆主循环：记入控制台，本帧作罢，游戏继续 */
+    if (window.console && console.error) console.error(err);
+  }
   requestAnimationFrame(loop);
 }
 renderHearts();
