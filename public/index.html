@@ -375,6 +375,7 @@
       .diary-list li{ padding:7px 2px; border-bottom:1px dashed var(--line); font-size:16px; line-height:1.65; }
       .diary-list .dtag{ color:var(--gold); font-size:12.5px; margin-right:6px; white-space:nowrap; }
       .quest{ border:1px solid var(--line); border-radius:8px; padding:8px 12px; margin:0 0 8px; background:var(--btn); }
+      .sec-title{ font-size:14px; letter-spacing:3px; color:#8a6f3f; margin:12px 0 8px; font-weight:700; }
       .quest .qt{ font-size:15px; font-weight:700; }
       .quest .qs{ float:right; font-size:12.5px; color:var(--accent); }
       .quest .qd{ font-size:13.5px; color:var(--ink-soft); line-height:1.6; margin-top:2px; }
@@ -553,7 +554,7 @@
   <body>
     <div class="wrap">
       <div class="hud">
-        <div class="hearts" id="hearts" aria-label="体力：五颗心，共十点血，半颗心为一点"><canvas id="heartsCv" width="104" height="20"></canvas></div>
+        <div class="hearts" id="hearts" aria-label="体力：开局两颗心，经书收集可提升上限至五颗心"><canvas id="heartsCv" width="104" height="20"></canvas></div>
         <canvas id="manaCv" width="122" height="24" aria-label="法力与咒语调息" title="法力（蓝格）与四咒调息（彩点）"></canvas>
         <div class="spellchip" id="spellChip" title="当前装备的咒语：按 K 或点「咒」键直接施放；在笔记本物品页可换装备">咒：未装备</div>
         <div class="objective" id="objective">……</div>
@@ -584,20 +585,26 @@
           <div class="smana" id="spellMana"></div>
         </div>
 
+        <div class="spells" id="cookPanel">
+          <div class="stitle" id="cookTitle">生 火 做 饭</div>
+          <div id="cookList"></div>
+          <div class="smana">在寺中灶台、斋堂茶炉与野外火塘处按 E 生火；做好收进背包。</div>
+        </div>
+
         <div class="veil open" id="startVeil">
           <div class="card">
             <img src="cover.webp" alt="善财童子参访记封面" style="display:block;width:min(300px,78vw);height:auto;margin:0 auto 12px;border-radius:10px" />
             <h1>善财童子参访记</h1>
             <div class="sub">华严 · 入法界品 · 五十三参</div>
             <p>福城之中，文殊师利为众说法。善财童子进前请问：「我已发菩提心，但不知云何学菩萨行、云何修菩萨道？」</p>
-            <p>文殊告诉他：亲近善知识，是成就一切智的根本。于是善财辞别福城，一路向南——五十三位善知识，五十三处道场，等他一一参访。</p>
+            <p>文殊告诉他：亲近善知识，是成就一切智的根本。于是善财辞别福城，一路向南，五十三位善知识，五十三处道场，等他一一参访。</p>
             <p>笔记本里记着地图、日记、物品与对话，末页可以存档：行程直接存进这台设备的浏览器里，关页重开点「继续行程」即可续玩；另可导出文件或存档码备份。</p>
             <div class="keys">
               移动：方向键 / WASD（手机用方向键盘）<br />
               对话・进门・出门・休整：E 或空格（手机 A 键）&nbsp;·&nbsp; 挥杖：J（手机 B 键）<br />
               咒语：K 施放已装备的咒（手机点「咒」键）；换装备在笔记本物品页，数字键 1–4 也可直放<br />
               笔记本：N 键或右上角按钮 &nbsp;·&nbsp; 服食草药：H 键<br />
-              体力五颗心、十点血：受击少一点（半颗心），靠草药、红心、药师咒、寺庙休整回复。体力耗尽回福城重来，参访进度不丢。
+              体力开局两颗心、四点血：受击少一点（半颗心），靠草药、红心、寺庙休整与亲手做的斋饭回复。累计收集经书满 10、30、50 本，上限各加一颗心，封顶五颗心。苹果树可以爬上去用手杖敲果子；菜园、山林、水边、市集能采素食材料，在灶台与火塘处生火做饭。背包与任务都在笔记本里，手机点下方「背包」「任务」按钮直达。体力耗尽回福城重来，参访进度不丢。
             </div>
             <button class="go" id="startBtn" type="button">启程参访</button>
             <button class="go" id="continueBtn" type="button" style="display:none">继续行程</button>
@@ -613,8 +620,10 @@
             <div class="tabs" id="noteTabs">
               <button type="button" data-tab="map">地图</button>
               <button type="button" data-tab="visit">参访</button>
+              <button type="button" data-tab="quest">任务</button>
               <button type="button" data-tab="diary">日记</button>
-              <button type="button" data-tab="items">物品</button>
+              <button type="button" data-tab="items">背包</button>
+              <button type="button" data-tab="cook">食谱</button>
               <button type="button" data-tab="chat">对话</button>
               <button type="button" data-tab="save">存档</button>
             </div>
@@ -623,11 +632,13 @@
               <div class="maplegend">走过的地方才会显形。金点是已参访的善知识，红点是下一参，白点是你自己。城镇、寺庙周边是安全区，鬼怪烦恼昼夜不入内；野外入夜后怪多，出城前先备好咒语与草药。</div>
             </div>
             <div class="npage" id="page-visit"><ul class="journal-list" id="journalList"></ul></div>
+            <div class="npage" id="page-quest"><div id="questPage"></div></div>
             <div class="npage" id="page-diary">
               <div id="questList"></div>
               <ul class="diary-list" id="diaryList"></ul>
             </div>
             <div class="npage" id="page-items"><div id="itemList"></div></div>
+            <div class="npage" id="page-cook"><div id="cookBook"></div></div>
             <div class="npage" id="page-chat"><div class="chatlog" id="chatLog"></div></div>
             <div class="npage" id="page-save"><div id="savePage"></div></div>
             <div class="booknav">
@@ -671,6 +682,8 @@
         </div>
         <div class="aux">
           <button id="auxNote" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3.5 H19 V20.5 H7 Z"/><path d="M7 3.5 V20.5"/><path d="M10.5 8 H16 M10.5 12 H16"/></svg>笔记本</button>
+          <button id="auxBag" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 8.5 h12 l1 11 a1.5 1.5 0 0 1-1.5 1.7 h-11 A1.5 1.5 0 0 1 5 19.5 Z"/><path d="M9 8.5 V6.8 a3 3 0 0 1 6 0 V8.5"/><path d="M9.5 13.5 h5"/></svg>背包</button>
+          <button id="auxQuest" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 4.5 V20"/><path d="M6 5.5 c2.5-1.6 4.5 1.4 7 0 l4.5-1 v6 l-4.5 1 c-2.5 1.4-4.5-1.6-7 0"/></svg>任务</button>
           <button id="auxSound" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2 v5.6 h3.8 L12.5 19 V5 L7.3 9.2 Z" fill="currentColor"/><path d="M15.8 9.2 a4.2 4.2 0 0 1 0 5.6 M18.2 6.8 a7.6 7.6 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>声音</button>
           <button id="auxMusic" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9.5 18.2 V6.8 L19.5 4.6 V15"/><circle cx="6.8" cy="18.2" r="2.7"/><circle cx="16.8" cy="15" r="2.7"/></svg>氛围乐</button>
         </div>
@@ -1810,7 +1823,7 @@ function ptWuyan(){
 }
 /* ================================================================
    五十三参全员立绘：主角团十人之外，其余参访对象一律走下方
-   通用立绘工坊 ptGen——同一套像素工艺（96×112、ramp8 八阶
+   通用立绘工坊 ptGen，同一套像素工艺（96×112、ramp8 八阶
    明暗、无纯黑描边，轮廓以本色最深一阶收），但每人的袍色与
    饰缘色直接取自 TEACHERS 里该人的 robe / trim，冠服按身份
    分流（比丘剃发、比丘尼剃发女相、菩萨宝冠、王通天冠、长者
@@ -2142,18 +2155,18 @@ var PORTRAITS = {
   '善财': ptShancai(), '文殊菩萨': ptWen(), '观自在菩萨': ptGuan(), '普贤菩萨': ptPuxian(),
   '弥勒菩萨': ptMile(), '龙树比丘': ptLongshu(), '龙女': ptLongnv(), '大吉祥天女': ptJixiang(),
   '婆珊婆演底主夜神': ptPoshan(), '无厌足王': ptWuyan(),
-  /* —— 比丘三位：剃发无冠，手物各随其门 —— */
+  /* ， 比丘三位：剃发无冠，手物各随其门 ， */
   '德云比丘': ptGen({ robe:'#8a6d4f', trim:'#5a4028', head:'shaved', face:{ down:true }, prop:'staff', pattern:'cloud' }),
   '海云比丘': ptGen({ robe:'#4a7a8c', trim:'#2c4a56', head:'shaved', face:{ down:true }, prop:'conch', pattern:'wave' }),
   '善住比丘': ptGen({ robe:'#a8842c', trim:'#7a5c1a', head:'shaved', face:{ smile:true }, prop:'ruyi' }),
   '海幢比丘': ptGen({ robe:'#6a5a8e', trim:'#443a5e', head:'shaved', face:{ down:true }, prop:'scroll', pattern:'check' }),
-  /* —— 菩萨诸位：宝冠璎珞，法器随门 —— */
+  /* ， 菩萨诸位：宝冠璎珞，法器随门 ， */
   '金刚藏菩萨': ptGen({ robe:'#7a7a8e', trim:'#e8b93e', head:'crown', jewel:'#7a7a8e', necklace:true, prop:'vajra' }),
   '功德林菩萨': ptGen({ robe:'#4c8a3d', trim:'#e8b93e', head:'crown', jewel:'#4c8a3d', necklace:true, prop:'flower', pattern:'leaf' }),
   '金刚幢菩萨': ptGen({ robe:'#5e6e8e', trim:'#e8b93e', head:'crown', jewel:'#5e6e8e', necklace:true, prop:'banner', pattern:'check' }),
   '法慧菩萨': ptGen({ robe:'#8e6e2e', trim:'#e8b93e', head:'crownF', jewel:'#3d7ea6', necklace:true, prop:'book' }),
   '正趣菩萨': ptGen({ robe:'#2e6e8e', trim:'#e8b93e', head:'crown', jewel:'#2e6e8e', necklace:true, prop:'cloud', pattern:'wave' }),
-  /* —— 长者 · 居士 · 大士：束髻蓄须，年齿分明 —— */
+  /* ， 长者 · 居士 · 大士：束髻蓄须，年齿分明 ， */
   '弥伽大士': ptGen({ robe:'#4c8a3d', trim:'#2f5c26', head:'topknot', beard:'black', prop:'medicineGourd', pattern:'leaf' }),
   '解脱长者': ptGen({ robe:'#7a4a8e', trim:'#4c2c5c', head:'topknot', beard:'grey', beardLong:true, prop:'bigBeads', pattern:'cloud' }),
   '遍行外道': ptGen({ robe:'#8e5a2e', trim:'#5c3a1a', head:'topknot', beard:'black', prop:'staff' }),
@@ -2165,28 +2178,28 @@ var PORTRAITS = {
   '明智居士': ptGen({ robe:'#6e6e4a', trim:'#46462c', head:'topknot', beard:'black', prop:'scroll' }),
   '法宝髻长者': ptGen({ robe:'#8e2f22', trim:'#e8b93e', head:'topknot', beard:'grey', jewel:'#c22e2e', prop:'beads' }),
   '最寂静婆罗门': ptGen({ robe:'#e8e3f2', trim:'#8a8474', head:'topknot', beard:'white', beardLong:true, face:{ down:true }, sacredThread:true, prop:'conch' }),
-  /* —— 王：大光王通天冠持如意，与无厌足王冕旒金节分开 —— */
+  /* ， 王：大光王通天冠持如意，与无厌足王冕旒金节分开 ， */
   '大光王': ptGen({ robe:'#c8a028', trim:'#8e6e14', head:'king', face:{ smile:true }, prop:'ruyi' }),
-  /* —— 优婆夷四位：发髻长衣、念珠随身，神情各异 —— */
+  /* ， 优婆夷四位：发髻长衣、念珠随身，神情各异 ， */
   '休舍优婆夷': ptGen({ robe:'#b06a8a', trim:'#7a4460', head:'hairF', face:{ down:true }, necklace:false, prop:'beads', pattern:'flower' }),
   '不动优婆夷': ptGen({ robe:'#5c7a8e', trim:'#3a4f5e', head:'hairF', face:{ stern:true, down:true }, prop:'sprout' }),
   '贤胜优婆夷': ptGen({ robe:'#8e7a2e', trim:'#5e5018', head:'hairF', prop:'waterBowl' }),
   '具足优婆夷': ptGen({ robe:'#2e7a7a', trim:'#1a4f4f', head:'hairF', face:{ down:true }, prop:'beads', pattern:'wave' }),
-  /* —— 女众：发髻女装，各随其门 —— */
+  /* ， 女众：发髻女装，各随其门 ， */
   '婆须密多女': ptGen({ robe:'#c23b6a', trim:'#8e2448', head:'hairF', pin:'flower', necklace:true, prop:'mirror', pattern:'flower' }),
   '释迦瞿波女': ptGen({ robe:'#4a7a5e', trim:'#2c4f3c', head:'hairF', pin:'flower', face:{ down:true }, prop:'flower' }),
   '师子频呻比丘尼': ptGen({ robe:'#b8862e', trim:'#7a5c1a', head:'nun', face:{ stern:true }, prop:'banner' }),
-  /* —— 童子童女：双髻双鬟，年少笑颜 —— */
+  /* ， 童子童女：双髻双鬟，年少笑颜 ， */
   '遍友童子师': ptGen({ robe:'#3d7ea6', trim:'#e8e3f2', head:'childM', prop:'book' }),
   '善知众艺童子': ptGen({ robe:'#c86a2e', trim:'#8e4418', head:'childM', prop:'brush' }),
   '德生童子': ptGen({ robe:'#7ab648', trim:'#4c7a2c', head:'childM', prop:'moonPearl', pattern:'cloud' }),
   '有德童女': ptGen({ robe:'#e88bb0', trim:'#4c7a2c', head:'childF', prop:'moonPearl', pattern:'flower' }),
-  /* —— 天神 · 地神 · 药神：神格冠服 —— */
+  /* ， 天神 · 地神 · 药神：神格冠服 ， */
   '大天神': ptGen({ robe:'#c8402a', trim:'#e8b93e', head:'god', jewel:'#c8402a', face:{ stern:true }, necklace:true, prop:'cloud', pattern:'cloud' }),
   '安住地神': ptGen({ robe:'#7a5a34', trim:'#4a3620', head:'hairF', pin:'grain', face:{ down:true }, prop:'grain' }),
   '坚固地神': ptGen({ robe:'#6e5636', trim:'#3f2f1a', head:'hairF', face:{ stern:true }, prop:'sprout' }),
   '主药神': ptGen({ robe:'#3a8e5e', trim:'#e8e3f2', head:'crown', jewel:'#3a8e5e', necklace:true, prop:'medicineGourd', pattern:'leaf' }),
-  /* —— 夜神六位：长发及腰，月簪花簪各异，灯器随门 —— */
+  /* ， 夜神六位：长发及腰，月簪花簪各异，灯器随门 ， */
   '普德净光主夜神': ptGen({ robe:'#4a4a7a', trim:'#e8e3f2', head:'night', face:{ down:true }, prop:'lotusLamp', pattern:'star' }),
   '喜目观察众生主夜神': ptGen({ robe:'#5e4a7a', trim:'#e8b93e', head:'night', face:{ smile:true }, prop:'banner', pattern:'star' }),
   '普救众生妙德夜神': ptGen({ robe:'#6e3a5e', trim:'#e8e3f2', head:'night', prop:'herb', pattern:'star' }),
@@ -2194,7 +2207,7 @@ var PORTRAITS = {
   '守护一切众生主夜神': ptGen({ robe:'#4a3a5e', trim:'#e8b93e', head:'night', prop:'lampRound', pattern:'star' }),
   '开敷一切树华主夜神': ptGen({ robe:'#5e7a3a', trim:'#e88bb0', head:'night', pin:'flower', prop:'flower', pattern:'flower' }),
   '大愿精进力救护夜神': ptGen({ robe:'#7a2e3a', trim:'#e8b93e', head:'night', pin:'flame', face:{ stern:true }, prop:'torch', pattern:'star' }),
-  /* —— 天女 · 夫人 · 王女：宝冠高髻，贵气分明 —— */
+  /* ， 天女 · 夫人 · 王女：宝冠高髻，贵气分明 ， */
   '妙德圆满神': ptGen({ robe:'#b03a6a', trim:'#e8b93e', head:'queen', jewel:'#b03a6a', necklace:true, prop:'ruyi', pattern:'flower' }),
   '摩耶夫人': ptGen({ robe:'#e8e3f2', trim:'#b8862e', head:'queen', jewel:'#4c8a3d', necklace:true, prop:'flower' }),
   '王女天主光': ptGen({ robe:'#e8b93e', trim:'#7a4a8e', head:'queen', jewel:'#7a4a8e', necklace:true, prop:'moonPearl' })
@@ -3037,12 +3050,12 @@ function drawGroundFx(tx, ty, sx, sy){
   }
   var vi = Math.floor(hash2(tx, ty) * 3) % 3;
   if (zone){
-    if (h < zone.d){ ctx.drawImage(FLOWER_SPR[zone.t][vi], sx, sy); return; }
+    if (h < zone.d){ if (NA_FLOWER.complete && NA_FLOWER.naturalWidth && h < zone.d * 0.45){ ctx.drawImage(NA_FLOWER, sx, sy); return; } ctx.drawImage(FLOWER_SPR[zone.t][vi], sx, sy); return; }
     if (h < zone.d + 0.20){ ctx.drawImage(TUFT_SPR[vi], sx, sy); return; }
     if (h > 0.94){ ctx.drawImage(SHRUB_SPR[vi % 2], sx, sy); return; }
   } else {
-    if (h < 0.05) ctx.drawImage(TUFT_SPR[vi], sx, sy);
-    else if (h > 0.986) ctx.drawImage(SHRUB_SPR[vi % 2], sx, sy);
+    if (h < 0.11){ if (NA_TUFT.complete && NA_TUFT.naturalWidth && h < 0.055) ctx.drawImage(NA_TUFT, sx, sy); else ctx.drawImage(TUFT_SPR[vi], sx, sy); }
+    else if (h > 0.978) ctx.drawImage(SHRUB_SPR[vi % 2], sx, sy);
   }
 }
 /* 丘陵分坡：南缘亮带是阳坡、北缘暗带是背阴，东西收边，丘体有了向背 */
@@ -3272,8 +3285,8 @@ var BUILDINGS = [
       { name:'农家娃', x:3, y:6, kind:'child', robe:'#7a9e43', trim:'#4f5e30', questRole:'none', lines:null } ], items:[ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] } },
   { id:'chaoyin', x:117, y:73, w:5, h:4, roof:'#2e7a7a', label:'潮音寺', temple:true, interior:{ name:'潮音寺 · 圆通殿', hall:true, w:14, h:11, doorX:7, npcs:[], items:[] } },
   { id:'puxian', x:15, y:81, w:6, h:4, roof:'#7a4a8e', label:'普贤寺', temple:true, interior:{ name:'普贤寺 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[ { name:'周利槃特', x:5, y:6, kind:'monk', robe:'#8a6d4f', trim:'#5a4028', questRole:'none', vigNpc:true, vigId:'zhouli', lines:null } ], items:[ {kind:'page', x:10, y:8} ] } },
-  { id:'deyun_an', x:118, y:6, w:3, h:3, roof:'#8a6f4d', label:'妙峰庵', hut:true },
-  { id:'haichuang_an', x:52, y:65, w:3, h:3, roof:'#8a6f4d', label:'海幢庵', hut:true },
+  { id:'deyun_an', x:118, y:6, w:3, h:3, roof:'#8a6f4d', label:'妙峰庵', hut:true, interior:{ name:'妙峰庵', npcs:[], items:[ {kind:'page', x:3, y:3} ] } },
+  { id:'haichuang_an', x:52, y:65, w:3, h:3, roof:'#8a6f4d', label:'海幢庵', hut:true, interior:{ name:'海幢庵', npcs:[], items:[ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] } },
   { id:'shuyuan', x:149, y:15, w:5, h:3, roof:'#3d6ea5', label:'临溪书院', interior:{ name:'临溪书院 · 讲堂', npcs:[
       { name:'山长', x:3, y:3, kind:'sage', robe:'#4a5e7a', trim:'#2c3a4a', questRole:'none', lines:null },
       { name:'学子', x:8, y:6, kind:'child', robe:'#7a9e43', trim:'#4f5e30', questRole:'none', lines:null } ], items:[ {kind:'page', x:9, y:3} ] } },
@@ -3289,6 +3302,7 @@ var BUILDINGS = [
   /* 两镇镇口：大地图上只留城门作出入口，按 E 入镇（小镇为独立地图，见 TOWNS） */
   { id:'gate_fucheng', x:27, y:48, w:4, h:3, roof:'#8a6f4d', label:'福城', town:'fucheng' },
   { id:'gate_shiji', x:141, y:53, w:4, h:3, roof:'#8a6f4d', label:'市集', town:'shiji' },
+  { id:'gate_miaoguang', x:54, y:44, w:5, h:3, roof:'#8a6f4d', label:'妙光城', town:'miaoguang' },
   /* 鹿苑王宫：国王之宫（与无厌足王严格分开），九色鹿当廷自陈之地 */
   { id:'wangong', x:46, y:60, w:6, h:4, roof:'#b8862e', label:'鹿苑王宫', interior:{ name:'王宫 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[
       { name:'悅頭檀王', x:7, y:2, kind:'king', robe:'#8e2f22', trim:'#e8b93e', questRole:'jiuseKing', lines:null },
@@ -3313,7 +3327,7 @@ var BUILDINGS = [
       { name:'雪山童子', x:6, y:3, kind:'child', robe:'#e8e3f2', trim:'#8a8172', questRole:'none', vigNpc:true, vigId:'xueshan', lines:null } ], items:[] } },
   { id:'zhanxingdong', x:166, y:6, w:4, h:3, roof:'#6e675c', label:'东山占星窟', hut:true, cave:true, interior:{ name:'东山占星窟', w:13, h:10, doorX:6, npcs:[
       { name:'占星外道', x:6, y:3, kind:'sage', robe:'#5c4a6e', trim:'#382c46', questRole:'none', lines:null } ], items:[] } },
-  { id:'lexingdong', x:8, y:70, w:4, h:3, roof:'#6e675c', label:'西林乐行窟', hut:true, cave:true, interior:{ name:'西林乐行窟', w:13, h:10, doorX:6, npcs:[
+  { id:'lexingdong', x:66, y:36, w:4, h:3, roof:'#6e675c', label:'中原乐行窟', hut:true, cave:true, interior:{ name:'中原乐行窟', w:13, h:10, doorX:6, npcs:[
       { name:'乐行外道', x:6, y:3, kind:'villager', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', lines:null } ], items:[] } },
   { id:'baihuodong', x:122, y:102, w:4, h:3, roof:'#6e675c', label:'熔岩拜火窟', hut:true, cave:true, interior:{ name:'熔岩拜火窟', w:13, h:10, doorX:6, npcs:[
       { name:'拜火外道', x:6, y:3, kind:'villager', robe:'#a03a24', trim:'#5c1f12', questRole:'none', lines:null } ], items:[] } }
@@ -3580,7 +3594,7 @@ DECOR.shandong = [
   { k:'rock', x:12, y:4 },
   { k:'rock', x:6, y:8 }
 ];
-/* 苦行窟：石床、蒲团、豆灯——断食枯坐，一物不多 */
+/* 苦行窟：石床、蒲团、豆灯，断食枯坐，一物不多 */
 DECOR.kuxingdong = [
   { k:'bed', x:2, y:1, h:2, name:'石床', text:'石床上只铺一层干草，薄得硌人。苦行外道说，睡得太舒服，心就忘了债还没还清。' },
   { k:'cushion', x:5, y:3, solid:false },
@@ -3589,7 +3603,7 @@ DECOR.kuxingdong = [
   { k:'jar', x:1, y:8, name:'水缸', text:'缸里大半缸清水，是他一天的份额：断食不断水，水喝完了，今天就不再添。' },
   { k:'lamp', x:9, y:7, name:'豆灯', text:'一盏豆灯，油只有小半盏。他说，灯也断食，亮一分，是一分。' }
 ];
-/* 断见窟：茶桌、卧榻、盆花——日子过得松快，处处是现成的好时光 */
+/* 断见窟：茶桌、卧榻、盆花，日子过得松快，处处是现成的好时光 */
 DECOR.duanjiandong = [
   { k:'table', x:5, y:5, w:2, name:'茶桌', text:'桌上一壶粗茶、两只碗。断见外道说，一只自己喝，一只留给偶然来的人：偶然，才有意思。' },
   { k:'chair', x:5, y:6 },
@@ -3598,7 +3612,7 @@ DECOR.duanjiandong = [
   { k:'plant', x:10, y:7, name:'盆花', text:'这盆是新移的，还没开。他说，开不开随它，他不替花发愁。' },
   { k:'jar', x:1, y:8, name:'茶缸', text:'缸里存的是山泉水，沏茶专使它。他说，水没有来世，水只有这一缸，喝一口少一口，更要喝得高兴。' }
 ];
-/* 雪窟：偈壁、经函、蒲团——童子刻偈守洞，冷而明净 */
+/* 雪窟：偈壁、经函、蒲团，童子刻偈守洞，冷而明净 */
 DECOR.xueshandong = [
   { k:'rock', x:9, y:2, name:'偈壁', text:'壁上刻着两行字，刻痕还新：「诸行无常，是生灭法；生灭灭已，寂灭为乐。」下半句旁边，留着补刻的浅痕。' },
   { k:'shelf', x:2, y:1, name:'经函', text:'石台上放着几函旧经，是童子一路背上山的。他说，经在，偈就不孤单。' },
@@ -3607,7 +3621,7 @@ DECOR.xueshandong = [
   { k:'bed', x:10, y:6, h:2, name:'石床', text:'石床上铺着一件旧衣当被。妙峰山上夜里冷，童子说，冷得清醒，正好背偈。' },
   { k:'lamp', x:3, y:6, name:'油灯', text:'灯下放着一把小凿子，是刻偈用的。童子说，字刻进石里，风就吹不走了。' }
 ];
-/* 占星窟：星图经架、天窗、浑象桌——夜里观星，白日补图 */
+/* 占星窟：星图经架、天窗、浑象桌，夜里观星，白日补图 */
 DECOR.zhanxingdong = [
   { k:'shelf', x:2, y:1, name:'星图架', text:'架上卷着一轴轴星图，边角都磨毛了。占星外道说，一颗星一张图，五十年，才画满这一架。' },
   { k:'shelf', x:10, y:1, name:'星图架', text:'这一架是历书与推步的稿子，字小得像蚂蚁。他说，星不等人，稿子得趁眼睛还好时写完。' },
@@ -3617,7 +3631,7 @@ DECOR.zhanxingdong = [
   { k:'lamp', x:3, y:6, name:'油灯', text:'灯罩着红纸：观星的人怕白光晃眼，红光下，眼睛能守得久些。' },
   { k:'rock', x:2, y:4, name:'天窗石', text:'洞顶裂开一线，正对着这块石头。夜里星光从裂缝里漏下来，落在石上，像一封没写完的信。' }
 ];
-/* 乐行窟：果灶、饭桌、盆栽——烤果待客，修行先修一张笑脸 */
+/* 乐行窟：果灶、饭桌、盆栽，烤果待客，修行先修一张笑脸 */
 DECOR.lexingdong = [
   { k:'stove', x:8, y:3, name:'果灶', text:'灶上烤着一串野果，甜香满洞。乐行外道说，果子熟了先敬客，客不来，就敬自己，一样是敬。' },
   { k:'table', x:3, y:5, w:2, name:'饭桌', text:'桌上摆着干果、野菜和一壶果酒，杯子却有四只。他说，多备的杯子，是给还没进门的人留的。' },
@@ -3626,7 +3640,7 @@ DECOR.lexingdong = [
   { k:'plant', x:10, y:7, name:'盆栽', text:'盆里种的是一棵小果树，刚挂了两个青果。他天天看，说看着果子红起来，就是修行。' },
   { k:'jar', x:1, y:8, name:'酒缸', text:'缸里是自酿的果酒，封口压着石头。他说酒不催人，人也别催酒，时候到了，自然香。' }
 ];
-/* 拜火窟：火塘居中，蒲团环列——守火如守心，一夜添柴三回 */
+/* 拜火窟：火塘居中，蒲团环列，守火如守心，一夜添柴三回 */
 DECOR.baihuodong = [
   { k:'stove', x:6, y:5, name:'火塘', text:'洞中一塘火，终年不熄。拜火外道守着它，说火里住着一位老神，看了人间一万年。' },
   { k:'cushion', x:4, y:5, solid:false },
@@ -3635,6 +3649,25 @@ DECOR.baihuodong = [
   { k:'censer', x:3, y:2, name:'香炉', text:'炉里燃的是松枝与乳香，是敬火的供品。他说，火吃香，人闻香，各得其所。' },
   { k:'rock', x:10, y:2, name:'火纹石', text:'石头被百年的烟火熏出一层红纹。他说，这是火签的名，签了一百年了。' },
   { k:'jar', x:10, y:7, name:'柴棚角', text:'角落里码着劈好的干柴，按粗细排着。他夜里起来添三回柴，风雨无阻：火塘的夜，比人的夜长。' }
+];
+
+/* 妙峰庵：德云比丘的住处，庵主多在门外松下说法，庵里只有蒲团、经卷与一炉未冷的香 */
+DECOR.deyun_an = [
+  { k:'shrine', x:2, y:1, name:'佛龛', text:'龛前一炉香，烟还未冷。德云比丘说法去了，香替他守着庵。' },
+  { k:'cushion', x:5, y:4, solid:false },
+  { k:'table', x:8, y:2, w:2, name:'经案', text:'案上摊着一卷《华严经》，页角压着一片干松针，是读到妙峰云深处时夹进去的。' },
+  { k:'bed', x:1, y:7, h:2, name:'云板床', text:'床板硬，被子薄。庵里过的是山里的日子：早课的钟，就是闹钟。' },
+  { k:'stove', x:10, y:7, name:'茶灶', text:'灶上坐着一把粗陶壶，水温着。山里待客，没有好茶，只有一壶不冷的水。' },
+  { k:'lamp', x:10, y:3, name:'油灯', text:'灯芯剪得齐整。德云比丘说，念佛如添油，勤，则亮。' }
+];
+/* 海幢庵：海幢比丘住处，庵主在门外海潮声里坐禅，庵内临海一面开着窗 */
+DECOR.haichuang_an = [
+  { k:'shrine', x:9, y:1, name:'佛龛', text:'龛里供的是观音。海边的人家敬观音，海幢比丘说，他自己，也在被听的人里面。' },
+  { k:'cushion', x:5, y:5, solid:false },
+  { k:'table', x:2, y:2, w:2, name:'经案', text:'案上是一册抄了一半的《般若心经》，字迹疏朗，如海潮退后的沙纹。' },
+  { k:'bed', x:10, y:7, h:2, name:'床榻', text:'床头挂着一串贝壳风铃，海风过处，叮叮当当，是这间庵的晚课。' },
+  { k:'stove', x:1, y:7, name:'灶台', text:'灶膛干净，米缸半满。出家人的一日三餐，都在这方灶台上有着落。' },
+  { k:'plant', x:10, y:3, name:'盆栽', text:'窗台上一盆海芙蓉，是渔家孩子送的，谢他替亡父念了一夜经。' }
 ];
 
 BUILDINGS.forEach(function(b){
@@ -3650,7 +3683,7 @@ BUILDINGS.forEach(function(b){
   }
 });
 /* ================================================================
-   外道洞窟·探险隧道：七窟不是敞开的大石室，而是一条蜿蜒的线性隧道——
+   外道洞窟·探险隧道：七窟不是敞开的大石室，而是一条蜿蜒的线性隧道，
    自洞口曲折而入，沿途串起一间间石室、窄道、转弯与岔口，蛇群盘踞、
    盗贼埋伏都在沿途，最深处尽头才是外道独居的房间（旧室内的陈设、
    人物、物品原样平移过去，一件不改）。布局以种子确定性生成，
@@ -4126,7 +4159,7 @@ function drawLandmark(g, lm, camX, camY, now){
     g.fillStyle = 'rgba(40,22,8,.3)'; g.fillRect(px - 2, py - 5, w + 4, 1);
     landmarkLabel(g, cx, py + 24, lm.name);
   } else if (lm.kind === 'well'){
-    /* 石井：井栏一圈、木架井绳、吊着水桶，井台石板被水浸得发暗——镇里人打水说话的地方 */
+    /* 石井：井栏一圈、木架井绳、吊着水桶，井台石板被水浸得发暗，镇里人打水说话的地方 */
     g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(px + 1, py + 12, 14, 3);
     g.fillStyle = '#8d8578'; g.fillRect(px + 1, py + 7, 14, 7);
     g.fillStyle = '#a39a88'; g.fillRect(px + 1, py + 7, 14, 2);
@@ -4645,7 +4678,7 @@ var TEACHERS = [
       L('鞞瑟胝罗居士','此去宝庄严城，有婆须密多女。世人议论她，你莫先存成见，去问她，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('鞞瑟胝罗居士','宝庄严城在东边。婆须密多女的法门，在欲际上见分晓。') ] }),
-  T({ id:'posu', name:'婆须密多女', place:'宝庄严城', x:132, y:58, kind:'woman', robe:'#c23b6a', trim:'#8e2448', dharma:'离贪欲际法门',
+  T({ id:'posu', name:'婆须密多女', place:'宝庄严城', x:147, y:63, kind:'woman', robe:'#c23b6a', trim:'#8e2448', dharma:'离贪欲际法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('婆须密多女','善男子，世人笑我，我不辩。我得离贪欲际法门：就在欲海的边际上站着，看潮起潮落，脚不沾水。'),
@@ -4663,7 +4696,7 @@ var TEACHERS = [
       L('大吉祥天女','此去名闻国，有遍友童子师，教一邑童子读书识字。你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('大吉祥天女','名闻国在西边。遍友童子师在那里教书。') ] }),
-  T({ id:'bianyou', name:'遍友童子师', place:'名闻国', x:96, y:58, kind:'child', robe:'#3d7ea6', trim:'#e8e3f2', dharma:'善友教授法门',
+  T({ id:'bianyou', name:'遍友童子师', place:'名闻国', x:99, y:51, kind:'child', robe:'#3d7ea6', trim:'#e8e3f2', dharma:'善友教授法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('遍友童子师','善男子，我得善友教授法门：教一邑童子读书识字，令其开蒙向善。善友之教，不在高深。'),
@@ -4726,7 +4759,7 @@ var TEACHERS = [
       L('无上胜长者','此去狮子庵，有师子频呻比丘尼，大愿如狮子吼。你去问她，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('无上胜长者','狮子庵在东边。师子频呻比丘尼在那里。') ] }),
-  T({ id:'shizi', name:'师子频呻比丘尼', place:'狮子庵', x:160, y:80, kind:'nun', robe:'#b8862e', trim:'#7a5c1a', dharma:'成就大愿法门',
+  T({ id:'shizi', name:'师子频呻比丘尼', place:'狮子庵', x:143, y:82, kind:'nun', robe:'#b8862e', trim:'#7a5c1a', dharma:'成就大愿法门',
     main:[
       L(SC,'善知识，我已发菩提心，但不知云何学菩萨行、云何修菩萨道？'),
       L('师子频呻比丘尼','善男子，我得成就一切大愿智幻庄严法门。尼众修行，先立大愿。'),
@@ -4960,7 +4993,7 @@ var TEACHERS = [
       L('正趣菩萨','此去西南毗卢楼阁，有弥勒菩萨，将为你开阁门。你去问他，菩萨云何学菩萨行、修菩萨道。')
     ],
     done:[ L('正趣菩萨','毗卢楼阁在西南。推门入阁，弥勒菩萨在等你。') ] }),
-  T({ id:'mile', name:'弥勒菩萨', place:'毗卢楼阁', x:88, y:84, kind:'bodhi', robe:'#c8402a', trim:'#e8b93e', halo:'#ffe9a8', dharma:'入楼阁法门',
+  T({ id:'mile', name:'弥勒菩萨', place:'毗卢楼阁', x:63, y:148, kind:'bodhi', robe:'#c8402a', trim:'#e8b93e', halo:'#ffe9a8', dharma:'入楼阁法门',
     main:[
       L('弥勒菩萨','善财，随我来，弹指之间，楼阁门开。'),
       L('弥勒菩萨','你看：一阁之中，重重无尽，一一境界皆是毗卢遮那的庄严。你走过的每一参，都在这里了。楼阁境界虽无尽，菩萨行愿的究竟却不在我这里。'),
@@ -5517,7 +5550,7 @@ var VILLAGERS = [
     lines:[ L('村长','胜光城虽小，靠的是人人肯搭把手。童子，你这一路，也是靠人搭手吧？') ] },
   { name:'小沙弥', x:21, y:51, kind:'child', robe:'#c8a028', trim:'#8e6e14', questRole:'escortee',
     lines:[ L('小沙弥','师父让我去药庐取药，我、我有点怕林子里的游魄……') ] },
-  { name:'船夫', x:169, y:58, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', questRole:'boatman', noClear:true,
+  { name:'船夫', x:126, y:148, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', questRole:'boatman', noClear:true,
     lines:null }
 ];
 VILLAGERS.forEach(function(v){ v.sprite = npcSprite(v.kind, v.robe, v.trim); });
@@ -5653,6 +5686,34 @@ DECOR.sjH3 = [
   { k:'plant', x:10, y:1, name:'盆栽', text:'窗台上一棵小葱，是小满自己种的，宝贝得很。' }
 ];
 
+DECOR.shenguang_an = [
+  { k:'shrine', x:2, y:1, name:'佛龛', text:'龛前供花新鲜，清水一盏。静庵尼说，供佛不在多，在天天换。' },
+  { k:'bed', x:10, y:1, h:2, name:'床榻', text:'被褥叠得齐整，枕边一串念珠，珠子被摩挲得发亮。' },
+  { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上筛了一半的豆子，好的坏的，分作两堆。尼师说，筛豆如筛心，坏的拣出去，好的留下。' },
+  { k:'chair', x:4, y:6 },
+  { k:'stove', x:1, y:8, name:'灶台', text:'灶上温着一壶热水，是给过路人预备的。庵门不锁，水也不断。' },
+  { k:'lamp', x:10, y:5, name:'油灯', text:'灯油满满的。尼师说，夜里若有人迷路，远远看见这点光，就知道镇子在哪边。' },
+  { k:'jar', x:10, y:8, name:'豆缸', text:'缸里是今年的新豆。尼师过冬的粮食，一半在缸里，一半在施出去的粥里。' }
+];
+/* 遍行草庐：主人遍行外道常年在外云游，庐中留字，是一间有说明的空屋 */
+DECOR.bianxinglu = [
+  { k:'table', x:4, y:4, w:2, name:'留字条', text:'桌上压着一张字条，是遍行外道的笔迹：「吾行天下，庐不锁门。过客渴者，灶边有水；倦者，榻上可卧。唯经卷勿动，动者自乱其行。」' },
+  { k:'bed', x:1, y:1, h:2, name:'床榻', text:'榻上铺着干净的草席，像是主人昨日才走，又像随时会回来。' },
+  { k:'stove', x:10, y:7, name:'灶台', text:'灶是冷的，灶边却备着一罐清水、一碟盐，是留给借宿过客的。' },
+  { k:'shelf', x:9, y:1, name:'经架', text:'架上是各家的经卷，佛、道、儒，挨着放。字条上说了：勿动。' },
+  { k:'lamp', x:1, y:6, name:'油灯', text:'灯里还有半盏油。主人走得再远，也给这间庐留了一盏灯。' }
+];
+/* 有德庐：有德童女的住处，她多半时候在镇上与人论幻住法门，庵里留着她的经卷与茶具 */
+DECOR.youdelu = [
+  { k:'shrine', x:9, y:1, name:'佛龛', text:'龛前供着一枝水中捞起的莲。童女说，莲是幻，香是真，供幻，即是供真。' },
+  { k:'table', x:4, y:5, w:2, name:'茶案', text:'案上两只茶盏，一只给自己，一只给来客。童女待客，先倒茶，再论法。' },
+  { k:'chair', x:4, y:6 },
+  { k:'bed', x:1, y:1, h:2, name:'床榻', text:'榻边挂着一面小铜镜，镜背刻着两个字：观幻。' },
+  { k:'shelf', x:10, y:7, name:'经架', text:'架上多是讲幻化法门的经卷，书脊都翻得起了毛。' },
+  { k:'lamp', x:1, y:7, name:'油灯', text:'灯下有一张写了一半的偈，末句空着，像在等什么人来续。' },
+  { k:'plant', x:10, y:3, name:'盆栽', text:'一盆昙花。童女说，它只开一夜，开的那夜，她不睡，看花，也不看花。' }
+];
+
 /* 大慈寺追加陈设：只能往 hallDecor 的整套大殿格局上追加，不可整体赋值覆盖，
    否则主尊佛像、胁侍、罗汉、幢幡与殿前长明灯（lampstand）会被冲掉。
    追加三件的位置（11,2 / 2,1 / 12,8）与主尊(6,1)、胁侍、长明灯(3,2 / 10,2)、
@@ -5678,6 +5739,56 @@ DECOR.wangfu = [
   { k:'cushion', x:7, y:6, solid:false }
 ];
 
+/* 妙光城图书馆：三架书各有读处，城志、路引、食单皆可翻 */
+DECOR.mg_lib = [
+  { k:'shelf', x:1, y:1, name:'城志架', text:'《妙光城志》：城以二王并治得名。无厌足王主威，以如幻之刑示现于广场，十年间刀斧未尝伤人；大光王主慈，赈济劝农，夜开宫门听讼。志末一行小字：威所以止恶，慈所以生善，二王缺一，城光必偏。' },
+  { k:'shelf', x:9, y:1, name:'路引架', text:'架上是南行路引抄本，墨迹还新：出妙光城东去安住国，不动优婆夷在彼；再南有海幢庵、金刚台。抄本末页批注：路远莫惧，善知识一位接着一位，如灯传灯。' },
+  { k:'table', x:5, y:5, w:2, name:'阅书案', text:'案上摊着一册食单抄本，记着城里斋堂的全斋做法：青菜、香菇、豆腐、冬瓜同锅，名曰罗汉斋，逢节才做。页边小注：材料在东街商铺与市集都齐。' },
+  { k:'shelf', x:5, y:1, name:'经架', text:'经架上多是律部抄本。藏书吏说，无厌足王的如幻解脱，根子在律：先明戒相之虚实，才懂示现之权便。' },
+  { k:'lamp', x:10, y:8, name:'油灯', text:'馆里的灯罩着纱，护书，先护火。' },
+  { k:'plant', x:1, y:8, name:'盆栽', text:'一盆文竹，是老塾师退休那年送来的，叶子细密，像写满了小字。' }
+];
+/* 妙光城商铺：货柜与柜台，买卖在掌柜处当面议 */
+DECOR.mg_shop = [
+  { k:'cabinet', x:1, y:1, name:'货柜', text:'柜里粳米、豆腐、面粉分格码着，都是做饭的材料。掌柜说，他这铺子一半是卖给城里人的，一半是卖给赶路人的。' },
+  { k:'cabinet', x:2, y:1 },
+  { k:'table', x:5, y:4, w:3, name:'柜台', text:'柜台上摆着一杆小秤、一串念珠。掌柜立了个规矩：买料用念珠结账，山里采的鲜货，他也收，折成念珠，两头都不吃亏。' },
+  { k:'jar', x:10, y:8, name:'米缸', text:'缸里的新米是今早从市集驮来的，还带着糠香。' },
+  { k:'lamp', x:10, y:5, name:'油灯', text:'灯下是掌柜的账本，进出两清，赊账的那几页，从来不锁。' }
+];
+DECOR.mg_h1 = [
+  { k:'shrine', x:2, y:1, name:'佛龛', text:'龛前供着一束茉莉。秦大娘说，她男人当差辛苦，她替他在佛前多站一会儿。' },
+  { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上扣着半锅粥，是给当差晚归的人留的。' },
+  { k:'chair', x:4, y:6 },
+  { k:'bed', x:10, y:1, h:2, name:'床榻', text:'床头叠着纳了一半的鞋底，针脚密。' },
+  { k:'stove', x:1, y:8, name:'灶台', text:'灶上煨着萝卜汤，香气淡淡的。' },
+  { k:'lamp', x:10, y:5, name:'油灯', text:'灯芯剪得短，省油，也防风。' }
+];
+DECOR.mg_h2 = [
+  { k:'cabinet', x:10, y:8, name:'货柜', text:'柜里是货郎的存货：针头线脑、火石、盐包，走村串巷，全靠这一柜。' },
+  { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上摊着一张走了二十年的路图，边角都翻烂了，妙光城在正中间，被指头摸得发亮。' },
+  { k:'chair', x:4, y:6 },
+  { k:'bed', x:1, y:1, h:2, name:'床榻', text:'榻边靠着货担，担子两头，一头是货，一头是日子。' },
+  { k:'shrine', x:9, y:1, name:'佛龛', text:'龛小，供品更小，是一颗路上拾的松子。货郎说，心意到了，就够了。' },
+  { k:'lamp', x:1, y:5, name:'油灯', text:'灯油满满的，货郎说，明早还要赶早路。' }
+];
+DECOR.mg_h3 = [
+  { k:'shelf', x:9, y:1, name:'书架', text:'架上是塾师三十年的课本，从《千字文》到《妙光城志》，按年头排着，像一排学生。' },
+  { k:'table', x:4, y:5, w:2, name:'书案', text:'案上摊着学生的字课，红圈打得密。塾师说，圈是夸的，点是提醒的，孩子先看圈，才有勇气看点。' },
+  { k:'chair', x:4, y:6 },
+  { k:'bed', x:1, y:1, h:2, name:'床榻', text:'枕边一本翻烂的《论语》，书脊是自己重新装订的。' },
+  { k:'lamp', x:10, y:5, name:'油灯', text:'灯下压着一张告示：束脩随力，贫家子弟，分文不取。' },
+  { k:'plant', x:10, y:8, name:'盆栽', text:'一盆兰草，是学生们凑钱送的，养了九年，年年开花。' }
+];
+DECOR.mg_h4 = [
+  { k:'table', x:4, y:5, w:2, name:'绣绷', text:'绣绷上是未完的王府图，朱门绣了三遍才定的色。王绣娘说，红要正，像王上的威；又要暖，像王上的慈。' },
+  { k:'shrine', x:2, y:1, name:'佛龛', text:'龛前供着一枝茉莉，是她绣帕子时照着绣的真花。' },
+  { k:'bed', x:10, y:1, h:2, name:'床榻', text:'枕边线笸箩里，丝线按色排着，红是红、青是青。' },
+  { k:'chair', x:4, y:6 },
+  { k:'cabinet', x:10, y:8, name:'线柜', text:'柜里是绣好的帕子，叠得方正，等外乡客来挑。' },
+  { k:'lamp', x:1, y:5, name:'油灯', text:'绣娘的灯比别家亮些，她说，针脚要在灯下才认得清。' }
+];
+
 var TOWNS = {
   fucheng: { name:'福城', w:54, h:38, spawn:{ x:27, y:32 },
     buildings:[
@@ -5690,23 +5801,17 @@ var TOWNS = {
           { name:'刘绣娘', x:3, y:3, kind:'villagerf', robe:'#b05a80', trim:'#7a3a56', questRole:'fcThimbleGiver', lines:null } ], items:[] } },
       { id:'fcH2', x:38, y:3, w:4, h:3, roof:'#6b4a2f', label:'陈木匠家', interior:{ name:'陈木匠家', npcs:[
           { name:'陈木匠', x:3, y:3, kind:'villager', robe:'#6b4a2f', trim:'#3d2a18', questRole:'fcMedTarget', lines:null } ], items:[ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] } },
-      { id:'wangfu', x:22, y:9, w:7, h:4, roof:'#5e2f2f', label:'妙光王府', interior:{ name:'妙光王府 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[
-          { name:'宫人', x:2, y:5, kind:'woman', robe:'#7fb6cf', trim:'#4a7a9e', questRole:'none',
-            lines:[ L('宫人','（宫人捧着茶盘，脚步放得极轻）两位王上议事，一位主威，一位主慈，议到最后，总是一同点头。外人只道二王并立，不知这殿里的茶，从来只温一壶。') ] },
-          { name:'宫人', x:11, y:4, kind:'woman', robe:'#a8842c', trim:'#7a5c1a', questRole:'none',
-            lines:[ L('宫人','（宫人整理着幔帐）广场上示现的刑具，夜里都收回库里，擦得锃亮——都是木头纸糊的道具，伤不得人。知道的人不多，王上也不许我们多嘴。') ] },
-          { name:'宫中侍卫', x:4, y:7, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
-            lines:[ L('宫中侍卫','（侍卫按刀而立，目不斜视）殿内止语。小师父是求法的客，王上吩咐过，以礼相待。') ] },
-          { name:'宫中侍卫', x:10, y:7, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
-            lines:[ L('宫中侍卫','（侍卫压低声音）无厌足王那副冷脸，唬得住人；大光王那副笑脸，留得住人。我们当差的，两位都服。') ] } ], items:[ {kind:'page', x:12, y:2} ] } },
       { id:'house2', x:48, y:20, w:4, h:3, roof:'#7a4a8e', label:'民居', interior:{ name:'渔翁家', npcs:[
           { name:'渔翁', x:8, y:3, kind:'sage', robe:'#4a6a7a', trim:'#2c4450', questRole:'fcBoxTarget', lines:null } ], items:[] } },
       { id:'fcH1', x:47, y:26, w:4, h:3, roof:'#5c7a3a', label:'王婆婆家', interior:{ name:'王婆婆家', npcs:[
           { name:'王婆婆', x:3, y:3, kind:'oldwoman', robe:'#7a5c6e', trim:'#4f3a46', questRole:'fcMedGiver', lines:null },
           { name:'玉耶女', x:8, y:3, kind:'villagerf', robe:'#e88bb0', trim:'#b05a80', questRole:'none', vigNpc:true, vigId:'yuye', lines:null } ], items:[] } },
-      { id:'shenguang_an', x:4, y:27, w:4, h:3, roof:'#a8842c', label:'胜光庵', hut:true },
-      { id:'bianxinglu', x:34, y:31, w:4, h:3, roof:'#8e5a2e', label:'遍行草庐', hut:true },
-      { id:'youdelu', x:43, y:31, w:4, h:3, roof:'#e88bb0', label:'有德庐', hut:true },
+      { id:'shenguang_an', x:4, y:27, w:4, h:3, roof:'#a8842c', label:'胜光庵', hut:true, interior:{ name:'胜光庵', npcs:[
+          { name:'静庵尼', x:3, y:3, kind:'nun', robe:'#8a6d4f', trim:'#5a4028', questRole:'none',
+            lines:[ L('静庵尼','（静庵尼正在庵里筛豆子，见你进来，拈起一颗饱满的）这庵小，住我一人，倒也清净。胜光二字，是先师留的：心里有光，住哪里都是胜处。'),
+                    L('静庵尼','灶上有热水，赶路的人，喝一碗再走。佛龛前的供花是今早换的，你闻，是不是有股太阳味？') ] } ], items:[] } },
+      { id:'bianxinglu', x:34, y:31, w:4, h:3, roof:'#8e5a2e', label:'遍行草庐', hut:true, interior:{ name:'遍行草庐', npcs:[], items:[ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] } },
+      { id:'youdelu', x:43, y:31, w:4, h:3, roof:'#e88bb0', label:'有德庐', hut:true, interior:{ name:'有德庐', npcs:[], items:[] } },
       { id:'fc_gate', x:24, y:34, w:6, h:3, roof:'#8a6f4d', label:'福城南门', townExit:true }
     ],
     landmarks:[
@@ -5724,7 +5829,7 @@ var TOWNS = {
       { name:'贫女难陀', x:4, y:8, kind:'oldwoman', robe:'#7a6a58', trim:'#4a3f30', questRole:'lampGiver',
         lines:[ L('贫女难陀','（贫女难陀望着大慈寺的殿门，合着掌）那盏灯，夜夜亮着。我路过时，总要站一站。') ] },
       { name:'更夫老周', x:29, y:26, kind:'sage', robe:'#4a4a5e', trim:'#2c2c3a', questRole:'none',
-        lines:[ L('更夫老周','（老周抱着梆子打盹，惊醒了）天干物燥，小心火烛——哦，是参访的童子。夜里我巡街，你巡你的心，咱俩一样。') ] },
+        lines:[ L('更夫老周','（老周抱着梆子打盹，惊醒了）天干物燥，小心火烛，哦，是参访的童子。夜里我巡街，你巡你的心，咱俩一样。') ] },
       { name:'须达长者', x:19, y:27, kind:'sage', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', vigNpc:true, vigId:'sudatta', lines:null },
       { name:'维摩诘居士', x:35, y:23, kind:'sage', robe:'#e8e3f2', trim:'#b8862e', questRole:'none', vigNpc:true, vigId:'weimo', lines:null },
       { name:'富长者', x:46, y:7, kind:'sage', robe:'#b8862e', trim:'#7a5c1a', story:'qiongziElder', lines:null },
@@ -5789,6 +5894,65 @@ var TOWNS = {
         lines:[ L('市集匠人','（市集匠人在场边刨着一根梁）木头顺纹刨省力，逆纹崩刃。人，也是这个理。') ] }
     ],
     lamps:[ {x:24,y:17,r:85}, {x:6,y:17,r:85}, {x:15,y:18,r:75}, {x:36,y:17,r:75}, {x:24,y:9,r:75}, {x:24,y:27,r:75}, {x:43,y:18,r:70} ]
+  },
+  /* 妙光城：无厌足王与大光王所居之王城，独立成城，不寄福城。
+     规模为寻常村落数倍：北门入城，主街直抵王府，府前广场行示现之刑，
+     图书馆藏城志与路引，商铺通市集食材之买卖，民居四户、居民沿街而住。 */
+  miaoguang: { name:'妙光城', w:48, h:34, spawn:{ x:24, y:5 },
+    buildings:[
+      { id:'mg_gate', x:21, y:1, w:6, h:3, roof:'#8a6f4d', label:'妙光城北门', townExit:true },
+      { id:'wangfu', x:20, y:10, w:9, h:5, roof:'#8e2f22', label:'妙光王府', interior:{ name:'妙光王府 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[
+          { name:'宫人', x:2, y:5, kind:'woman', robe:'#7fb6cf', trim:'#4a7a9e', questRole:'none',
+            lines:[ L('宫人','（宫人捧着茶盘，脚步放得极轻）两位王上议事，一位主威，一位主慈，议到最后，总是一同点头。外人只道二王并立，不知这殿里的茶，从来只温一壶。') ] },
+          { name:'宫人', x:11, y:4, kind:'woman', robe:'#a8842c', trim:'#7a5c1a', questRole:'none',
+            lines:[ L('宫人','（宫人整理着幔帐）广场上示现的刑具，夜里都收回库里，擦得锃亮，都是木头纸糊的道具，伤不得人。知道的人不多，王上也不许我们多嘴。') ] },
+          { name:'宫中侍卫', x:4, y:7, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
+            lines:[ L('宫中侍卫','（侍卫按刀而立，目不斜视）殿内止语。小师父是求法的客，王上吩咐过，以礼相待。') ] },
+          { name:'宫中侍卫', x:10, y:7, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
+            lines:[ L('宫中侍卫','（侍卫压低声音）无厌足王那副冷脸，唬得住人；大光王那副笑脸，留得住人。我们当差的，两位都服。') ] } ], items:[ {kind:'page', x:12, y:2} ] } },
+      { id:'mg_lib', x:4, y:12, w:5, h:3, roof:'#4a5e7a', label:'图书馆', interior:{ name:'妙光城图书馆', npcs:[
+          { name:'藏书吏', x:3, y:3, kind:'sage', robe:'#4a5e7a', trim:'#2c3a4a', questRole:'none', lines:null } ], items:[ {kind:'page', x:9, y:6} ] } },
+      { id:'mg_shop', x:39, y:12, w:5, h:3, roof:'#a8842c', label:'商铺', interior:{ name:'妙光城商铺', npcs:[
+          { name:'妙光掌柜', x:3, y:3, kind:'villager', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', lines:null } ], items:[] } },
+      { id:'mg_h1', x:4, y:20, w:4, h:3, roof:'#a03a24', label:'民居', interior:{ name:'城西民居', npcs:[
+          { name:'秦大娘', x:3, y:3, kind:'villagerf', robe:'#8e5a2e', trim:'#5c3a1a', questRole:'none',
+            lines:[ L('秦大娘','（秦大娘在择菜，择得又快又净）我家那口子在王府当差，回来总说，二位王上，一个唱威，一个唱慈，城里的日子，就这么唱安稳了。'),
+                   L('秦大娘','图书馆就在西街北头，商铺在东街，童子要买做饭的材料，去东街找掌柜，他那儿米面豆腐都齐。') ] } ], items:[] } },
+      { id:'mg_h2', x:40, y:20, w:4, h:3, roof:'#5c7a3a', label:'民居', interior:{ name:'城东民居', npcs:[
+          { name:'丁货郎', x:3, y:3, kind:'villager', robe:'#7a6a2f', trim:'#4a3f1a', questRole:'none',
+            lines:[ L('丁货郎','（丁货郎卸下货担，捶着肩）我走村串巷二十年，妙光城是我见过最奇的一座城：王上天天在广场上「行刑」，行了十年，没伤过一根汗毛。'),
+                   L('丁货郎','外乡人初见都吓得腿软，看惯了就懂了：那刑，是行给活人看的镜子。') ] } ], items:[ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] } },
+      { id:'mg_h3', x:10, y:27, w:4, h:3, roof:'#7a4a8e', label:'民居', interior:{ name:'城南民居', npcs:[
+          { name:'老塾师', x:3, y:3, kind:'sage', robe:'#4a5e7a', trim:'#2c3a4a', questRole:'none',
+            lines:[ L('老塾师','（老塾师放下书卷，扶了扶眼镜）老朽在城南设帐三十年，教过的孩子，有的当了差，有的种了田。书这东西，不在读得多，在读了肯改。'),
+                   L('老塾师','图书馆的《妙光城志》，还是老朽年轻时参与编的。童子有暇，去翻翻，城里的旧事，都在里头。') ] } ], items:[] } },
+      { id:'mg_h4', x:34, y:27, w:4, h:3, roof:'#3d6ea5', label:'民居', interior:{ name:'城南民居', npcs:[
+          { name:'王绣娘', x:3, y:3, kind:'villagerf', robe:'#b05a80', trim:'#7a3a56', questRole:'none',
+            lines:[ L('王绣娘','（王绣娘绣着一方帕子，上面是广场与王府）这帕子是给外乡客的念想：别处买王府的画，我这儿绣王府的影。'),
+                   L('王绣娘','大光王的王妃最喜欢茉莉，我这帕角绣的，就是茉莉。花小，香远，跟大光王待人一个样。') ] } ], items:[] } }
+    ],
+    landmarks:[
+      { id:'mgwell', kind:'well', x:17, y:20, w:1, h:1, name:'城井' },
+      { id:'mgstall1', kind:'stall', x:15, y:15, w:2, h:1, name:'果子摊', hue:'#c23b2a' },
+      { id:'mgstall2', kind:'stall', x:31, y:15, w:2, h:1, name:'香烛摊', hue:'#c8a028' },
+      { id:'mgjingchuang', kind:'jingchuang', x:33, y:21, w:1, h:1, name:'陀罗尼经幢' }
+    ],
+    npcs:[
+      { name:'刑场差役', x:24, y:19, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
+        lines:[ L('刑场差役','（差役守在广场中，声气不高，却透着威严）广场示现，围看可以，莫要喧哗。刀斧锁链都是幻化的道具，王上的法，是行给人心看的。'),
+               L('刑场差役','小师父是来参王上的吧？二位王上都在王府大殿里，广场北边那座朱门的，就是。') ] },
+      { name:'围观老者', x:21, y:20, kind:'sage', robe:'#7a6a4f', trim:'#4a3b28', questRole:'none',
+        lines:[ L('围观老者','（老者拄着杖，看广场上的示现，像在看一出演了半辈子的戏）我年轻时也怕过。怕着怕着，就把偷心、贪心一点点怕没了。这城里的人，都是这么过来的。') ] },
+      { name:'城门老倌', x:24, y:6, kind:'sage', robe:'#4a4a5e', trim:'#2c2c3a', questRole:'none',
+        lines:[ L('城门老倌','（老倌守着北门，见了生人先笑）进城的客，先去广场站站，再进王府。头一回见示现的人，腿都软；见完再见王上，话就听得进去了。这是妙光城的规矩，也是王上的苦心。') ] },
+      { name:'卖花女小棠', x:17, y:17, kind:'girl', robe:'#e88bb0', trim:'#b05a80', questRole:'none',
+        lines:[ L('卖花女小棠','（小棠守着果子摊边的花篮）买花么？供王府、供佛，都好。……不买也成，广场上的事，比花好看，你多站会儿。') ] },
+      { name:'小栓子', x:38, y:24, kind:'child', robe:'#7a9e43', trim:'#4f5e30', questRole:'none',
+        lines:[ L('小栓子','（小栓子在南街口踢着石子）我爹在商铺对门打铁，我娘在西街卖菜。我长大了，要去图书馆当差，天天看书，不花钱！') ] },
+      { name:'挑水汉', x:8, y:24, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', questRole:'none',
+        lines:[ L('挑水汉','（挑水汉歇下担子，捶着腰）城井的水甜，王府、图书馆、商铺，一城人都吃这口井。我这担子，一头挑水，一头挑日子。') ] }
+    ],
+    lamps:[ {x:24,y:7,r:85}, {x:7,y:15,r:75}, {x:41,y:15,r:75}, {x:24,y:20,r:85}, {x:12,y:30,r:70}, {x:36,y:30,r:70} ]
   }
 };
 function genTownTiles(tw){
@@ -5804,7 +5968,7 @@ function genTownTiles(tw){
   }
   function rect(x, y, w, h, c){ for (var j = y; j < y + h; j++) for (var i = x; i < x + w; i++) if (rows[j] && rows[j][i] !== undefined) rows[j][i] = c; }
   if (tw === TOWNS.fucheng){
-    /* 布局取法旧城：街有曲直宽窄，屋舍错落，节点自然生出——寺前庭院、王府前广场、
+    /* 布局取法旧城：街有曲直宽窄，屋舍错落，节点自然生出，寺前庭院、王府前广场、
        老井、老树、摊口、巷口，不再排成方格行列 */
     rect(3, 6, 11, 4, 'F');                          /* 大慈寺前庭院：说法集散之地 */
     rect(22, 13, 7, 1, 'F');                         /* 王府门前 */
@@ -5821,6 +5985,22 @@ function genTownTiles(tw){
     rows[12][16] = 'T';   /* 广场西北老槐：老者在树下乘凉 */
     rows[26][18] = 'T';   /* 南巷西口老树：须达长者常在此处 */
     rows[24][36] = 'T';   /* 广场东南角老树：维摩诘居士的座位 */
+  } else if (tw === TOWNS.miaoguang){
+    /* 妙光城：北门入城，主街南下抵王府北墙，绕行东西两街至府前广场；
+       图书馆在西街、商铺在东街，四户民居分踞城西、城东与城南小巷 */
+    rect(23, 4, 3, 6, 'P');                          /* 北门内主街 */
+    rect(4, 8, 40, 2, 'P');                          /* 北横街：贯通东西两街 */
+    rect(6, 10, 2, 16, 'P');                         /* 西街：图书馆、城西民居临街 */
+    rect(40, 10, 2, 16, 'P');                        /* 东街：商铺、城东民居临街 */
+    rect(13, 15, 23, 1, 'F');                        /* 王府前广场北沿（王府门前） */
+    rect(12, 16, 25, 5, 'F');                        /* 广场：示现刑场、市集与围看之所 */
+    rect(14, 21, 21, 1, 'F'); rect(17, 22, 15, 1, 'F');   /* 广场南沿参差收束 */
+    rect(6, 24, 36, 2, 'P');                         /* 南横街：广场南出 */
+    rect(4, 30, 40, 1, 'P');                         /* 城南小巷：两户民居门前 */
+    rect(11, 26, 1, 4, 'P'); rect(35, 26, 1, 4, 'P');     /* 民居门前小径 */
+    rect(2, 32, 7, 1, ','); rect(38, 32, 7, 1, ','); rect(44, 5, 2, 3, ',');
+    rows[17][10] = 'T';   /* 广场西口老槐 */
+    rows[18][37] = 'T';   /* 广场东口老树 */
   } else {
     /* 市集：主街自西门东行，中段向南错开一格再折回；摊位围着一片参差的石板场，
        钟楼鼓楼一前一后错开，老树下是说书人的场子，东井在街东头 */
@@ -5904,7 +6084,7 @@ function townResidentLines(name){
   }
   if (name === '更夫老周'){
     return [ L(name,'（老周敲了敲梆子）我打更三十年，这镇里的夜，就没出过大岔子。灯油足、人心齐，夜就短。'),
-             L(name, night ? '三更喽——童子，夜里赶路，跟着灯走，有灯的地方，就有人家。' : '白日里我补觉，你别看我眯着眼，耳朵醒着呢，谁家鸡叫、谁家娃哭，我都听得见。') ];
+             L(name, night ? '三更喽，童子，夜里赶路，跟着灯走，有灯的地方，就有人家。' : '白日里我补觉，你别看我眯着眼，耳朵醒着呢，谁家鸡叫、谁家娃哭，我都听得见。') ];
   }
   if (name === '柳先生'){
     var d = [ L(name,'（柳先生拨着算盘对货单）这趟货走到半路，遇上山雨，在驿站困了三天。做买卖的人，半辈子在路上。'),
@@ -6060,13 +6240,13 @@ var VIGNETTES = [
   { id:'mihouwang', name:'猕猴王', x:105, y:68, kind:'monkey', title:'猕猴王作桥',
     lines:[ L('猕猴王','（一只老猕猴蹲在枝上，背上有一道旧疤。它竟口吐人言）小师父，你看我背上这道疤。'),
             L('猕猴王','当年猎人围山，我的猴群困在绝壁。我爬上大树，身子搭在两崖之间，让五百只猴子踩着我的背过去。最后一个过去，我也力竭了，疤就是那时落的。'),
-            L('猕猴王','它们如今在山那边安居。我老了，守着这棵树。桥这东西，自己过不去，才成得了桥——你说，是不是这个理？') ],
+            L('猕猴王','它们如今在山那边安居。我老了，守着这棵树。桥这东西，自己过不去，才成得了桥，你说，是不是这个理？') ],
     post:[ L('猕猴王','（老猕猴闭目养神，尾巴轻轻晃）去吧。愿你这一路，也有人替你搭桥，你也替人搭桥。') ],
     diary:'林间遇猕猴王：自述以身作桥、救群猴脱猎围，背疤为记。出《六度集经》猕猴王本生。' },
   { id:'tuwang', name:'兔王', x:58, y:110, kind:'rabbit', title:'兔王舍身',
     lines:[ L('兔王','（草地上一只大白兔，眼睛红得像两颗玛瑙。它望着你，竟不逃）小师父，我认得有缘人。你坐下，我给你讲个旧事。'),
             L('兔王','荒年里，我与水獭、豺、猕猴结伴修行，约好有客来，各以食供养。后来真来了一位婆罗门，水獭献鱼，豺献乳酪，猕猴献果，独我这吃草的，什么也拿不出。'),
-            L('兔王','我想：我这身肉，也是食。便抖落身上的草屑，跳进了火里。火，却烧不着我——那婆罗门是天帝变的，他把我抱起来，在月亮上画了一只兔子。所以你们抬头看月，月里那团影，就是我。') ],
+            L('兔王','我想：我这身肉，也是食。便抖落身上的草屑，跳进了火里。火，却烧不着我，那婆罗门是天帝变的，他把我抱起来，在月亮上画了一只兔子。所以你们抬头看月，月里那团影，就是我。') ],
     post:[ L('兔王','（兔王低头吃草，慢条斯理）月里那只兔子，至今还在。你们人抬头，我低头，是一回事。') ],
     diary:'南泽草地遇兔王：自述荒年舍身投火供客，天帝感之，画兔于月。出《六度集经》兔本生。' },
   { id:'chalao', name:'茶摊老妪', x:18, y:62, kind:'oldwoman', robe:'#7a5c6e', trim:'#4f3a46', title:'路边茶摊',
@@ -6079,10 +6259,10 @@ var VIGNETTES = [
             L('南山隐者','（下了几子，他忽然把棋一推，笑了）罢了。棋是死的，人是活的，我等了三年，等的不是对手，是个肯坐下来的人。你肯坐，这盘棋，就下完了。') ],
     post:[ L('南山隐者','（隐者收拾棋子，一颗一颗，像在数日子）去吧。肯坐下来的人，走到哪儿，都不算赶路。') ],
     diary:'南山遇隐者对弈：言等三年等的不是对手，是肯坐下来的人。此为本作小品，无经据。' },
-  { id:'shanyou', name:'善友太子', x:167, y:55, kind:'sage', robe:'#b8862e', trim:'#7a5c1a', title:'善友太子入海求宝', page:1,
+  { id:'shanyou', name:'善友太子', x:167, y:52, kind:'sage', robe:'#b8862e', trim:'#7a5c1a', title:'善友太子入海求宝', page:1,
     lines:[ L('善友太子','（渡口边立着一位衣着华贵的年轻人，望着海，神色平静。他自称是邻国太子，名善友）小师父，你可听过入海求宝的事？那是我亲身走过的。'),
             L('善友太子','我与弟弟恶友入海求如意珠。珠得着了，归途船破，恶友起了贪心，刺瞎我的眼，把我丢在岸边，自己献珠邀功去了。'),
-            L('善友太子','我盲着眼，给人牧牛、弹琴，一路讨回国。真相大白那日，父王要杀恶友，我替他求了情：眼是我失的，仇若再结，这账就没完了。我的眼，后来也复明了——不是药，是心先明了。') ],
+            L('善友太子','我盲着眼，给人牧牛、弹琴，一路讨回国。真相大白那日，父王要杀恶友，我替他求了情：眼是我失的，仇若再结，这账就没完了。我的眼，后来也复明了，不是药，是心先明了。') ],
     post:[ L('善友太子','（善友太子望着海）海能载宝，也能载人心的善恶。同一条船出海，回来的是什么，看各人装的是什么。') ],
     diary:'渡口遇善友太子：自述与恶友入海求宝、被刺目弃岸、牧牛弹琴归国、替恶友求情、双目复明。出《贤愚经·善友太子入海品》。' },
   { id:'shanzi', name:'睒子', x:40, y:90, kind:'child', robe:'#7a9e43', trim:'#4f5e30', title:'睒子至孝', page:1,
@@ -6094,7 +6274,7 @@ var VIGNETTES = [
   { id:'sudana', name:'须大拏太子', x:60, y:58, kind:'sage', robe:'#e8e3f2', trim:'#b8862e', title:'须大拏太子', page:1,
     lines:[ L('须大拏太子','（林边一位白衣人，气度安然，自称须大拏）小师父，我这一生，只学会一件事：给。'),
             L('须大拏太子','为一国求雨的白象，我给了邻国；父王怒我，把我流放山中。路上，婆罗门来讨马，我给马；讨车，我给车；到了山里，又有人来讨我的儿女作奴，我含着泪，也给了。'),
-            L('须大拏太子','最后连妻子，也有人来讨——那是天帝来试我的。他把儿女妻子一一送回，说：你的布施，到了头了，天地都动容了。给到无可给，剩下的，才是真心。') ],
+            L('须大拏太子','最后连妻子，也有人来讨，那是天帝来试我的。他把儿女妻子一一送回，说：你的布施，到了头了，天地都动容了。给到无可给，剩下的，才是真心。') ],
     post:[ L('须大拏太子','（太子望着山林）我如今在山里清修。给出去的东西，我一样也不想，只愿天下人，少些匮乏。') ],
     diary:'山林遇须大拏太子：布施白象、马车、儿女、妻子，给至无可给，天帝送还，点题布施波罗蜜。出《太子须大拏经》。' },
   { id:'cili', name:'慈力王', x:52, y:63, kind:'king', robe:'#8e2f22', trim:'#e8b93e', title:'慈力王施血', page:1,
@@ -6111,14 +6291,14 @@ var VIGNETTES = [
     diary:'道旁遇常啼菩萨：卖身卖血求般若，言以无常之命换常住之法。出《道行般若经》常啼品一系。与善财南行求法，正相呼应。' },
   { id:'liuya', name:'六牙象王', x:16, y:96, kind:'elephant', title:'六牙白象王', page:1,
     lines:[ L('六牙象王','（林深处，一头白象缓步而出，生着六支长牙，白得像月亮。它竟口吐人言）小师父，莫怕，我不伤人。'),
-            L('六牙象王','王后梦见六牙白象，国王悬赏我的牙。猎人披上袈裟，伏在草里——我认得那是出家人的衣，便不忍伤他，任他近前。'),
+            L('六牙象王','王后梦见六牙白象，国王悬赏我的牙。猎人披上袈裟，伏在草里，我认得那是出家人的衣，便不忍伤他，任他近前。'),
             L('六牙象王','他要牙，我自己把牙在树上折断，交到他手里，血，我忍着。他抱着牙哭了。你问我恨不恨？我若恨他，我这六牙，长着也是白长。') ],
     post:[ L('六牙象王','（象王转身入林，白影渐渐没进绿里）袈裟是慈悲的衣，穿它的人、望它的人，都当得起这份慈悲。') ],
     diary:'山林遇六牙白象王：猎人披袈裟伏杀，象王自拔六牙与之，不伤猎人。呈现克制，只记其事。出本生系统六牙象王事（《六度集经》等）。' },
   { id:'guiwang', name:'龟王', x:166, y:61, kind:'turtle', title:'龟王渡海', page:1,
     lines:[ L('龟王','（岸边一只大龟，甲纹如地图，慢慢抬起头来）小师父，我驮过人渡海，你信不信？'),
             L('龟王','那年一船商人遇难，抱着浮木在海里漂。我游过去，把他们一个个驮上我的背，送到岸边。最后一个商人上了岸，回头对我说了声谢，我这心里，比海还宽。'),
-            L('龟王','方才那只受伤的小龟，是我的孙儿辈。多谢你替它敷药。我们龟族记恩，记得久——我们活得久，恩，也记得久。') ],
+            L('龟王','方才那只受伤的小龟，是我的孙儿辈。多谢你替它敷药。我们龟族记恩，记得久，我们活得久，恩，也记得久。') ],
     post:[ L('龟王','（龟王缓缓爬向水边）海再大，也是一步一步游过去的。你的路，也是。') ],
     diary:'渡口遇龟王：自述驮商人渡海本事；受伤海龟是其孙儿辈，彼此相接。出《六度集经》龟王本生。' },
   { id:'modengjia', name:'摩登伽女', x:64, y:110, kind:'woman', robe:'#e88bb0', trim:'#b05a80', title:'摩登伽女', page:1,
@@ -6130,13 +6310,13 @@ var VIGNETTES = [
   { id:'huacheng', name:'导师', x:96, y:58, kind:'sage', robe:'#5c6e46', trim:'#3a4a2c', title:'化城歇脚', page:1,
     lines:[ L('导师','（长路中间一处茶亭，一位导师模样的人招手叫你）走累了？坐，喝口水。前面还有很远呢，是不是有点想回头了？'),
             L('导师','我跟你说个旧事：一队人去寻宝，路远地险，走到半途，都说走不动了。导师便在前头化出一座城：有墙、有市、有热饭。众人进城歇够了，导师把城一收，说：宝还在前头，歇够了，走吧。'),
-            L('导师','那城是假的，歇过来的力气，是真的。你这一路参访，累了就歇，歇了再走——莫把歇脚的城，当成到头的家。') ],
+            L('导师','那城是假的，歇过来的力气，是真的。你这一路参访，累了就歇，歇了再走，莫把歇脚的城，当成到头的家。') ],
     post:[ L('导师','（导师替你续上水）去吧。宝山不远，就怕人把半路当了归宿。') ],
     diary:'长途歇脚点遇导师讲化城：导师化城与人暂歇，歇后再行寻宝，莫以化城为家。出《法华经·化城喻品》。' },
   { id:'sudatta', npc:true, name:'须达长者', title:'须达买园', page:1,
     lines:[ L('须达长者','（福城中一位富而仁厚的长者，正与人说着一桩旧事）小师父，你可知道祇园精舍是怎么来的？那是我买下来的。'),
             L('须达长者','我为佛寻建精舍之地，看中太子的祇陀园。太子戏言：拿金子铺满园地，便卖给你。我当真回家，载金来铺，一寸一寸，铺到只剩树下几处。'),
-            L('须达长者','太子被这诚意动了，说：地归你，树归我，咱俩同建。于是园叫祇树，院叫给孤独园——给孤独，是我。我这一生散财无数，唯独这一次，觉得金子花得最响。') ],
+            L('须达长者','太子被这诚意动了，说：地归你，树归我，咱俩同建。于是园叫祇树，院叫给孤独园，给孤独，是我。我这一生散财无数，唯独这一次，觉得金子花得最响。') ],
     post:[ L('须达长者','（须达长者望着街市）钱这东西，攥着是铜臭，散对了地方，是香的。') ],
     diary:'福城遇须达长者：自述以金铺地买祇陀园、太子感其诚共建精舍的始末。出《贤愚经》须达起精舍品一系。' },
   { id:'weimo', npc:true, name:'维摩诘居士', title:'维摩诘问疾', page:1,
@@ -6144,7 +6324,7 @@ var VIGNETTES = [
             L('文殊菩萨','居士是病，起于何时？何时当差？'),
             L('维摩诘居士','从痴有爱，则我病生；以一切众生病，是故我病。若一切众生病灭，则我病灭。菩萨为众生故入生死，有生死则有病。'),
             L('文殊菩萨','居士此室，何以空无侍者？'),
-            L('维摩诘居士','诸佛国土，亦复皆空。又问空室，莫问我病——这间丈室，容得下狮子之座，也容得下十方来客。善财，你在门口听，可是也听出一身病来？病不在身，在心，心净则无病可问。') ],
+            L('维摩诘居士','诸佛国土，亦复皆空。又问空室，莫问我病，这间丈室，容得下狮子之座，也容得下十方来客。善财，你在门口听，可是也听出一身病来？病不在身，在心，心净则无病可问。') ],
     post:[ L('维摩诘居士','（维摩诘居士闭目养神）问疾的话，方才都说完了。去吧，莫把无病，说成有病。') ],
     diary:'福城旁听维摩诘问疾：文殊问疾，维摩诘答以众生病故我病、丈室虽空容纳十方。善财旁听请益，不改经中问答主从。出《维摩诘所说经·文殊师利问疾品》。' },
   { id:'yuye', npc:true, name:'玉耶女', title:'玉耶女闻镜喻', page:1,
@@ -6155,13 +6335,13 @@ var VIGNETTES = [
     diary:'民居遇玉耶女：自述尊者以镜喻说十事、自省收镜、愿从侍亲待人做起。出《玉耶女经》。' },
   { id:'anguli', npc:true, name:'指鬘外道', title:'指鬘得度', page:1,
     lines:[ L('指鬘外道','（洞中角落，坐着一个披头散发的人，颈间挂着一串干枯的指骨，目光却异常平静。他先开了口）莫怕。这一串指头，是我从前造的业；我留着它，是记着，不是炫耀。'),
-            L('指鬘外道','我从前受了邪师的话，以为杀满千人、取指作鬘，便能生天。杀到九百九十九，村村躲我，我竟追起自己的母亲——那时，佛来了，缓缓地走。我拼命追，怎么也追不上。'),
+            L('指鬘外道','我从前受了邪师的话，以为杀满千人、取指作鬘，便能生天。杀到九百九十九，村村躲我，我竟追起自己的母亲，那时，佛来了，缓缓地走。我拼命追，怎么也追不上。'),
             L('指鬘外道','佛说：我已经停了，你还没停。我一下子愣住，刀就落了地。是啊，跑的人是我，停不下来的，也是我。如今我在这洞里静坐，把每一个指头，都当作一句忏悔来数。') ],
     post:[ L('指鬘外道','（他低头拨着指鬘，声音很轻）追不上的，原来是自己。你走你的路，莫学我，走到九百九十九，才停下来。') ],
     diary:'南山石窟遇指鬘外道：自述受邪师惑杀人取指、追佛不及、闻「我已停、你未停」而弃刀得度。呈现克制，只记其悔。出《央掘魔罗经》系统。' },
   { id:'xueshan', npc:true, name:'雪山童子', title:'雪山童子舍身求半偈', page:1,
     lines:[ L('雪山童子','（洞中一位童子，衣衫单薄，目光灼灼。他说他是雪山里求法的童子）小师父，你可听过半句偈子，值得拿命换的么？'),
-            L('雪山童子','那罗刹在崖上念：「诸行无常，是生灭法。」只半偈，下半句，他要拿我的身子换。我把后半句记在石上、树上、路上——「生灭灭已，寂灭为乐」——然后纵身跳了下去。'),
+            L('雪山童子','那罗刹在崖上念：「诸行无常，是生灭法。」只半偈，下半句，他要拿我的身子换。我把后半句记在石上、树上、路上，「生灭灭已，寂灭为乐」，然后纵身跳了下去。'),
             L('雪山童子','半空里，罗刹现了帝释的真身，把我稳稳接住。他说：我试的不是你的胆，是你求法的真心。法这东西，轻飘飘半张纸，沉甸甸一条命，端的看人怎么捧。') ],
     post:[ L('雪山童子','（童子摩挲着洞壁上刻的偈子）偈子我刻在这儿了。来的人看得见，就不算白跳那一回。') ],
     diary:'妙峰雪窟遇雪山童子：自述为罗刹半偈舍身、帝释现身接住的本事。出《大般涅槃经》雪山童子事。' },
@@ -6179,7 +6359,7 @@ var VIGNETTES = [
     diary:'精舍遇周利槃特：自述愚笨难记偈、奉佛命扫地念「拂尘除垢」而得悟。出律藏、阿含系统周利槃特事。' },
   { id:'shanguang', npc:true, name:'善光女', title:'善光女对王问', page:1,
     lines:[ L('善光女','（市集上一位贫家女子，衣着整洁，笑意盈盈。她自称善光）小师父，你说怪不怪：我家最穷，日子却过得最亮堂。'),
-            L('善光女','波斯匿王听说了，把我叫去问：你家凭什么日兴？我说：凭三样——敬父母，信三宝，遇人有难，搭把手。钱没有，理不亏，日子就自己亮起来了。'),
+            L('善光女','波斯匿王听说了，把我叫去问：你家凭什么日兴？我说：凭三样，敬父母，信三宝，遇人有难，搭把手。钱没有，理不亏，日子就自己亮起来了。'),
             L('善光女','王听了，赏了我许多东西，我分了一半给巷子里的邻居。光这东西，分出去，才更亮；攥在手里，就灭了。') ],
     post:[ L('善光女','（善光女提着菜篮往家走）日子是过出来的，不是愁出来的。') ],
     diary:'市集遇善光女：自述波斯匿王问贫家日兴之故，答以敬亲、信三宝、助人三分。出《增一阿含》善光品一系。' },
@@ -6582,7 +6762,7 @@ function turtleTalk(){
         diary('海龟疗伤：以甘草敷好它的前肢，送它回水。它爬进浪里，回头望了三次，才沉下去。海里有它的家，岸上有它记着的人。');
       });
     } else {
-      openDialog([ L('受伤海龟','（海龟前肢上的伤口还渗着水。它望望海，又望望你。还差甘草 ' + (2 - inv.herbs.gancao) + ' 株——草地上、药庐一带都有，嚼碎了敷上就好。）') ]);
+      openDialog([ L('受伤海龟','（海龟前肢上的伤口还渗着水。它望望海，又望望你。还差甘草 ' + (2 - inv.herbs.gancao) + ' 株，草地上、药庐一带都有，嚼碎了敷上就好。）') ]);
     }
   }
 }
@@ -6738,7 +6918,7 @@ var SIDE_QUESTS = [
              L('钱有余','你去她摊上问个明白。她要是拿得出证据，我当场把秤砸了；拿不出，她得还我一个清白！') ],
     remind:'去市集吴三娘的布摊问个明白。',
     complete:[ L('钱有余','（钱有余听完，愣了愣，忽然一拍大腿）秤是秤，尺是尺！她量岔了布，赖到我秤头上……她、她还认了错？'),
-               L('钱有余','（他把秤小心收回柜里，声音低下来）三娘那人，认错比登天难。她肯认，我这气就散了。这几页经你拿着——明儿我给她送二两好茶去，秤杆子直，人情也得直。') ],
+               L('钱有余','（他把秤小心收回柜里，声音低下来）三娘那人，认错比登天难。她肯认，我这气就散了。这几页经你拿着，明儿我给她送二两好茶去，秤杆子直，人情也得直。') ],
     reward:'经页 ×2' },
   { id:'sjwater', title:'驿站挑水', giver:'茶博士', state:'idle',
     desc:'市集茶棚驿站的茶博士扭了腰，去镇东井边请挑水夫阿泉代挑两日水。',
@@ -6754,7 +6934,7 @@ var SIDE_QUESTS = [
              L('货郎','前儿收摊，我在镇子东南角歇过脚，兴许落在那儿了。童子，你眼尖，替我寻寻。') ],
     remind:'货签落在市集镇东南角一带。',
     complete:[ L('货郎','（货郎接过木牌，翻来覆去看，又往担子上一挂，长出一口气）就是它！字号回来了，我这担子，又有主了。'),
-               L('货郎','（他从担子底下摸出几页经）这个谢你。走街串巷的人，靠的就是一块牌子、一张嘴和一颗准时到的心——你三样都替我全了两样。') ],
+               L('货郎','（他从担子底下摸出几页经）这个谢你。走街串巷的人，靠的就是一块牌子、一张嘴和一颗准时到的心，你三样都替我全了两样。') ],
     reward:'经页 ×2' },
   { id:'bandit', title:'山贼拦路', giver:'阿福', state:'idle',
     desc:'市集商队在南山道被山贼掳住，脚夫阿福逃回求援。去南河以西、南山石窟洞口救人：贼众可击退驱散，到了贼首跟前，见机行事。',
@@ -6770,7 +6950,7 @@ var SIDE_QUESTS = [
   { id:'turtle', title:'海龟疗伤', giver:'受伤海龟', state:'idle',
     desc:'东海渡口岸边，一只海龟前肢受伤，困在滩上。替它敷甘草两株，送它回水。',
     accept:[ L('受伤海龟','（滩上一只大海龟，前肢被渔网勒出一道深痕，爬不动了。它抬起头，眼睛湿漉漉地望着你，又望望海。）'),
-             L('旁白','（它回不了水了。甘草嚼碎敷伤，能止血生肌——你包里若有，先紧着它用。需要甘草两株。）') ],
+             L('旁白','（它回不了水了。甘草嚼碎敷伤，能止血生肌，你包里若有，先紧着它用。需要甘草两株。）') ],
     remind:'替海龟敷甘草两株，送它回水。',
     complete:[ L('旁白','（你把甘草嚼碎，一点点敷在它前肢的伤口上，又捧来海水替它润壳。它静静地伏着，呼吸慢慢匀了。）'),
                L('旁白','（你扶着它的壳缘，一步一步送它到水边。浪一卷，它浮起来了，回头望了你三次，才沉进蓝里去。）') ],
@@ -7628,7 +7808,7 @@ var SPR_TURTLE = makeSprite([
 "................",
 "................"], { g:'#5c7a3a', w:'#7a9a4a', h:'#a8b878' }, 16, 8);
 /* EXTRA_NPCS 先于猴/龟精灵定义执行，当时只能留字符串，此处补解析为真正的精灵图
-   （旧版在此处赋了 undefined，导致大地图 drawNPC 读 _dispW 抛错、主循环停摆——出城冻结的根源） */
+   （旧版在此处赋了 undefined，导致大地图 drawNPC 读 _dispW 抛错、主循环停摆，出城冻结的根源） */
 EXTRA_NPCS.forEach(function(e){
   if (e.sprite === 'monkey') e.sprite = SPR_MONKEY;
   else if (e.sprite === 'turtle') e.sprite = SPR_TURTLE;
@@ -7943,7 +8123,7 @@ function storyTalk(n){
       openDialog(baiyuTaskDone(idx), function(){
         ST.baiyuTask = 0; ST.baiyu++;
         diary('百喻经说书：亲历了第 ' + ST.baiyu + ' 则（《百喻经》）。');
-        if (ST.baiyu >= 10) storyDone(q, '百喻经说书：市集说书人讲《百喻经》十则短喻——愚人食盐、三重楼、集牛乳、治驼背、见水底金影、入海取沉香、杀子成担、小儿得大龟、斫树取果、山羌偷官库。笑谈一场，理都在笑里。出处：《百喻经》。');
+        if (ST.baiyu >= 10) storyDone(q, '百喻经说书：市集说书人讲《百喻经》十则短喻，愚人食盐、三重楼、集牛乳、治驼背、见水底金影、入海取沉香、杀子成担、小儿得大龟、斫树取果、山羌偷官库。笑谈一场，理都在笑里。出处：《百喻经》。');
         else toast('这一则，亲历过了（' + ST.baiyu + ' / 10），说书人还有下一则', 2600);
       });
       return;
@@ -7951,7 +8131,7 @@ function storyTalk(n){
     openDialog(tales[idx], function(){
       ST.baiyu++;
       diary('百喻经说书：听了第 ' + ST.baiyu + ' 则（《百喻经》）。');
-      if (ST.baiyu >= 10) storyDone(q, '百喻经说书：市集说书人讲《百喻经》十则短喻——愚人食盐、三重楼、集牛乳、治驼背、见水底金影、入海取沉香、杀子成担、小儿得大龟、斫树取果、山羌偷官库。笑谈一场，理都在笑里。出处：《百喻经》。');
+      if (ST.baiyu >= 10) storyDone(q, '百喻经说书：市集说书人讲《百喻经》十则短喻，愚人食盐、三重楼、集牛乳、治驼背、见水底金影、入海取沉香、杀子成担、小儿得大龟、斫树取果、山羌偷官库。笑谈一场，理都在笑里。出处：《百喻经》。');
       else toast('听完一则（' + ST.baiyu + ' / 10），说书人还有下一则', 2600);
     });
     return;
@@ -8254,7 +8434,7 @@ function longshuTalk(){
       sfx.dharma();
       spawnBurst(42 * TILE + 8, 29 * TILE, '#cfd8ec', 26);
       lotuses.push({ x: 41 * TILE, y: 28 * TILE, t: 0 }); lotuses.push({ x: 43 * TILE, y: 30 * TILE, t: 0 });
-      diary('王城旧地，龙树比丘亲自为三位亡友诵经送别。三魂乘光而去，去前回望，皆是笑颜。龙树比丘在原地站了很久，说：这几百年，他背着一座山走路，今日山放下了。心结既解，他邀我同下龙宫，龙宫有经藏，他等了半生。去东海渡口，龙女会引路。');
+      diary('王城旧地，龙树比丘亲自为三位亡友诵经送别。三魂乘光而去，去前回望，皆是笑颜。龙树比丘在原地站了很久，说：这几百年，他背着一座山走路，今日山放下了。心结既解，他邀我同下龙宫，龙宫有经藏，他等了半生。去南海渡口，龙女会引路。');
       toast('心结已解，龙树比丘邀你同下龙宫，去渡口寻龙女', 3600);
       renderObjective();
       openDialog([ L('龙树比丘','（诵经声停了。旧地上只剩风声，和三个人站过的地方，三点淡淡的光，慢慢升上天去。）'),
@@ -8263,7 +8443,7 @@ function longshuTalk(){
     });
     return;
   }
-  openDialog([ L('龙树比丘','龙宫在东海之下。去渡口，龙女会引我们入宫。') ]);
+  openDialog([ L('龙树比丘','龙宫在南海之下。去南海渡口，龙女会引我们入宫。') ]);
 }
 function dragonGirlTalk(){
   openDialog([ L('龙女','（龙女立在渡口，水光在她衣袂上流动）善财，龙树比丘在宫里等你。我引你下海，这条路，我走过千百遍，闭着眼也不会错。'),
@@ -8272,10 +8452,17 @@ function dragonGirlTalk(){
 }
 /* 乘船入海：自渡口栈桥东行，穿过海面，停在龙宫水晶门前 */
 function startSail(){
-  player.x = 174 * TILE; player.y = 55 * TILE; player.dir = 'right';
-  sail = { t: 0 }; boatAt = 'sail';
+  player.x = 128 * TILE; player.y = 149 * TILE; player.dir = 'down';
+  sail = { t: 0, tx: 140, ty: 161 }; boatAt = 'sail';
   sfx.door();
-  toast('龙女引路，乘船出海，往龙宫去', 2600);
+  toast('龙女引路，乘船出海，往南海龙宫去', 2600);
+}
+/* 通用航路：自任意泊位驶向任意落点（龙宫、楞伽岛共用这一套船行） */
+function startSailTo(fx, fy, tx, ty, land, msg){
+  player.x = fx * TILE; player.y = fy * TILE;
+  sail = { t: 0, tx: tx, ty: ty, land: !!land, msg: msg || '' }; boatAt = 'sail';
+  sfx.door();
+  if (msg) toast(msg, 2600);
 }
 function drawBoatAt(g, bx, by){
   var bob = Math.sin(Date.now() / 600) * 1.2;
@@ -8622,7 +8809,7 @@ var patches = [];
     var keep = n <= 2 ? 0.95 : n === 3 ? 0.85 : n === 4 ? 0.72 : n === 5 ? 0.60 : 0.50;
     if (trng() > keep) fell(x, y);
   }
-  /* 2) 林径加宽：路边树木让开一格——被路夹住的（两侧都是路）必让，其余约四成让开，
+  /* 2) 林径加宽：路边树木让开一格，被路夹住的（两侧都是路）必让，其余约四成让开，
         免得路网密的林区被一并剃光；路从此不贴脸，人走在路上不钻树冠 */
   function widenPaths(){
     var pts = [];
@@ -8641,7 +8828,7 @@ var patches = [];
       }
     });
   }
-  /* 注意：widenPaths 全程只在最后执行一次——每多执行一遍，路边树便再倒一批，路密的林区会被剃光 */
+  /* 注意：widenPaths 全程只在最后执行一次，每多执行一遍，路边树便再倒一批，路密的林区会被剃光 */
   /* 3) 林间空地与岔路：几大林区各补空地，再添横竖岔径，免得一条道走到黑 */
   T.ellipse(22, 70, 3, 2, '.');  T.ellipse(42, 88, 3, 2, '.');  T.ellipse(24, 92, 3, 2, '.');   /* 西南大林 */
   T.ellipse(70, 10, 3, 2, '.');                                                                      /* 北林空地（吉祥林空地在旧段已有，不另覆路） */
@@ -8709,7 +8896,7 @@ var patches = [];
     if (!carved) break;
   }
   widenPaths();   /* 全部路径定稿后，统一宽径一次 */
-  /* 6) 林相保底：北林、吉祥林两处路网太密、被让路让得过空，往林心补植——
+  /* 6) 林相保底：北林、吉祥林两处路网太密、被让路让得过空，往林心补植，
         只落在离路、离水、离要点都至少一格的空地上，补得回林子，堵不回路 */
   var prot = {};
   poiTargets().forEach(function(t){
@@ -8740,14 +8927,1707 @@ var patches = [];
   topUp(104, 18, 24, 12, 42);    /* 吉祥林 */
 })();
 
+/* ================================================================
+   本轮新增：苹果树、食材采集点、营地火塘、新屋与地图扩幅
+   扩幅原则：旧图 184×118 的每一格坐标与内容一律不动，只在东、南
+   两侧接出新地；旧存档的坐标、探索记录与位置因此全部照旧有效。
+   ================================================================ */
+var APPLE_TREES = [
+  { world:'out', tx:23, ty:45, apples:3, max:3, regen:0, shake:0 },    /* 福城外路边 */
+  { world:'out', tx:29, ty:70, apples:3, max:3, regen:0, shake:0 },    /* 药庐旁 */
+  { world:'out', tx:58, ty:41, apples:3, max:3, regen:0, shake:0 },    /* 胜光城外 */
+  { world:'out', tx:99, ty:68, apples:3, max:3, regen:0, shake:0 },    /* 大湖西岸 */
+  { world:'out', tx:136, ty:48, apples:3, max:3, regen:0, shake:0 },   /* 市集西郊 */
+  { world:'fucheng', tx:16, ty:12, apples:3, max:3, regen:0, shake:0 },/* 福城广场西北老树 */
+  { world:'shiji', tx:29, ty:19, apples:3, max:3, regen:0, shake:0 }   /* 市集场边老树 */
+];
+(function(){
+  var T = window.__mapTools;
+  APPLE_TREES.forEach(function(tr){
+    if (tr.world !== 'out') return;
+    clearing(tr.tx, tr.ty, 1);
+    T.set(tr.tx, tr.ty, 'T');
+  });
+})();
+/* 食材采集点：走到跟前自动采下，采后一分钟再生（与草药丛同一节奏） */
+var FOOD_SPOTS = [
+  { food:'cai', world:'out', tx:82, ty:82 }, { food:'cai', world:'out', tx:86, ty:84 },
+  { food:'gua', world:'out', tx:93, ty:81 }, { food:'gua', world:'out', tx:90, ty:85 },
+  { food:'gu', world:'out', tx:66, ty:12 }, { food:'gu', world:'out', tx:20, ty:80 }, { food:'gu', world:'out', tx:36, ty:90 },
+  { food:'lianzi', world:'out', tx:50, ty:30 }, { food:'lianzi', world:'out', tx:102, ty:82 },
+  { food:'shanyao', world:'out', tx:110, ty:20 }, { food:'shanyao', world:'out', tx:24, ty:100 },
+  { food:'cai', world:'fucheng', tx:31, ty:26 }, { food:'gua', world:'fucheng', tx:29, ty:26 },
+  { food:'doufu', world:'shiji', tx:19, ty:21 }, { food:'mi', world:'shiji', tx:24, ty:21 }, { food:'mian', world:'shiji', tx:30, ty:21 }
+];
+FOOD_SPOTS.forEach(function(s){ s.ready = true; s.timer = 0; s.bob = Math.random() * 6; });
+/* 营地火塘：野外生火做饭处（灶台在各家灶间，火塘在野外营地） */
+var FIREPITS = [
+  { world:'out', tx:33, ty:101, name:'南山道营地火塘' },
+  { world:'out', tx:97, ty:74, name:'湖西营地火塘' }
+];
+/* 景观石：走到跟前按 E 观览 */
+var VIEWSPOTS = [];
+function setupNewBuilding(b){
+  b.doorX = b.x + (b.w >> 1);
+  b.doorY = b.y + b.h - 1;
+  if (b.interior){
+    b.interior.w = b.interior.w || 12; b.interior.h = b.interior.h || 10;
+    if (b.interior.doorX === undefined) b.interior.doorX = 6;
+    b.interior.doorY = b.interior.h - 1;
+    if (!b.interior.decor) b.interior.decor = DECOR[b.id] || [];
+    b.interior.npcs.forEach(function(n){ n.sprite = npcSprite(n.kind, n.robe, n.trim); n.inside = b.id; });
+    b.interior.items.forEach(function(it){ it.taken = false; });
+  }
+  BUILDINGS.push(b);
+  return b;
+}
+/* 罗刹窟：南山石窟之东的一座小窟，食月罗刹盘踞其中（Boss 所在） */
+setupNewBuilding({ id:'luochadong', x:38, y:107, w:4, h:3, roof:'#5e4630', label:'罗刹窟', hut:true, interior:{ name:'罗刹窟', w:16, h:12, doorX:8, npcs:[], items:[ {kind:'page', x:3, y:3} ],
+  decor:[
+    { k:'rock', x:2, y:2, name:'爪痕石', text:'石壁上几道深深的爪痕。窟里住着的，不是寻常野兽。' },
+    { k:'lamp', x:13, y:2, name:'残烛', text:'一截残烛，是从前过路人留下的，烛芯早冷了。' },
+    { k:'jar', x:13, y:9, name:'空陶罐', text:'罐里空空。罗刹不吃粮食，它吃的是月光与人心的慌张。' },
+    { k:'rock', x:2, y:9, name:'卧石', text:'石头被磨得发亮，是它夜夜卧着望月的地方。' }
+  ] } });
+carvePath(32, 111, 40, 111);
+clearing(40, 111, 1);
+
+/* ---------- 地图扩幅：东出果园东村，南下南岭（旧坐标一律不动） ---------- */
+(function(){
+  var T = window.__mapTools;
+  var OLD_W = MAP_W, OLD_H = MAP_H, NW = 216, NH = 134;
+  var erng = mulberry32(20270101);
+  var x0, y0;
+  for (y0 = 0; y0 < OLD_H; y0++) for (x0 = OLD_W; x0 < NW; x0++) map[y0].push(erng() < 0.06 ? ',' : '.');
+  for (y0 = OLD_H; y0 < NH; y0++){
+    var row = [];
+    for (x0 = 0; x0 < NW; x0++) row.push(erng() < 0.06 ? ',' : '.');
+    map.push(row);
+  }
+  MAP_W = NW; MAP_H = NH;
+  for (x0 = 0; x0 < NW; x0++) T.set(x0, NH - 1, 'T');
+  for (y0 = 0; y0 < NH; y0++) T.set(NW - 1, y0, 'T');
+  /* 地貌：东北丘陵、东南林带、南岭山林 */
+  T.scatter(186, 2, 28, 12, 'H', 0.30);
+  T.scatter(186, 84, 28, 30, 'T', 0.30);
+  T.scatter(4, 120, 116, 11, 'T', 0.26);
+  T.scatter(126, 120, 58, 11, 'H', 0.26);
+  /* 果园：成行果树，半数挂果（苹果树） */
+  T.fillRect(188, 28, 20, 20, '.');
+  for (var gx = 190; gx <= 202; gx += 3) for (var gy = 30; gy <= 45; gy += 3){
+    T.set(gx, gy, 'T');
+    if ((gx + gy) % 2 === 0) APPLE_TREES.push({ world:'out', tx:gx, ty:gy, apples:3, max:3, regen:0, shake:0 });
+  }
+  clearing(197, 38, 1);
+  /* 菜园：东村的田，青菜冬瓜就地可采 */
+  T.fillRect(188, 48, 12, 7, 'F');
+  FOOD_SPOTS.push({ food:'cai', world:'out', tx:190, ty:50, ready:true, timer:0, bob:1 });
+  FOOD_SPOTS.push({ food:'cai', world:'out', tx:194, ty:52, ready:true, timer:0, bob:2 });
+  FOOD_SPOTS.push({ food:'gua', world:'out', tx:197, ty:50, ready:true, timer:0, bob:3 });
+  FOOD_SPOTS.push({ food:'gua', world:'out', tx:191, ty:53, ready:true, timer:0, bob:4 });
+  /* 东村：渡口以东的小渔村，三户人家、一个火塘 */
+  T.fillRect(200, 48, 14, 14, '.');
+  setupNewBuilding({ id:'dongcun1', x:201, y:49, w:4, h:3, roof:'#3d7ea6', label:'渔家', interior:{ name:'东村渔家', npcs:[
+      { name:'渔妇阿湄', x:3, y:3, kind:'villagerf', robe:'#3d7ea6', trim:'#2c5a78', questRole:'none',
+        lines:[ L('渔妇阿湄','（阿湄正补着一张渔网，手指翻飞）我们东村三户人家，靠这片海吃饭。龙宫的门就在西边渡口，涨潮时，水底下有光。'),
+                L('渔妇阿湄','园里的苹果、田里的菜，你要用，只管摘。海边的人，手散，心才聚得住人。') ] } ], items:[],
+    decor:[
+      { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上晾着一盘小鱼干。阿湄说，这是给猫留的，猫替全村守夜。' },
+      { k:'bed', x:10, y:1, h:2, name:'床榻', text:'床头挂着一件蓑衣，闻着是海的味道。' },
+      { k:'stove', x:1, y:8, name:'灶台', text:'灶上煨着一锅海菜汤。赶路的人饿了，在这儿做口热饭也成，灶随便用。' },
+      { k:'shrine', x:9, y:1, name:'佛龛', text:'龛里供着观音，龛前一盏油灯，是全村出海人的灯。' },
+      { k:'lamp', x:1, y:4, name:'油灯', text:'灯油是鱼油，自家熬的，亮得慢，灭得也慢。' }
+    ] } });
+  setupNewBuilding({ id:'dongcun2', x:208, y:49, w:4, h:3, roof:'#5c7a3a', label:'菜农家', interior:{ name:'东村菜农家', npcs:[
+      { name:'菜农老周', x:3, y:3, kind:'villager', robe:'#5c7a3a', trim:'#3a4f24', questRole:'none',
+        lines:[ L('菜农老周','（老周扛着锄头刚回屋，鞋上全是泥）村西那片园子，是我一锄一锄开的。苹果、青菜、冬瓜，你参访路上要做饭，只管去摘，别糟蹋就成。'),
+                L('菜农老周','种地跟修行一个理：种子下去了，急不得。你天天扒开土看，它反倒不长了。') ] } ], items:[ {kind:'herbItem', x:8, y:6, herb:'gancao'} ],
+    decor:[
+      { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上一把刚摘的青菜，水灵灵的，还沾着园里的土。' },
+      { k:'bed', x:1, y:1, h:2, name:'床榻', text:'床边靠着锄头、背着背篓，是天一亮就要下地的人。' },
+      { k:'stove', x:10, y:7, name:'灶台', text:'灶膛里埋着两个红薯，是老周的晚饭，简单，却甜。' },
+      { k:'jar', x:10, y:1, name:'种籽罐', text:'罐里分格装着菜种，纸包上写着名字，一如他的园子，井井有条。' },
+      { k:'lamp', x:1, y:7, name:'油灯', text:'灯下摊着一本旧农书，页边写满了小字，是三十年的天气。' }
+    ] } });
+  setupNewBuilding({ id:'dongcun3', x:204, y:57, w:4, h:3, roof:'#8a6f4d', label:'东村仓房', interior:{ name:'东村仓房', npcs:[], items:[],
+    decor:[
+      { k:'jar', x:2, y:2, name:'粮缸', text:'仓房无人住，是三户人家共用的。缸里存着过冬的米面，门不上锁：村里人说，锁得住粮，锁不住心，干脆不锁。' },
+      { k:'table', x:5, y:5, w:2, name:'旧木案', text:'案上摊着一本公账，谁家取了多少米，写得清清楚楚，字迹是三个人的。' },
+      { k:'lamp', x:10, y:2, name:'油灯', text:'灯是满的。仓房没人住，灯却常满，为的是夜里取粮的人看得见账本。' }
+    ] } });
+  FIREPITS.push({ world:'out', tx:206, ty:54, name:'东村营地火塘' });
+  SAFE_ZONES.push({ x:206, y:54, r:7 });
+  /* 村路：自旧图东缘（龙宫门前）东来，穿果园、菜园，进东村，再南下接南河东段 */
+  carvePath(178, 56, 183, 55);
+  for (x0 = 183; x0 <= 213; x0++){ T.set(x0, 55, 'P'); T.set(x0, 56, 'P'); }
+  for (y0 = 57; y0 <= 109; y0++){ T.set(209, y0, 'P'); T.set(210, y0, 'P'); }
+  for (x0 = 184; x0 <= 210; x0++){ T.set(x0, 109, 'P'); T.set(x0, 110, 'P'); }
+  /* 东村小塘：莲子可采 */
+  T.ellipse(196, 70, 5, 3, 'W'); T.ellipseRim(196, 70, 5, 3, 'S');
+  FOOD_SPOTS.push({ food:'lianzi', world:'out', tx:190, ty:69, ready:true, timer:0, bob:5 });
+  FOOD_SPOTS.push({ food:'lianzi', world:'out', tx:202, ty:71, ready:true, timer:0, bob:6 });
+  FOOD_SPOTS.push({ food:'shanyao', world:'out', tx:205, ty:90, ready:true, timer:0, bob:7 });
+  FOOD_SPOTS.push({ food:'gu', world:'out', tx:196, ty:96, ready:true, timer:0, bob:8 });
+  /* 观海崖：东境尽头的崖石 */
+  clearing(211, 30, 2);
+  carvePath(205, 32, 211, 31);
+  VIEWSPOTS.push({ world:'out', tx:212, ty:30, name:'观海崖', lines:[
+    L('观海崖','（崖下就是东海，潮水一层一层推上来，又一层一层退回去。龙宫的门在西边渡口，海的尽头，是天的开头。）'),
+    L('旁白','（你站在崖上站了很久。参访的路还长，可脚下的这一片海，是从福城一路跟来的海。）') ] });
+  /* 南岭：石窟以南的山林，一座草堂，一处火塘 */
+  carvePath(32, 111, 34, 117);          /* 石窟门前南下，接南岭入口 */
+  carvePath(47, 106, 46, 117);          /* 王宫南道南下，接南岭东口 */
+  T.set(34, 117, 'P'); T.set(35, 117, 'P');
+  for (y0 = 117; y0 <= 127; y0++){ T.set(34, y0, 'P'); T.set(35, y0, 'P'); }
+  for (x0 = 30; x0 <= 35; x0++) T.set(x0, 121, 'P');
+  T.set(46, 117, 'P'); T.set(47, 117, 'P');
+  for (y0 = 117; y0 <= 121; y0++){ T.set(46, y0, 'P'); T.set(47, y0, 'P'); }
+  for (x0 = 47; x0 <= 60; x0++) T.set(x0, 121, 'P');
+  clearing(60, 122, 2);
+  FIREPITS.push({ world:'out', tx:60, ty:122, name:'南岭营地火塘' });
+  setupNewBuilding({ id:'nanling', x:32, y:124, w:4, h:3, roof:'#5c6e46', label:'南岭草堂', interior:{ name:'南岭草堂', npcs:[
+      { name:'草堂主人', x:3, y:3, kind:'sage', robe:'#5c6e46', trim:'#3a4a2c', questRole:'none',
+        lines:[ L('草堂主人','（草堂主人正在院里晒菌子，见你翻山而来，笑呵呵地让座）这南岭，十年也来不了三个客人。你是参访的？好，好，佛经读在脚上，才算读进去了。'),
+                L('草堂主人','山里的香菇、山药，你做饭要用，只管采。灶就在屋里，柴在屋后，出门人，别跟肚子客气。') ] } ], items:[ {kind:'page', x:8, y:3} ],
+    decor:[
+      { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上晒着一筛菌子，香气是山里的香气，干，净，远。' },
+      { k:'bed', x:10, y:1, h:2, name:'床榻', text:'床头一册《菜根谭》，书签是一片干了的枫叶。' },
+      { k:'stove', x:1, y:8, name:'灶台', text:'灶膛的灰还是温的。主人说，火种留着，就是给下一个到门口的人留的。' },
+      { k:'shrine', x:9, y:1, name:'佛龛', text:'龛小，供的是一朵干莲。主人说，山里没有鲜花，干莲也是莲。' },
+      { k:'lamp', x:1, y:4, name:'油灯', text:'灯芯是松明，点起来有一股松香，虫子不近，人也不困。' }
+    ] } });
+  SAFE_ZONES.push({ x:34, y:125, r:4 });
+  FOOD_SPOTS.push({ food:'gu', world:'out', tx:20, ty:124, ready:true, timer:0, bob:9 });
+  FOOD_SPOTS.push({ food:'gu', world:'out', tx:48, ty:127, ready:true, timer:0, bob:10 });
+  FOOD_SPOTS.push({ food:'shanyao', world:'out', tx:150, ty:125, ready:true, timer:0, bob:11 });
+  /* 扩幅可达性验收：自两个接入口漫行，新区要点走不到的，逐个连路接回 */
+  function reachFrom(sx, sy){
+    var seen = {}, q = [[sx, sy]];
+    if (SOLID[map[sy][sx]]) return seen;
+    seen[sx + ',' + sy] = 1;
+    while (q.length){
+      var c = q.pop();
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx = c[0] + d[0], ny = c[1] + d[1], k = nx + ',' + ny;
+        if (nx < 1 || ny < 1 || nx >= MAP_W - 1 || ny >= MAP_H - 1 || seen[k]) return;
+        if (SOLID[map[ny][nx]]) return;
+        seen[k] = 1; q.push([nx, ny]);
+      });
+    }
+    return seen;
+  }
+  var targets = [[203,52],[210,52],[206,60],[206,54],[196,37],[193,51],[196,66],[212,30],[34,127],[60,122],[40,111]];
+  var seenE = reachFrom(183, 55);
+  targets.forEach(function(t){
+    if (t[0] > 100 && !seenE[t[0] + ',' + t[1]]) carvePath(183, 55, t[0], t[1]);
+  });
+  var seenS = reachFrom(34, 117);
+  targets.forEach(function(t){
+    if (t[0] <= 100 && !seenS[t[0] + ',' + t[1]]) carvePath(34, 117, t[0], t[1]);
+  });
+})();
+
+/* ================================================================
+   南行新篇：设计收束（本轮总施工）
+   一、地图再向南扩至 216×178：海岸聚落带、南海、楞伽岛。
+   二、终局南迁：普贤寺、毗卢楼阁、潮音寺（补陀洛迦山）落南海岸；
+       龙宫整宫迁入南海，门前栈道自南海渡口直达门前，门南邻格
+       （139,161）（140,161）为栈道格，步行与乘船两路皆可达。
+   三、一人一村（初建）：为野外善知识就近配一户民居、村井、田畦；
+       聚落规模的补足（每村至少三户、井、树、田齐备）见后文「聚落补足」一节。
+   四、福城添图书馆与商铺：守书人可问书，掌柜以念珠换食材。此二者是福城
+       自身的设施；妙光城另行独立成城（见 TOWNS.miaoguang），不借福城充数。
+   五、楞伽岛支线：罗婆那请法，状态存 NX.lanka，随存档保留。
+   六、南北梯度：北岭雪山带与源头溪，中部照旧，南部红土疏林海岸。
+   ================================================================ */
+var NA_TREES = [];
+['assets/na_tree1.png', 'assets/na_tree2.png'].forEach(function(src){ var im = new Image(); im.src = src; NA_TREES.push(im); });
+var NA_TUFT = new Image(); NA_TUFT.src = 'assets/na_tuft.png';
+var NA_FLOWER = new Image(); NA_FLOWER.src = 'assets/na_flower.png';
+/* 树渲染整体下线（本轮处置，根因见报告「树渲染根因与下线」一节）：
+   本函数的旧实现有三处硬伤：(1) 按玩家 y 坐标的硬跳过规则使整树在
+   靠近时瞬间消失、过线闪烁；(2) 素材未加载完时的回退分支把不透明
+   方瓦片放大成矩形块，成半透明方块残影；(3) 在实体之后绘制，矩形
+   块直接压住 NPC。修法验证之前，树不放回：'T' 格一律由 tileImg 画
+   草地、且不再阻挡通行（见后文「本轮补建（二）」的 tileImg 覆写与
+   SOLID['T'] 处置），林地暂作草地，草层与其余系统照常。 */
+function drawCanopies(){}
+(function(){
+  var T = window.__mapTools;
+  var srng = mulberry32(20270102);
+  /* ---------- 1) 向南扩幅：216×134 → 216×178 ---------- */
+  var NH = 178, y0, x0;
+  for (y0 = MAP_H; y0 < NH; y0++){
+    var row = [];
+    for (x0 = 0; x0 < MAP_W; x0++) row.push(srng() < 0.06 ? ',' : '.');
+    map.push(row);
+  }
+  MAP_H = NH;
+  for (x0 = 0; x0 < MAP_W; x0++) T.set(x0, NH - 1, 'T');
+  for (y0 = 0; y0 < NH; y0++) T.set(MAP_W - 1, y0, 'T');
+  /* ---------- 2) 南部地貌：高原余坡、海岸聚落带、南海与海湾 ---------- */
+  T.fillRect(4, 138, 150, 4, '.');
+  T.scatter(4, 138, 150, 5, 'H', 0.16);            /* 南部高原：丘陵红土 */
+  T.scatter(4, 139, 150, 4, 'S', 0.10);
+  T.fillRect(4, 142, 150, 7, '.');                 /* 海岸聚落带 */
+  T.scatter(6, 143, 148, 5, 'T', 0.10);            /* 海岸疏林 */
+  T.scatter(6, 144, 148, 4, 'S', 0.08);
+  T.ellipse(94, 144, 9, 5, 'H');                   /* 补陀洛迦山 */
+  T.ellipse(94, 143, 5, 3, 'M');
+  T.fillRect(110, 149, 106, 29, 'W');              /* 南海 */
+  T.fillRect(110, 148, 106, 1, 'S');
+  T.fillRect(36, 152, 74, 26, 'W');                /* 西南海湾 */
+  T.fillRect(36, 151, 74, 1, 'S');
+  T.ellipse(64, 164, 13, 6, '.');                  /* 楞伽岛 */
+  T.ellipseRim(64, 164, 13, 6, 'S');
+  T.ellipse(64, 162, 6, 3, 'H');                   /* 摩罗耶山 */
+  T.set(63, 160, 'M'); T.set(65, 160, 'M');
+  /* ---------- 3) 建筑南迁：门牌随建筑走，室内与任务 id 一律不动 ---------- */
+  function moveBuilding(id, nx, ny){
+    var b = buildingById(id); if (!b) return null;
+    b.x = nx; b.y = ny; b.doorX = nx + (b.w >> 1); b.doorY = ny + b.h - 1;
+    clearing(b.doorX, b.doorY + 1, 1);
+    return b;
+  }
+  moveBuilding('puxian', 30, 142);                 /* 普贤寺：南海岸西端 */
+  moveBuilding('longge', 58, 142);                 /* 毗卢楼阁：海岸中段 */
+  moveBuilding('chaoyin', 92, 142);                /* 潮音寺：补陀洛迦山上 */
+  moveBuilding('longgong', 138, 158);              /* 龙宫：南海深处 */
+  /* ---------- 4) 海岸路与龙宫栈道 ---------- */
+  carvePath(34, 127, 32, 145);                     /* 南岭 → 普贤寺 */
+  carvePath(60, 122, 61, 145);                     /* 南岭营地 → 楼阁 */
+  carvePath(61, 147, 126, 147);                    /* 海岸大道：楼阁 → 补陀洛迦 → 南海渡口 */
+  carvePath(94, 146, 94, 147);
+  for (var py = 149; py <= 161; py++){ T.set(127, py, 'B'); T.set(128, py, 'B'); }   /* 南海渡口栈桥兼龙宫栈道西段 */
+  for (var px = 129; px <= 140; px++){ T.set(px, 160, 'B'); T.set(px, 161, 'B'); }   /* 栈道东折，直抵龙宫门前 */
+  SAFE_ZONES.push({ x:33, y:144, r:7 }, { x:61, y:144, r:7 }, { x:94, y:143, r:8 }, { x:127, y:147, r:6 }, { x:64, y:163, r:7 });
+  FIREPITS.push({ world:'out', tx:104, ty:146, name:'南海岸营地火塘' });
+  [[120,144],[84,146],[150,144]].forEach(function(p){ T.set(p[0], p[1], 'T'); APPLE_TREES.push({ world:'out', tx:p[0], ty:p[1], apples:3, max:3, regen:0, shake:0 }); });
+  T.set(72, 166, 'T'); APPLE_TREES.push({ world:'out', tx:72, ty:166, apples:3, max:3, regen:0, shake:0 });   /* 楞伽岛苹果树 */
+  FOOD_SPOTS.push({ food:'cai', world:'out', tx:110, ty:145, ready:true, timer:0, bob:21 });
+  FOOD_SPOTS.push({ food:'gu', world:'out', tx:70, ty:160, ready:true, timer:0, bob:22 });
+  FOOD_SPOTS.push({ food:'shanyao', world:'out', tx:96, ty:141, ready:true, timer:0, bob:23 });
+  /* ---------- 5) 楞伽岛宫城 ---------- */
+  setupNewBuilding({ id:'lankagong', x:60, y:159, w:5, h:3, roof:'#7a3a5e', label:'罗婆那宫城', interior:{ name:'楞伽宫城 · 王殿', w:16, h:12, doorX:8, npcs:[
+    { name:'罗婆那王', x:8, y:3, kind:'king', robe:'#7a3a5e', trim:'#e8b93e', questRole:'none', lines:null },
+    { name:'宫人', x:4, y:6, kind:'woman', robe:'#b06a8a', trim:'#7a4258', questRole:'none',
+      lines:[ L('宫人','（宫人捧着贝叶经匣）王上等佛等了许多年了。海潮退到第三回的时候，岛上的人都说，佛要来了。') ] } ], items:[ {kind:'page', x:12, y:8} ],
+    decor:[
+      { k:'throne', x:7, y:1, w:2, name:'罗婆那王座', text:'王座以岛木与贝壳嵌成，座后悬着一幅旧海图，图上楞伽岛只是一个点，点外全是水。' },
+      { k:'shelf', x:2, y:1, name:'贝叶经架', text:'架上是岛民抄的贝叶经，字是海风吹干的墨，一页一页，都带着咸味。' },
+      { k:'lamp', x:13, y:2, name:'长明灯', text:'灯油是椰子油，亮得慢，灭得也慢，像岛上的日子。' },
+      { k:'plant', x:13, y:9, name:'芭蕉盆', text:'盆里一株芭蕉，叶子大得能遮雨。岛上人说，佛当年说法，雨就是落在这样的叶上。' }
+    ] } });
+  clearing(62, 162, 1);
+  EXTRA_NPCS.push({ name:'大慧菩萨', x:72, y:162, kind:'bodhi', robe:'#5e6e8e', trim:'#e8b93e', halo:'#ffe9a8', lankaId:'dahui', sprite:npcSprite('bodhi', '#5e6e8e', '#e8b93e') });
+  EXTRA_NPCS.push({ name:'楞伽船夫', x:45, y:150, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', lankaId:'ferryS', sprite:npcSprite('villager', '#4a6a7a', '#2c4450') });
+  EXTRA_NPCS.push({ name:'楞伽船夫', x:53, y:163, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', lankaId:'ferryI', sprite:npcSprite('villager', '#4a6a7a', '#2c4450') });
+  /* ---------- 6) 北部梯度：雪岭带与源头溪（福城北望） ---------- */
+  T.scatter(6, 1, 26, 4, 'M', 0.50);
+  T.scatter(6, 1, 26, 3, 'T', 0.20);
+  for (var sy3 = 5; sy3 <= 30; sy3++){
+    var ch3 = map[sy3][18];
+    if (ch3 === 'P' || ch3 === 'F') T.set(18, sy3, 'B');
+    else if (ch3 === '.' || ch3 === ',') T.set(18, sy3, 'W');
+  }
+  /* ---------- 7) 一人一村：野外善知识就近配民居、村井、田畦 ---------- */
+  var linePool = [
+    [ L('村民','（村民刚从田里回来，裤脚沾着泥）善知识就住在村边，平日里不扰人，谁家有难处，倒总是他先知道。'),
+      L('村民','村口那口井是全村人凑钱打的，水甜。你赶路乏了，就在井边歇歇，没人会说什么。') ],
+    [ L('村民','（村民抱着一捆柴）我们村子小，可人齐心。善知识说法的时候，全村都去听，听不懂的，回来路上慢慢琢磨。') ],
+    [ L('村民','（村民指了指田畦）地里的菜，你做饭要用，只管摘几棵。村里人说，出门人的肚子，比自家的面子要紧。') ],
+    [ L('村民','（村民在井边打水）善知识来我们村多少年了，说不上来。反正我记事起，他就在那儿，像村口的老树一样。') ],
+    [ L('村民','（村民压低声音）夜里野外不平静，你要赶路，先在村里歇稳了再走。善知识也是这么嘱咐我们的。') ],
+    [ L('村民','（村民笑着让出路来）参访的童子？善知识前几日还念叨，说该有人来了。你看，这不就来了。') ]
+  ];
+  var vilCount = 0;
+  TEACHERS.forEach(function(t){
+    if (t.inside || t.town) return;
+    var done = false;
+    [[4,0],[-5,0],[4,2],[-5,2],[0,4],[0,-5]].forEach(function(off){
+      if (done) return;
+      var hx = t.x + off[0], hy = t.y + off[1];
+      if (hx < 2 || hy < 2 || hx + 4 >= MAP_W - 1 || hy + 3 >= MAP_H - 1) return;
+      var ok = true;
+      for (var j = hy; j < hy + 3 && ok; j++) for (var i = hx; i < hx + 4 && ok; i++){
+        var c = map[j][i];
+        if (c !== '.' && c !== ',' && c !== 'G' && c !== 'F') ok = false;
+      }
+      var fc = map[hy + 3] && map[hy + 3][hx + 2];
+      if (fc !== '.' && fc !== ',' && fc !== 'G' && fc !== 'F') ok = false;
+      BUILDINGS.forEach(function(b){ if (hx < b.x + b.w + 1 && hx + 4 > b.x - 1 && hy < b.y + b.h + 1 && hy + 3 > b.y - 1) ok = false; });
+      if (!ok) return;
+      done = true; vilCount++;
+      var vb = setupNewBuilding({ id:'vil_' + t.id, x:hx, y:hy, w:4, h:3, roof:['#8a6f4d','#7a4a8e','#5c7a3a','#3d6ea5'][vilCount % 4], label:t.place + ' · 民居', interior:{ name:t.place + '民居', npcs:[
+        { name:'村民', x:3, y:3, kind: vilCount % 2 ? 'villagerf' : 'villager', robe:'#7a8e4c', trim:'#4f5e30', questRole:'none', lines: linePool[vilCount % linePool.length] } ],
+        items: vilCount % 3 === 0 ? [ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] : [],
+        decor:[
+          { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上扣着粗碗，是给晚归的人留的饭。村里人说，饭可以凉，人心不能凉。' },
+          { k:'bed', x:10, y:1, h:2, name:'床榻', text:'床头挂着蓑衣，闻着是田野的味道。' },
+          { k:'shrine', x:6, y:1, name:'佛龛', text:'小小佛龛，一盏油灯。村民说，善知识教他们的第一件事，就是回家把灯点亮。' },
+          { k:'lamp', x:1, y:7, name:'油灯', text:'灯芯剪得短，省油，也防风。' }
+        ] } });
+      doorTilesOf(vb).forEach(function(tx){ T.set(tx, vb.doorY, 'P'); });
+      if (map[hy + 3] && (map[hy + 3][hx - 1] === '.' || map[hy + 3][hx - 1] === ',')) LANDMARKS.push({ id:'vilwell_' + t.id, kind:'well', x:hx - 1, y:hy + 3, w:1, h:1, name:'村井' });
+      for (var fj = 0; fj < 2; fj++) for (var fi = 0; fi < 2; fi++){
+        var fx2 = hx + 5 + fi, fy2 = hy + 1 + fj;
+        if (map[fy2] && (map[fy2][fx2] === '.' || map[fy2][fx2] === ',')) T.set(fx2, fy2, 'F');
+      }
+    });
+  });
+  /* ---------- 8) 福城添图书馆与商铺（福城自身设施，与妙光城无关，妙光城另行独立成城） ---------- */
+  (function(){
+    var fc = TOWNS.fucheng; if (!fc) return;
+    function townBuilding(b){
+      b.doorX = b.x + (b.w >> 1); b.doorY = b.y + b.h - 1;
+      b.interior.w = b.interior.w || 12; b.interior.h = b.interior.h || 10;
+      if (b.interior.doorX === undefined) b.interior.doorX = 6;
+      b.interior.doorY = b.interior.h - 1;
+      b.interior.npcs.forEach(function(n){ n.sprite = npcSprite(n.kind, n.robe, n.trim); n.inside = b.id; });
+      b.interior.items.forEach(function(it){ it.taken = false; });
+      fc.buildings.push(b); return b;
+    }
+    townBuilding({ id:'tushuguan', x:6, y:15, w:5, h:3, roof:'#4a5e7a', label:'图书馆', interior:{ name:'福城图书馆', npcs:[
+      { name:'守书人', x:3, y:3, kind:'sage', robe:'#4a5e7a', trim:'#2c3a4a', questRole:'none', lines:null } ], items:[ {kind:'page', x:9, y:6} ],
+      decor:[
+        { k:'shelf', x:1, y:1, name:'书架', text:'架上多是游方僧留下的抄本。守书人说，书不怕旧，怕的是没有人翻。' },
+        { k:'shelf', x:9, y:1, name:'书架', text:'这一架是地理志：往南的路、海上的岛，一代代人记下来，错的改，对的留。' },
+        { k:'table', x:5, y:5, w:2, name:'阅书案', text:'案上摊着一册南海地理抄本，写到楞伽岛一页，页边有人批了四个字：佛曾说法。' },
+        { k:'lamp', x:10, y:8, name:'油灯', text:'馆里的灯罩着纱，护书，先护火。' }
+      ] } });
+    townBuilding({ id:'shangpu', x:38, y:15, w:4, h:3, roof:'#a8842c', label:'商铺', interior:{ name:'福城商铺', npcs:[
+      { name:'商铺掌柜', x:3, y:3, kind:'villager', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', lines:null } ], items:[],
+      decor:[
+        { k:'cabinet', x:1, y:1, name:'货柜', text:'柜里米面、豆腐、干菜分门别类，是给赶路人备的干粮材。' },
+        { k:'table', x:5, y:4, w:3, name:'柜台', text:'柜台上写着：念珠一颗，换米面一份。掌柜说，珠子是心意，饭是实在，两样都不亏。' },
+        { k:'lamp', x:10, y:8, name:'油灯', text:'灯下是掌柜的账本，赊账的那几页，从来不锁。' }
+      ] } });
+  })();
+  /* ---------- 9) 连通复检：全图建筑门前与善知识落位，漫行不到者连路接回 ---------- */
+  function reachSet(){
+    var seen = {}, q = [[17, 50]];
+    if (SOLID[map[50][17]]) return seen;
+    seen['17,50'] = 1;
+    while (q.length){
+      var c = q.pop();
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx = c[0] + d[0], ny = c[1] + d[1], k = nx + ',' + ny;
+        if (nx < 1 || ny < 1 || nx >= MAP_W - 1 || ny >= MAP_H - 1 || seen[k]) return;
+        if (SOLID[map[ny][nx]]) return;
+        seen[k] = 1; q.push([nx, ny]);
+      });
+    }
+    return seen;
+  }
+  var targets = [];
+  BUILDINGS.forEach(function(b){ if (b.id !== 'lankagong') targets.push([b.doorX, Math.min(MAP_H - 1, b.doorY + 1)]); });
+  TEACHERS.forEach(function(t){ if (!t.inside && !t.town) targets.push([t.x, t.y]); });
+  targets.push([140, 161], [52, 164], [45, 150]);
+  for (var round = 0; round < 2; round++){
+    var seen = reachSet(), carved = false;
+    targets.forEach(function(t){
+      if (!seen[t[0] + ',' + t[1]]){ carvePath(17, 50, t[0], t[1]); carved = true; }
+    });
+    if (!carved) break;
+  }
+  /* 楞伽岛内连通：宫门前与上岸处、山上大慧处同岛相连 */
+  clearing(56, 163, 1); clearing(72, 162, 1);
+  carvePath(52, 164, 62, 162);
+  carvePath(62, 162, 72, 162);
+  /* 入岛长堤：自南海湾北岸（摆渡处）向南入海，再东折登岛，步行与乘船两路并行，
+     宫城门前格因此在大陆漫行口径下亦直达，不靠摆渡也能进宫 */
+  for (var cy2 = 152; cy2 <= 163; cy2++){ T.set(46, cy2, 'B'); T.set(47, cy2, 'B'); }
+  for (var cx2 = 48; cx2 <= 52; cx2++) T.set(cx2, 163, 'B');
+})();
+/* ---------- 楞伽支线与新铺面：接在既有对话分发之后 ---------- */
+var __extraTalkOrig = extraTalk;
+extraTalk = function(n){
+  if (!n) return false;
+  if (n.lankaId === 'ferryS'){ openDialog([ L('楞伽船夫','（船夫解开缆绳）去楞伽岛？那岛在南海里，山叫摩罗耶山，听说佛当年在岛上说过法。坐稳了，我送你过去。') ], function(){ startSailTo(45, 151, 52, 164, true, '摆渡离岸，往楞伽岛去'); }); return true; }
+  if (n.lankaId === 'ferryI'){ openDialog([ L('楞伽船夫','（船夫把船靠稳）回南海岸边么？上船吧，潮正顺。') ], function(){ startSailTo(52, 164, 45, 151, true, '回南海岸边去'); }); return true; }
+  if (n.lankaId === 'dahui'){
+    NX.lanka = NX.lanka || 0;
+    if (NX.lanka === 1){
+      openDialog([
+        L('大慧菩萨','（摩罗耶山上，一位菩萨临风而立）你是替罗婆那王来问法的？他问的，也是当年佛为他说过的。坐下，我把纲要说与你听。'),
+        L('大慧菩萨','经中举五法：相、名、分别、正智、如如。众生被相与名牵着走，起分别心；正智一起，见得万法如如，本来无生。'),
+        L('大慧菩萨','又说三自性：遍计所执，是妄想出来的有无；依他起，是因缘和合的现行；圆成实，是离了妄想之后，那个真实的样子。'),
+        L('大慧菩萨','识有八种：眼耳鼻舌身意、末那、阿赖耶。烦恼不在别处，就在识的波浪里；浪是水作的，识也是自心现的。再说二无我：人无我，法无我，通达了，障就薄了。'),
+        L('大慧菩萨','这些纲要，出《楞伽阿跋多罗宝经》。你把话带回王宫去，就说：法不在岛上，也不在宫里，在问法人的心里。')
+      ], function(){
+        NX.lanka = 2;
+        diary('楞伽岛摩罗耶山：大慧菩萨为我说《楞伽》纲要：五法（相、名、分别、正智、如如）、三自性（遍计所执、依他起、圆成实）、八识、二无我（人无我、法无我）。出处：《楞伽阿跋多罗宝经》。');
+        toast('已闻《楞伽》纲要，回宫城告诉罗婆那王', 3200);
+      });
+      return true;
+    }
+    if (NX.lanka >= 2){ openDialog([ L('大慧菩萨','（大慧菩萨望着南海）波浪再大，也是水。你回去的路上，替我看看海。') ]); return true; }
+    openDialog([ L('大慧菩萨','（大慧菩萨望着王宫方向）先去宫里见罗婆那王吧。他请法的诚心，在这岛上等了许多年了。') ]);
+    return true;
+  }
+  if (n.name === '罗婆那王'){
+    NX.lanka = NX.lanka || 0;
+    if (NX.lanka === 0){
+      openDialog([
+        L('罗婆那王','（王从座上起身，合掌相迎）远来的童子，你可知道这座岛的旧事？当年佛临楞伽，登摩罗耶山，在我的宫城里说法。我那时请问的是：一切法，到底从哪里来，又到哪里去？'),
+        L('罗婆那王','佛没有直接答我。他先说自心现量，说五法、三自性、八识、二无我，一层一层，把我问话里的执着先拆了。'),
+        L('罗婆那王','（王望向山顶）山上有位大慧菩萨，是当年法会里的问法人。你替我上山去，把纲要再问一遍来。我老了，腿上不了山，可心里那页经，还空着一行。')
+      ], function(){
+        NX.lanka = 1;
+        diary('楞伽岛宫城：罗婆那王自述当年佛临楞伽、登摩罗耶山说法的旧事，请我上山向大慧菩萨再问《楞伽》纲要。此段情节本《楞伽阿跋多罗宝经》卷一开卷：佛住南海滨楞伽城摩罗耶山，罗婆那王请法。');
+        toast('新支线：楞伽请法，上山去问大慧菩萨', 3200);
+      });
+      return true;
+    }
+    if (NX.lanka === 1){ openDialog([ L('罗婆那王','（王指了指山顶）大慧菩萨就在摩罗耶山上。你从宫门出去，往东上山，不远。') ]); return true; }
+    if (NX.lanka === 2){
+      openDialog([
+        L('罗婆那王','（王听完纲要，闭目良久）五法、三自性、八识、二无我……是了，就是这些。当年佛说的，也是这些。'),
+        L('罗婆那王','（王从座旁取出一函贝叶经，双手递过）这是岛上抄经人抄的《楞伽》纲要贝叶，你带着。走到哪里，读到哪里，就当这座岛陪着你走。'),
+        L('罗婆那王','去吧。替我向山上的大慧菩萨合个掌，就说：罗婆那那页空着的经，今日写上了。')
+      ], function(){
+        NX.lanka = 3;
+        gainItem('page', 3);
+        diary('楞伽请法圆满：罗婆那王闻纲要而合掌，赠《楞伽》纲要贝叶三页。支线出处：《楞伽阿跋多罗宝经》卷一（罗婆那王请法、大慧菩萨问答）；本段对白为据经纲要拟写，非经文原文。');
+        toast('楞伽请法圆满，得到贝叶经页三页', 3200);
+        renderObjective();
+      });
+      return true;
+    }
+    openDialog([ L('罗婆那王','（王在读一函贝叶经，见你来，合上经卷）岛上的风，今天也带着经味。你闻闻。') ]);
+    return true;
+  }
+  if (n.name === '守书人'){
+    if (!NX.libHint){
+      NX.libHint = 1;
+      openDialog([
+        L('守书人','（守书人从架上抽出一册地理志）找书？还是找路？来这儿的人，多半是找路的。'),
+        L('守书人','（他翻到南海一页）你看：海岸再往南是南海，海里有龙宫，有楞伽岛。有考证认为，《入法界品》的行程地理，本就取材于印度南部，补陀洛迦在南印度的说法，也在这条脉络上。'),
+        L('守书人','这话是学界一说，不是定论。可你脚下的路是真的：出城一路向南，走到海边，自然就明白了。')
+      ], function(){ diary('福城图书馆：守书人示我南海地理抄本，提到有考证认为《入法界品》行程地理取材于印度南部，补陀洛迦定位于南印度一说在此脉络上。此为学界一说，非定论。'); });
+      return true;
+    }
+    openDialog([ L('守书人','（守书人擦着书架）书都在这儿了，路在你脚下。南边的海，深着呢。') ]);
+    return true;
+  }
+  if (n.name === '商铺掌柜'){
+    if (inv.bead > 0 && townQ.shopDay !== dayCount){
+      openDialog([
+        L('商铺掌柜','（掌柜拨了拨算盘）赶路的？柜上有米、有豆腐，都是做饭的好材料。一颗念珠，换一份米、一份豆腐，今日还剩一份，你要不要？')
+      ], function(){
+        if (inv.bead > 0 && townQ.shopDay !== dayCount){
+          inv.bead -= 1; townQ.shopDay = dayCount;
+          inv.food.mi = (inv.food.mi || 0) + 1; inv.food.doufu = (inv.food.doufu || 0) + 1;
+          toast('用一颗念珠换得米一份、豆腐一份', 2600);
+        }
+      });
+      return true;
+    }
+    openDialog([ L('商铺掌柜','（掌柜擦着柜台）' + (townQ.shopDay === dayCount ? '今日那一份，已经换给你了。明日请早，货从市集来，断不了。' : '手里没有念珠？也不要紧，出门左转是市集，采买的去处多着呢。') ) ]);
+    return true;
+  }
+  return __extraTalkOrig(n);
+};
+
+/* ================================================================
+   本轮补建（一）：妙光城城门落位 · 村落聚落补足 · 全图连通复验
+   妙光城本体在 TOWNS.miaoguang（王府、图书馆、商铺、四户民居、
+   广场、六位居民、五条街道俱全）；此处只补大地图上的城门本体，
+   落在参次应处：遍行外道伊沙那聚落之南、王城旧地旧宫基之东南，
+   南行线由此东去安住国，正合参次之序。
+   ================================================================ */
+(function(){
+  var T = window.__mapTools;
+  var mgGate = buildingById('gate_miaoguang');   /* 城门本体在 BUILDINGS 定表中（与福城、市集城门同例，须早于一切指引计算） */
+  clearing(mgGate.doorX, mgGate.doorY + 1, 1);
+  clearing(52, 42, 1);
+  carvePath(42, 36, 52, 42);          /* 王城旧地 → 城门 */
+  carvePath(52, 42, mgGate.doorX, mgGate.doorY + 1);
+  carvePath(mgGate.doorX, mgGate.doorY + 1, 63, 47);   /* 城门 → 胜光城方向 */
+  if (typeof addLamp === 'function') addLamp(56, 48, 'out', 90, 'stone');
+  SAFE_ZONES.push({ x:56, y:47, r:6 });                /* 城门前安全区 */
+
+  /* ---------- 村落聚落补足：每村至少三户，井、树、田齐备 ---------- */
+  var POI = [];
+  function poi(x, y){ POI.push([x, y]); }
+  TEACHERS.forEach(function(t){ if (!t.inside && !t.town) poi(t.x, t.y); });
+  [STORY_NPCS, REALM_NPCS, EXTRA_NPCS].forEach(function(arr){ if (arr) arr.forEach(function(n){ if (typeof n.x === 'number') poi(n.x, n.y); }); });
+  [[38,24],[47,22],[41,35],[42,29]].forEach(function(p){ poi(p[0], p[1]); });   /* 王城旧地：三位亡友与龙树立足处 */
+  FOOD_SPOTS.forEach(function(s){ if (s.world === 'out') poi(s.tx, s.ty); });
+  patches.forEach(function(p){ poi(p.tx, p.ty); });
+  APPLE_TREES.forEach(function(t){ if (t.world === 'out') poi(t.tx, t.ty); });
+  FIREPITS.forEach(function(f){ if (f.world === 'out') poi(f.tx, f.ty); });
+  pickups.forEach(function(p){ if ((p.world || 'out') === 'out') poi(Math.floor(p.x / TILE), Math.floor(p.y / TILE)); });
+  LANDMARKS.forEach(function(l){ poi(l.x, l.y); });
+  function poiNear(x, y, r){
+    for (var i = 0; i < POI.length; i++) if (Math.abs(POI[i][0] - x) <= r && Math.abs(POI[i][1] - y) <= r) return true;
+    return false;
+  }
+  function overlapsBuilding(x, y, w, h, m){
+    var hit = false;
+    BUILDINGS.forEach(function(b){
+      if (x < b.x + b.w + m && x + w > b.x - m && y < b.y + b.h + m && y + h > b.y - m) hit = true;
+    });
+    return hit;
+  }
+  var FOOT_OK = { '.':1, ',':1, 'G':1, 'F':1 };
+  function houseFits(hx, hy, w, h, relaxed){
+    if (hx < 2 || hy < 2 || hx + w >= MAP_W - 1 || hy + h >= MAP_H - 1) return false;
+    var trees = 0;
+    for (var j = hy; j < hy + h; j++) for (var i = hx; i < hx + w; i++){
+      var c = map[j][i];
+      if (FOOT_OK[c]) continue;
+      if (relaxed && c === 'S') continue;
+      if (relaxed && c === 'T' && ++trees <= 3) continue;
+      return false;
+    }
+    var fc = map[hy + h][hx + (w >> 1)];
+    if (!FOOT_OK[fc] && fc !== 'P' && fc !== 'S') return false;
+    if (overlapsBuilding(hx, hy, w, h, 1)) return false;
+    for (var j2 = hy - 1; j2 <= hy + h; j2++) for (var i2 = hx - 1; i2 <= hx + w; i2++)
+      if (poiNear(i2, j2, 0)) return false;
+    return true;
+  }
+  function regionKind(x, y){
+    var w = 0, m = 0, t = 0;
+    for (var j = y - 6; j <= y + 6; j++) for (var i = x - 6; i <= x + 6; i++){
+      if (!map[j] || map[j][i] === undefined) continue;
+      var c = map[j][i];
+      if (c === 'W') w++; else if (c === 'M' || c === 'H') m++; else if (c === 'T') t++;
+    }
+    return w >= 4 ? 'water' : (m >= 5 ? 'mount' : (t >= 16 ? 'forest' : 'plain'));
+  }
+  var VIL_NAMES = {
+    water: ['渔翁', '渔妇', '船娘'], mount: ['山民', '樵夫', '采药人'],
+    forest: ['樵夫', '山妻', '猎户'], plain: ['农夫', '农妇', '老农']
+  };
+  var VIL_KINDS = { water: 'villager', mount: 'villager', forest: 'villager', plain: 'villager' };
+  var VIL_LINES = [
+    [ L('村民','（村民刚从田里回来，裤脚沾着泥）善知识就住在村边，平日里不扰人，谁家有难处，倒总是他先知道。'),
+      L('村民','村口那口井是全村人凑钱打的，水甜。你赶路乏了，就在井边歇歇，没人会说什么。') ],
+    [ L('村民','（村民抱着一捆柴）我们村子小，可人齐心。善知识说法的时候，全村都去听，听不懂的，回来路上慢慢琢磨。') ],
+    [ L('村民','（村民指了指田畦）地里的菜，你做饭要用，只管摘几棵。村里人说，出门人的肚子，比自家的面子要紧。') ],
+    [ L('村民','（村民在井边打水）善知识来我们村多少年了，说不上来。反正我记事起，他就在那儿，像村口的老树一样。') ],
+    [ L('村民','（村民压低声音）夜里野外不平静，你要赶路，先在村里歇稳了再走。善知识也是这么嘱咐我们的。') ],
+    [ L('村民','（村民笑着让出路来）参访的童子？善知识前几日还念叨，说该有人来了。你看，这不就来了。') ],
+    [ L('村民','（村民把刚蒸的薯芋往你手里塞）拿着，路上垫垫。村里没什么好东西，可出门人饿着肚子赶路，我们看着心里过不去。') ],
+    [ L('村民','（村民指着村里的田）今年雨水匀，菜长得旺。善知识说，这叫众生缘好。缘这个字，我从前不懂，如今看田，看人，慢慢懂了。') ]
+  ];
+  var VIL_DECOR = [
+    [ { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上扣着粗碗，是给晚归的人留的饭。村里人说，饭可以凉，人心不能凉。' },
+      { k:'bed', x:10, y:1, h:2, name:'床榻', text:'床头挂着蓑衣，闻着是田野的味道。' },
+      { k:'shrine', x:6, y:1, name:'佛龛', text:'小小佛龛，一盏油灯。村民说，善知识教他们的第一件事，就是回家把灯点亮。' },
+      { k:'lamp', x:1, y:7, name:'油灯', text:'灯芯剪得短，省油，也防风。' } ],
+    [ { k:'stove', x:1, y:8, name:'灶台', text:'灶上温着一壶水，是给过路人预备的。' },
+      { k:'table', x:5, y:4, w:2, name:'饭桌', text:'桌上一碟腌菜、一壶凉茶，过日子简单，却不潦草。' },
+      { k:'chair', x:5, y:6 },
+      { k:'bed', x:10, y:1, h:2, name:'床榻', text:'被褥叠得齐整，枕边一串旧念珠。' },
+      { k:'jar', x:10, y:8, name:'菜缸', text:'缸里腌着过冬的菜，是全家人的底气。' } ],
+    [ { k:'cabinet', x:10, y:8, name:'柜子', text:'柜里是农具与种子，按节气分格码着。' },
+      { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上摊着没补完的渔网（或是犁绳），主人补着补着，打了个盹。' },
+      { k:'chair', x:4, y:6 },
+      { k:'shrine', x:2, y:1, name:'佛龛', text:'龛前供着一碗清水。村民说，不求大富贵，只求水安、人安。' },
+      { k:'lamp', x:10, y:5, name:'油灯', text:'灯油只剩小半盏，省着点，够照着做完手里的活。' } ]
+  ];
+  function countHousesNear(ax, ay, r){
+    var n = 0;
+    BUILDINGS.forEach(function(b){
+      if ((b.id.indexOf('vil_') === 0 || b.id.indexOf('vil2_') === 0) &&
+          Math.abs(b.x + (b.w >> 1) - ax) <= r && Math.abs(b.y + (b.h >> 1) - ay) <= r) n++;
+    });
+    return n;
+  }
+  var vilSeq = 0;
+  function addVillageHouse(v, k, allowPath){
+    var ax = v.ax, ay = v.ay;
+    var rot = Math.floor(hash2(ax * 7 + 3, ay * 13 + 1) * 8);
+    var sizes = [[4,3],[3,3],[5,3],[4,3]];
+    var sz = sizes[(vilSeq + k) % sizes.length];
+    var offs = [];
+    for (var ring = 3; ring <= 13; ring++)
+      for (var dx = -ring; dx <= ring; dx++)
+        for (var dy = -ring; dy <= ring; dy++)
+          if (Math.max(Math.abs(dx), Math.abs(dy)) === ring) offs.push([dx, dy]);
+    offs.sort(function(a, b){
+      var ia = ((Math.atan2(a[1], a[0]) * 57.3 + 360 + rot * 45) % 360), ib = ((Math.atan2(b[1], b[0]) * 57.3 + 360 + rot * 45) % 360);
+      return ia - ib;
+    });
+    for (var pass = 0; pass < (allowPath ? 3 : 2); pass++){
+      for (var oi = 0; oi < offs.length; oi++){
+        var hx = ax + offs[oi][0], hy = ay + offs[oi][1];
+        if (pass === 2){
+          /* 第三遍（仅补额重试时）：基底可含路格，门前须落路或空地 */
+          var okP = hx >= 2 && hy >= 2 && hx + sz[0] < MAP_W - 1 && hy + sz[1] < MAP_H - 1 && !overlapsBuilding(hx, hy, sz[0], sz[1], 1);
+          if (okP) for (var pj = hy; pj < hy + sz[1] && okP; pj++) for (var pi = hx; pi < hx + sz[0] && okP; pi++){
+            var pc = map[pj][pi];
+            if (!(FOOT_OK[pc] || pc === 'P' || pc === 'S')) okP = false;
+            if (poiNear(pi, pj, 0)) okP = false;
+          }
+          var fc2 = map[hy + sz[1]] && map[hy + sz[1]][hx + (sz[0] >> 1)];
+          if (okP && !(FOOT_OK[fc2] || fc2 === 'P' || fc2 === 'S')) okP = false;
+          if (!okP) continue;
+        }
+        else if (!houseFits(hx, hy, sz[0], sz[1], pass === 1)) continue;
+        if (pass >= 1) for (var j = hy; j < hy + sz[1]; j++) for (var i = hx; i < hx + sz[0]; i++)
+          if (map[j][i] === 'T' || map[j][i] === 'S') T.set(i, j, '.');
+        var rk = regionKind(hx, hy);
+        var names = VIL_NAMES[rk];
+        var nm = names[Math.floor(hash2(hx * 3 + vilSeq, hy * 5 + k) * names.length) % names.length];
+        var lines = VIL_LINES[Math.floor(hash2(hx + vilSeq * 7, hy + k * 3) * VIL_LINES.length) % VIL_LINES.length]
+          .map(function(l){ return L(nm, l.text.replace(/^（村民/, '（' + nm).replace(/村民说/g, nm + '说')); });
+        var vb = setupNewBuilding({ id:'vil2_' + v.key + '_' + k, x:hx, y:hy, w:sz[0], h:sz[1],
+          roof:['#8a6f4d','#7a4a8e','#5c7a3a','#3d6ea5','#a03a24'][(vilSeq + k) % 5],
+          label: v.place + ' · 民居', interior:{ name: v.place + '民居', npcs:[
+            { name:nm, x:3, y:3, kind: (nm === '渔妇' || nm === '船娘' || nm === '山妻' || nm === '农妇') ? 'villagerf' : 'villager',
+              robe:'#7a8e4c', trim:'#4f5e30', questRole:'none', lines: lines } ],
+            items: (vilSeq + k) % 4 === 1 ? [ {kind:'herbItem', x:8, y:6, herb:'gancao'} ] : [],
+            decor: VIL_DECOR[(vilSeq + k) % VIL_DECOR.length] } });
+        doorTilesOf(vb).forEach(function(tx){ T.set(tx, vb.doorY, 'P'); });
+        vilSeq++;
+        return true;
+      }
+    }
+    return false;
+  }
+  function topUpVillage(v){
+    /* 村井 */
+    var hasWell = false;
+    LANDMARKS.forEach(function(l){ if (l.kind === 'well' && Math.abs(l.x - v.ax) <= 12 && Math.abs(l.y - v.ay) <= 12) hasWell = true; });
+    if (!hasWell){
+      outer: for (var r = 3; r <= 8; r++)
+        for (var dx = -r; dx <= r; dx++) for (var dy = -r; dy <= r; dy++){
+          if (Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue;
+          var wx = v.ax + dx, wy = v.ay + dy;
+          if (!map[wy] || !FOOT_OK[map[wy][wx]]) continue;
+          if (poiNear(wx, wy, 0) || overlapsBuilding(wx, wy, 1, 1, 1)) continue;   /* 与建筑留一格：绝不压门前 */
+          var onFront = false;
+          BUILDINGS.forEach(function(b){ if (b.doorX === wx && b.doorY + 1 === wy) onFront = true; });
+          if (onFront) continue;
+          LANDMARKS.push({ id:'vilwell2_' + v.key, kind:'well', x:wx, y:wy, w:1, h:1, name:'村井' });
+          hasWell = true; break outer;
+        }
+    }
+    /* 田畦：半径十格内不足四格田，补一片 2×2 */
+    var f = 0;
+    for (var j = v.ay - 10; j <= v.ay + 10; j++) for (var i = v.ax - 10; i <= v.ax + 10; i++)
+      if (map[j] && map[j][i] === 'F') f++;
+    if (f < 4){
+      outer2: for (var r2 = 4; r2 <= 9; r2++)
+        for (var dx2 = -r2; dx2 <= r2; dx2++) for (var dy2 = -r2; dy2 <= r2; dy2++){
+          if (Math.max(Math.abs(dx2), Math.abs(dy2)) !== r2) continue;
+          var fx = v.ax + dx2, fy = v.ay + dy2, ok = true;
+          for (var jj = 0; jj < 2 && ok; jj++) for (var ii = 0; ii < 2 && ok; ii++){
+            var c = map[fy + jj] && map[fy + jj][fx + ii];
+            if (c !== '.' && c !== ',') ok = false;
+            if (poiNear(fx + ii, fy + jj, 0)) ok = false;
+          }
+          if (!ok || overlapsBuilding(fx, fy, 2, 2, 0)) continue;
+          for (var jj2 = 0; jj2 < 2; jj2++) for (var ii2 = 0; ii2 < 2; ii2++) T.set(fx + ii2, fy + jj2, 'F');
+          break outer2;
+        }
+    }
+    /* 村树随树渲染下线一并暂停：不再新植 'T' 格（旧有 'T' 格现按草地
+       渲染与通行，村落的井、田、民居不受影响）。 */
+  }
+  var villages = [];
+  var grouped = {};
+  TEACHERS.forEach(function(t){
+    if (t.inside || t.town || grouped[t.id]) return;
+    if (t.id === 'anzhu' || t.id === 'jiangu_di'){
+      if (!grouped.anzhu){
+        grouped.anzhu = grouped.jiangu_di = true;
+        villages.push({ key:'putichang', place:'菩提场', ax:102, ay:12, need:4 });
+      }
+      return;
+    }
+    grouped[t.id] = true;
+    villages.push({ key:t.id, place:t.place, ax:t.x, ay:t.y, need:3 });
+  });
+  villages.forEach(function(v){
+    var have = countHousesNear(v.ax, v.ay, 14);
+    var k = 0;
+    while (have < v.need && k < v.need + 2){
+      if (addVillageHouse(v, k)) have++;
+      k++;
+    }
+    topUpVillage(v);
+  });
+  /* 严格连通剔除：以实机碰撞口径（地块＋建筑基底＋地标）复验每户新
+     民居的门前格；落在孤岛口袋里的（门前只通自家门）直接撤除，宁
+     缺毋滥。撤除后仍不足额的村落，放宽基底（含路格）再补一轮。 */
+  function strictReach(){
+    var blocked = {};
+    LANDMARKS.forEach(function(l){
+      if (l.solidTiles) l.solidTiles.forEach(function(s){ blocked[s[0] + ',' + s[1]] = 1; });
+      else for (var j = l.y; j < l.y + l.h; j++) for (var i = l.x; i < l.x + l.w; i++) blocked[i + ',' + j] = 1;
+    });
+    BUILDINGS.forEach(function(b){
+      var doors = {};
+      doorTilesOf(b).forEach(function(dx){ doors[dx + ',' + b.doorY] = 1; });
+      for (var j = b.y + 1; j < b.y + b.h; j++) for (var i = b.x; i < b.x + b.w; i++)
+        if (!doors[i + ',' + j]) blocked[i + ',' + j] = 1;
+    });
+    var seen = {}, q = [[17, 50]];
+    if (SOLID[map[50][17]]) return seen;
+    seen['17,50'] = 1;
+    while (q.length){
+      var c = q.pop();
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx = c[0] + d[0], ny = c[1] + d[1], k = nx + ',' + ny;
+        if (nx < 1 || ny < 1 || nx >= MAP_W - 1 || ny >= MAP_H - 1 || seen[k] || blocked[k]) return;
+        if (SOLID[map[ny][nx]]) return;
+        seen[k] = 1; q.push([nx, ny]);
+      });
+    }
+    return seen;
+  }
+  function cullHouses(){
+    var seen = strictReach();
+    for (var i = BUILDINGS.length - 1; i >= 0; i--){
+      var b = BUILDINGS[i];
+      if (b.id.indexOf('vil2_') !== 0) continue;
+      var fy = Math.min(MAP_H - 1, b.doorY + 1);
+      if (!seen[b.doorX + ',' + fy]) BUILDINGS.splice(i, 1);
+    }
+  }
+  cullHouses();
+  villages.forEach(function(v){
+    var have = countHousesNear(v.ax, v.ay, 14), k = 20;
+    while (have < v.need && k < 26){
+      if (addVillageHouse(v, k, true)) have++;
+      k++;
+    }
+  });
+  cullHouses();
+  window.__vilReport = villages.map(function(v){
+    return { place: v.place, houses: countHousesNear(v.ax, v.ay, 14) };
+  });
+
+  /* ---------- 连通复验：全图建筑门前与善知识落位，漫行不到者连路接回 ---------- */
+  function reachSet(){
+    var seen = {}, q = [[17, 50]];
+    if (SOLID[map[50][17]]) return seen;
+    seen['17,50'] = 1;
+    while (q.length){
+      var c = q.pop();
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx = c[0] + d[0], ny = c[1] + d[1], k = nx + ',' + ny;
+        if (nx < 1 || ny < 1 || nx >= MAP_W - 1 || ny >= MAP_H - 1 || seen[k]) return;
+        if (SOLID[map[ny][nx]]) return;
+        seen[k] = 1; q.push([nx, ny]);
+      });
+    }
+    return seen;
+  }
+  var targets = [];
+  BUILDINGS.forEach(function(b){ targets.push([b.doorX, Math.min(MAP_H - 1, b.doorY + 1)]); });
+  TEACHERS.forEach(function(t){ if (!t.inside && !t.town) targets.push([t.x, t.y]); });
+  for (var round = 0; round < 3; round++){
+    var seen = reachSet(), carved = false;
+    targets.forEach(function(t){
+      if (!seen[t[0] + ',' + t[1]]){ carvePath(17, 50, t[0], t[1]); carved = true; }
+    });
+    if (!carved) break;
+  }
+})();
+
+/* ================================================================
+   本轮补建（二）：渲染管线与素材接入
+   1) 树渲染整体下线（用户指令，根因见原 drawCanopies 处的注释与
+      本轮报告）：'T' 格由 tileImg 一律画草地、通行不再阻挡；只保
+      留草层：设计式草簇、花带与小型植被（杜鹃、蕨、芒草、雏菊、
+      彼岸花、莲）。乔木素材（植被图集各种）切片保留，未接入绘制。
+   2) 草地改设计式分布：值噪声成团成片，近水近林加密，路与广场
+      不生（'.'/'P'/'F' 分工照旧，',' 土块改草底小土心），草色只
+      用素材包两档绿，彩色碎点全撤；花只在花带内、且过噪声门。
+   3) 人物 48×64 新管线：善财、文殊换用户新图（文殊 1.45 倍）；
+      鹿王换九色鹿新图；鬼类三图（女鬼、男鬼、饿鬼）与动物
+      （鹦鹉、鹿群）一并接入。
+   ================================================================ */
+/* 瓦片出口覆写：树下线期间，'T' 格一律画草地（野外与城镇同例）；
+   ',' 土块不再整格铺黄，改草底加中央小块裸土，免满屏浅色方块。 */
+var DIRT_HEART_TILE = (function(){
+  var c = document.createElement('canvas'); c.width = 16; c.height = 16;
+  var g = c.getContext('2d');
+  g.drawImage(TILES['.'], 0, 0);
+  g.fillStyle = '#b39b6d'; g.fillRect(4, 5, 8, 6);
+  g.fillStyle = '#a08757'; g.fillRect(6, 7, 2, 2); g.fillRect(10, 6, 2, 2);
+  return c;
+})();
+var __tileImgOrig = tileImg;
+tileImg = function(ch, tx, ty){
+  if (ch === 'T' && (world === 'out' || isTownWorld())) return TILES['.'];
+  if (ch === ',' && world === 'out') return DIRT_HEART_TILE;
+  return __tileImgOrig(ch, tx, ty);
+};
+SOLID['T'] = false;   /* 树已下线：原林地格按草地通行，不留看不见的墙 */
+
+/* ---------- 植被图集与物种配植 ---------- */
+var VEG_IDX = { pine_big:0, willow:1, bodhi:2, sakura:3, ginkgo:4, bamboo:5, maple:6, magnolia:7,
+                azalea:8, fern:9, osmanthus:10, pine_small:11, susuki:12, daisy:13, higanbana:14, lotus:15 };
+/* 注：乔木各种（松、柳、菩提、樱、银杏、竹、枫、玉兰、桂花）随树渲染
+   一并下线，图集与切片保留待重做验证后再接入；本轮只用草层小植被。 */
+var VEG_CELLS = null;
+var vegSheetImg = new Image();
+vegSheetImg.onload = function(){
+  VEG_CELLS = {};
+  Object.keys(VEG_IDX).forEach(function(name){
+    var i = VEG_IDX[name], c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    c.getContext('2d').drawImage(vegSheetImg, (i % 4) * 128, Math.floor(i / 4) * 128, 128, 128, 0, 0, 128, 128);
+    VEG_CELLS[name] = c;
+  });
+};
+vegSheetImg.src = 'assets/veg_sheet.png';
+
+var TEMPLE_SPOTS = [];
+['chaoyin', 'puxian', 'jingshe'].forEach(function(id){
+  var b = buildingById(id);
+  if (b) TEMPLE_SPOTS.push({ x: b.x + (b.w >> 1), y: b.y + (b.h >> 1) });
+});
+function nearChD(tx, ty, ch, r){
+  for (var j = ty - r; j <= ty + r; j++) for (var i = tx - r; i <= tx + r; i++)
+    if (map[j] && map[j][i] === ch) return true;
+  return false;
+}
+/* 小型植被落位：一次算定、静态持久（坐标纯函数与定表，不随帧变化） */
+function grassNoise(tx, ty){
+  var gx = Math.floor(tx / 5), gy = Math.floor(ty / 5);
+  var fx = (tx - gx * 5) / 5, fy = (ty - gy * 5) / 5;
+  var ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy);
+  var a = hash2(gx, gy), b = hash2(gx + 1, gy), c = hash2(gx, gy + 1), d = hash2(gx + 1, gy + 1);
+  return a + (b - a) * ux + (c - a) * uy + (a - b - c + d) * ux * uy;
+}
+var VEG_DECO = {}, VEG_WATER = {};
+(function buildVegDeco(){
+  var caps = { azalea:16, fern:26, susuki:22, daisy:18, higanbana:8 };
+  var used = { azalea:0, fern:0, susuki:0, daisy:0, higanbana:0 };
+  var blocked = {};
+  BUILDINGS.forEach(function(b){
+    for (var j = b.y - 1; j <= b.y + b.h; j++) for (var i = b.x - 1; i <= b.x + b.w; i++) blocked[i + ',' + j] = 1;
+  });
+  LANDMARKS.forEach(function(l){ blocked[l.x + ',' + l.y] = 1; });
+  var wells = LANDMARKS.filter(function(l){ return l.kind === 'well'; });
+  var teachersOut = TEACHERS.filter(function(t){ return !t.inside && !t.town; });
+  for (var ty = 2; ty < MAP_H - 2; ty++) for (var tx = 2; tx < MAP_W - 2; tx++){
+    var ch = map[ty][tx];
+    var key = tx + ',' + ty;
+    if (ch === 'W'){
+      var h0 = hash2(tx * 3 + 77, ty * 7 + 13);
+      if (tx >= 50 && tx <= 66 && ty >= 27 && ty <= 39 && h0 < 0.34) VEG_WATER[key] = 1;                 /* 池塘：莲 */
+      else if (tx >= 95 && tx <= 130 && ty >= 50 && ty <= 78 && h0 < 0.10 && nearChD(tx, ty, '.', 1)) VEG_WATER[key] = 1;  /* 大湖岸边：莲 */
+      continue;
+    }
+    if (ch !== '.' && ch !== ',') continue;
+    if (blocked[key]) continue;
+    var n = grassNoise(tx, ty), h = hash2(tx * 11 + 5, ty * 13 + 3);
+    var sp = null;
+    if (used.higanbana < caps.higanbana && h < 0.30 &&
+        ((Math.abs(tx - 6) <= 6 && Math.abs(ty - 56) <= 6) || (tx >= 35 && tx <= 50 && ty >= 19 && ty <= 38))) sp = 'higanbana';
+    else if (used.azalea < caps.azalea && h < 0.20 && TEMPLE_SPOTS.some(function(s){ return Math.abs(s.x - tx) <= 5 && Math.abs(s.y - ty) <= 5; })) sp = 'azalea';
+    else if (used.susuki < caps.susuki && n > 0.55 && h < 0.26 && nearChD(tx, ty, 'W', 2)) sp = 'susuki';
+    else if (used.fern < caps.fern && n > 0.58 && h < 0.22 && nearChD(tx, ty, 'T', 1)) sp = 'fern';
+    else if (used.daisy < caps.daisy && n > 0.60 && h < 0.16 && teachersOut.some(function(t){ return Math.abs(t.x - tx) <= 8 && Math.abs(t.y - ty) <= 8; })) sp = 'daisy';
+    if (sp){ VEG_DECO[key] = sp; used[sp]++; }
+  }
+})();
+var VEG_SMALL_H = { azalea:22, fern:17, osmanthus:27, susuki:25, daisy:13, higanbana:18 };
+
+/* ---------- 草地：设计式分布（取代旧随机撒点） ---------- */
+drawGroundFx = function(tx, ty, sx, sy){
+  var ch = map[ty] && map[ty][tx];
+  if (ch !== '.' && ch !== ',') return;
+  var n = grassNoise(tx, ty);
+  var boost = 0;
+  if (nearChD(tx, ty, 'W', 2)) boost += 0.16;
+  if (nearChD(tx, ty, 'T', 1)) boost += 0.10;
+  var zones = flowerZones(), zone = null;
+  for (var i = 0; i < zones.length; i++)
+    if (tx >= zones[i].x0 && tx <= zones[i].x1 && ty >= zones[i].y0 && ty <= zones[i].y1){ zone = zones[i]; break; }
+  var h = hash2(tx * 3 + 11, ty * 7 + 5);
+  if (zone){
+    if (n + boost < 0.86 - zone.d) return;                    /* 花带也成团，不铺满 */
+    ctx.drawImage(TUFT_SPR[h < 0.5 ? 0 : 1], sx + (h * 6 | 0) - 2, sy + 5);
+    var fi = zone.t === 'fest' ? (h < 0.5 ? 0 : 3) : zone.t === 'chrys' ? (h < 0.5 ? 2 : 3) : zone.t === 'orchid' ? 1 : (h * 4 | 0);
+    if (h > 0.35) ctx.drawImage(FLOWER_SPR[fi % 4], sx + 8, sy + 7);
+    return;
+  }
+  var deco = VEG_DECO[tx + ',' + ty];
+  if (deco && VEG_CELLS){
+    var cell = VEG_CELLS[deco], dh = VEG_SMALL_H[deco] || 18, dw = dh;
+    ctx.fillStyle = 'rgba(30,50,20,0.20)';
+    ctx.beginPath(); ctx.ellipse(sx + 8, sy + 15, dw * 0.32, 2.4, 0, 0, 7); ctx.fill();
+    ctx.drawImage(cell, sx + 8 - dw / 2, sy + 16 - dh, dw, dh);
+    return;
+  }
+  if (n + boost > 0.62){
+    ctx.drawImage(TUFT_SPR[h < 0.5 ? 0 : 1], sx + (h * 7 | 0) - 2, sy + 5 + (h * 4 | 0));
+    if (n + boost > 0.82 && h > 0.35) ctx.drawImage(TUFT_SPR[h < 0.5 ? 1 : 0], sx + 7, sy + 8);
+  }
+};
+/* 莲：先画原水面，再在定表水格上覆莲 */
+var __drawWaterFxOrig = drawWaterFx;
+drawWaterFx = function(tx, ty, sx, sy, now){
+  __drawWaterFxOrig(tx, ty, sx, sy, now);
+  if (VEG_CELLS && VEG_WATER[tx + ',' + ty]){
+    var sway = Math.sin(now / 900 + tx) * 0.6;
+    ctx.drawImage(VEG_CELLS.lotus, sx - 7 + sway, sy - 4, 30, 24);
+  }
+};
+
+/* ---------- 树冠层：已整体下线（根因与处置见报告） ---------- */
+/* 原 drawCanopies 覆写（整树绘制＋半透明＋裁剪）随树渲染一并删除；
+   上文原函数已置空，'T' 格由 tileImg 画草地。此处不留任何树绘制。 */
+/* ---------- 人物新图：48×64 管线 ---------- */
+function sliceGrid(img, cw, ch, cols, rows){
+  var out = [];
+  for (var r = 0; r < rows; r++){ out.push([]);
+    for (var c = 0; c < cols; c++){
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      cv.getContext('2d').drawImage(img, c * cw, r * ch, cw, ch, 0, 0, cw, ch);
+      out[r].push(cv);
+    } }
+  return out;
+}
+var shancaiImg = new Image();
+shancaiImg.onload = function(){
+  var f = sliceGrid(shancaiImg, 48, 64, 3, 4);
+  function frames(row){
+    var arr = [f[row][1], f[row][0], f[row][1], f[row][2]];
+    arr.forEach(function(cv){ cv._dispW = 15; });
+    return arr;
+  }
+  SPR.down = frames(0); SPR.left = frames(1); SPR.right = frames(2); SPR.up = frames(3);
+};
+shancaiImg.src = 'assets/spr_shancai.png';
+var wenshuImg = new Image();
+wenshuImg.onload = function(){
+  var f = sliceGrid(wenshuImg, 48, 64, 3, 4);
+  var front = f[0][1];
+  front._dispW = 21.75;                    /* 善财 15 × 1.45 倍（菩萨与童子的体量差） */
+  var w1 = teacherById('wen'), w2 = teacherById('wen2');
+  if (w1) w1.sprite = front;
+  if (w2) w2.sprite = front;
+};
+wenshuImg.src = 'assets/spr_wenshu.png';
+/* 鹿王：九色鹿新图（白身金角、九色水滴纹） */
+var DEERKING_FRAMES = null;
+var deerkingImg = new Image();
+deerkingImg.onload = function(){
+  var f = sliceGrid(deerkingImg, 96, 96, 3, 3);
+  var stand = f[0][0], leap = f[1][2];
+  [stand, leap, f[0][1], f[2][0], f[2][1]].forEach(function(cv){ cv._dispW = 30; });
+  DEERKING_FRAMES = { stand: stand, leap: leap, front: f[0][1], drink: f[2][0], rest: f[2][1] };
+  SPR_WDEER = stand;
+  REALM_NPCS.forEach(function(a){ if (a.wdeer) a.sprite = stand; });
+};
+deerkingImg.src = 'assets/deerking_sheet.png';
+var __drawNPCOrig2 = drawNPC;
+drawNPC = function(n, now){
+  if (n && n.questRole === 'deerKing' && DEERKING_FRAMES){
+    n.sprite = (typeof deerStagger !== 'undefined' && deerStagger > 0) ? DEERKING_FRAMES.leap : DEERKING_FRAMES.stand;
+  }
+  return __drawNPCOrig2(n, now);
+};
+
+/* 鬼类新图：女鬼为沉渊水鬼本体（长发披面、衣袂滴水，与 Boss 设定
+   文字正合）兼水边游魂；男鬼为野外游魂；两版按每只游魂的相位分
+   派。四向静帧按朝向取帧，漂浮感用既有的上下浮动补足；锚点为飘
+   尾下端。饿鬼新图接饿鬼道诸饿鬼本体（含饿鬼母与池塘边饿鬼）。 */
+var GHOST_W_FRAMES = null, GHOST_M_FRAMES = null, PRETA_FRONT = null;
+function ghostDirFrame(frames, fx, fy){
+  var dx = player.x - fx, dy = player.y - fy;
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? frames.right : frames.left;
+  return dy >= 0 ? frames.down : frames.up;
+}
+function ghostFoeFrame(g){
+  var set = (g.t || 0) < 3 ? GHOST_W_FRAMES : GHOST_M_FRAMES;
+  if (!set) set = GHOST_W_FRAMES || GHOST_M_FRAMES;
+  if (!set) return null;
+  return ghostDirFrame(set, g.x, g.y);
+}
+function loadGhostSheet(src, cellw, cb){
+  var img = new Image();
+  img.onload = function(){
+    var f = sliceGrid(img, cellw, 96, 4, 1);
+    cb({ down: f[0][0], left: f[0][1], right: f[0][2], up: f[0][3] });
+  };
+  img.src = src;
+}
+loadGhostSheet('assets/ghost_water.png', 46, function(fr){ GHOST_W_FRAMES = fr; });
+loadGhostSheet('assets/ghost_male.png', 40, function(fr){ GHOST_M_FRAMES = fr; });
+loadGhostSheet('assets/preta.png', 33, function(fr){
+  PRETA_FRONT = fr.down;
+  PRETA_FRONT._dispW = 8.2;                 /* 绘高约 42px，与常人相仿略高 */
+  SPR_HUNGRY = PRETA_FRONT;
+  [REALM_NPCS, STORY_NPCS, EXTRA_NPCS].forEach(function(arr){
+    if (arr) arr.forEach(function(a){ if (a.hungry) a.sprite = PRETA_FRONT; });
+  });
+});
+var __drawBossOrig = drawBoss;
+drawBoss = function(b, now){
+  if (b.art === 'water' && GHOST_W_FRAMES){
+    var sx = b.x - camX, sy = b.y - camY;
+    if (sx < -70 || sy < -90 || sx > VIEW_W + 30 || sy > VIEW_H + 30) return;
+    var bob = Math.sin(now / 300 + b.t * 2) * 2;
+    ctx.fillStyle = 'rgba(0,0,0,.28)';
+    ctx.beginPath(); ctx.ellipse(sx + 8, sy + 15, 15, 4, 0, 0, Math.PI * 2); ctx.fill();
+    var fr = ghostDirFrame(GHOST_W_FRAMES, b.x, b.y);
+    var dh = 36 * charScale(), dw = dh * fr.width / fr.height;
+    ctx.globalAlpha = 0.94;
+    ctx.drawImage(b.flash > 0 ? whiteVersion(fr) : fr, sx + 8 - dw / 2, sy + 16 + bob - dh, dw, dh);
+    ctx.globalAlpha = 1;
+    if (b.state === 'fight') drawHpBar(b, sx, sy + 16 + bob - dh - 12);
+    return;
+  }
+  return __drawBossOrig(b, now);
+};
+
+/* ---------- 动物：鹦鹉与鹿群（友好，不可攻击，不入任何敌对名单） ---------- */
+var ANIM_CELLS = null;
+var animalsImg = new Image();
+animalsImg.onload = function(){ ANIM_CELLS = sliceGrid(animalsImg, 96, 96, 4, 4); };
+animalsImg.src = 'assets/animals_sheet.png';
+var AMBIENT_ANIMALS = [
+  { kind:'stag',  cell:[3,0], tx:44, ty:66, h:34 },
+  { kind:'fawn',  cell:[2,1], tx:47, ty:68, h:26 },
+  { kind:'fawn',  cell:[2,2], tx:41, ty:68, h:26 },
+  { kind:'fawn',  cell:[2,3], tx:50, ty:66, h:26 },
+  { kind:'stag',  cell:[3,1], tx:52, ty:69, h:34 },
+  { kind:'fawn',  cell:[2,0], tx:196, ty:36, h:26 },
+  { kind:'stag',  cell:[3,2], tx:199, ty:40, h:34 },
+  { kind:'fawn',  cell:[2,2], tx:104, ty:20, h:26 },
+  { kind:'parrot', cell:[0,2], tx:33, ty:66, h:20 },
+  { kind:'parrot', cell:[0,0], tx:40, ty:71, h:20 }
+];
+var FLYERS = [
+  { cx:112, cy:62, rx:26, ry:8, sp:0.00016, ph:0 },
+  { cx:48,  cy:74, rx:20, ry:6, sp:0.00021, ph:2.1 },
+  { cx:198, cy:34, rx:14, ry:5, sp:0.00019, ph:4.2 }
+];
+function drawAmbientAnimals(now){
+  if (world !== 'out' || !ANIM_CELLS) return;
+  var cam = camera();
+  AMBIENT_ANIMALS.forEach(function(a, ai){
+    var px = a.tx * TILE, py = a.ty * TILE;
+    if (px < cam.x - 60 || px > cam.x + VIEW_W + 60 || py < cam.y - 80 || py > cam.y + VIEW_H + 40) return;
+    var cell = ANIM_CELLS[a.cell[0]][a.cell[1]];
+    var bob = a.kind === 'parrot' ? Math.sin(now / 500 + ai * 2) * 0.8 : 0;
+    var drift = (a.kind === 'stag' || a.kind === 'fawn') ? Math.sin(now / 4000 + ai * 1.7) * 5 : 0;
+    var dw = a.h, dh = a.h;
+    ctx.fillStyle = 'rgba(30,50,20,0.20)';
+    ctx.beginPath(); ctx.ellipse(px + 8 + drift - cam.x, py + 15 - cam.y, dw * 0.30, 2.4, 0, 0, 7); ctx.fill();
+    ctx.drawImage(cell, px + 8 + drift - dw / 2 - cam.x, py + 16 + bob - dh - cam.y, dw, dh);
+  });
+  FLYERS.forEach(function(f, fi){
+    var t = now * f.sp + f.ph;
+    var px = (f.cx + Math.sin(t) * f.rx) * TILE, py = (f.cy + Math.cos(t * 1.3) * f.ry) * TILE;
+    if (px < cam.x - 60 || px > cam.x + VIEW_W + 60 || py < cam.y - 60 || py > cam.y + VIEW_H + 60) return;
+    var fr = ANIM_CELLS[1][Math.floor(now / 150 + fi) % 4];
+    ctx.fillStyle = 'rgba(30,50,20,0.16)';
+    ctx.beginPath(); ctx.ellipse(px - cam.x, py + 30 - cam.y, 9, 2.4, 0, 0, 7); ctx.fill();
+    ctx.drawImage(fr, px - 17 - cam.x, py - 12 - cam.y, 34, 34);
+  });
+}
+
+/* ---------- 妙光城：图书馆对谈与商铺买卖 ---------- */
+var mgShopVeil = null;
+function renderMgShop(){
+  var card = document.getElementById('mgShopCard');
+  if (!card) return;
+  var buys = [['mi','粳米'],['doufu','豆腐'],['mian','面粉'],['cai','青菜'],['gu','菌菇']];
+  var sells = [['cai','青菜'],['gu','菌菇'],['gua','冬瓜'],['lianzhi','莲子'],['shanyao','山药'],['apple','苹果']];
+  var html = '<div style="font-weight:bold;font-size:17px;margin-bottom:4px;">妙光城商铺</div>';
+  html += '<div style="font-size:13px;color:#6b5a43;margin-bottom:10px;">掌柜的货摊：米面菜蔬都是城里自家种的、山里采的，一珠一样，童叟无欺。做饭缺什么，这里补。</div>';
+  html += '<div style="font-size:14px;margin-bottom:8px;">念珠：<b>' + inv.bead + '</b> 颗</div>';
+  html += '<div style="font-size:13px;color:#8a6f4d;margin:6px 0 4px;">买入（每样一珠）</div>';
+  buys.forEach(function(b){
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px dashed #d8c9a8;">' +
+      '<span>' + b[1] + '（有 ' + (inv.food[b[0]] || 0) + '）</span>' +
+      '<button data-buy="' + b[0] + '" style="padding:4px 14px;border-radius:999px;border:1px solid #8a6f4d;background:' + (inv.bead >= 1 ? '#fdf6e0' : '#e8e2d2') + ';cursor:pointer;">买</button></div>';
+  });
+  html += '<div style="font-size:13px;color:#8a6f4d;margin:10px 0 4px;">卖出（每样得一珠）</div>';
+  var anySell = false;
+  sells.forEach(function(s){
+    var c = inv.food[s[0]] || 0;
+    if (c <= 0) return;
+    anySell = true;
+    html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px dashed #d8c9a8;">' +
+      '<span>' + s[1] + '（有 ' + c + '）</span>' +
+      '<button data-sell="' + s[0] + '" style="padding:4px 14px;border-radius:999px;border:1px solid #8a6f4d;background:#fdf6e0;cursor:pointer;">卖</button></div>';
+  });
+  if (!anySell) html += '<div style="font-size:13px;color:#999;">背包里暂无可卖的食材。城外田里、林子里都能采到。</div>';
+  html += '<button id="mgShopClose" style="margin-top:14px;width:100%;padding:9px;border-radius:10px;border:none;background:#8a6f4d;color:#fff;font-size:15px;cursor:pointer;">离开商铺</button>';
+  card.innerHTML = html;
+  card.querySelectorAll('[data-buy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var k = btn.getAttribute('data-buy');
+      if (inv.bead < 1){ toast('念珠不够。'); return; }
+      inv.bead--; inv.food[k] = (inv.food[k] || 0) + 1;
+      sfx.get(); renderMgShop(); renderObjective();
+    });
+  });
+  card.querySelectorAll('[data-sell]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var k = btn.getAttribute('data-sell');
+      if (!inv.food[k]) return;
+      inv.food[k]--; inv.bead++;
+      sfx.get(); renderMgShop(); renderObjective();
+    });
+  });
+  document.getElementById('mgShopClose').addEventListener('click', closeMgShop);
+}
+function openMgShop(){
+  if (!mgShopVeil){
+    mgShopVeil = document.createElement('div');
+    mgShopVeil.style.cssText = 'position:fixed;inset:0;background:rgba(20,16,8,0.55);display:none;align-items:center;justify-content:center;z-index:90;';
+    mgShopVeil.innerHTML = '<div id="mgShopCard" style="background:#fffaf0;border:2px solid #8a6f4d;border-radius:14px;padding:18px 20px;width:min(92vw,380px);max-height:82vh;overflow:auto;font-family:inherit;color:#3a2f22;"></div>';
+    document.body.appendChild(mgShopVeil);
+  }
+  choiceOpen = true; player.invuln = 999999;
+  renderMgShop();
+  mgShopVeil.style.display = 'flex';
+}
+function closeMgShop(){
+  if (mgShopVeil) mgShopVeil.style.display = 'none';
+  choiceOpen = false; player.invuln = 0;
+}
+var __extraTalk3 = extraTalk;
+extraTalk = function(n){
+  if (!n) return false;
+  if (n.name === '藏书吏'){
+    NX.mgLib = NX.mgLib || 0;
+    if (NX.mgLib === 0){
+      openDialog([
+        L('藏书吏','（老人扶了扶眼镜）小客人是参访的童子吧。这楼里三千卷书，别的不敢说，南行这一路的山川驿路、城邑村落，都在书里记着。'),
+        L('藏书吏','先看这架上的《妙光城志》：本城自无厌足王受戒、大光王继位，两代行仁政，城里夜不闭户，集市不欺老幼。广场上那座示现刑场，不是吓人的，是警人的：法在明处，人才安生。'),
+        L('藏书吏','（他指了指窗外）城东出去是胜光城，善住比丘在那里。再往南，路会越来越热，山也越来越青。童子记下：出城莫贪近道，沿着村落走，村里有井有田，饿不着，也迷不了路。')
+      ], function(){ NX.mgLib = 1; diary('妙光城图书馆：读了《妙光城志》，得南行路引：妙光城东出胜光城，沿村落南行，有井有田，不迷路。'); });
+    } else if (NX.mgLib === 1){
+      openDialog([
+        L('藏书吏','又来了。路引可还记得？出东门，过胜光城，一村一村往南走。每个村里都住着人，住着人就有饭香，跟着饭香走，错不了。'),
+        L('藏书吏','（他从经架上抽出一卷）这是前人留下的食单抄本，只记了一道：罗汉斋，青菜、豆腐、菌菇同烹。城里的商铺就有卖这三样的，你若缺料，去广场西边寻掌柜。')
+      ], function(){ NX.mgLib = 2; diary('妙光城图书馆：藏书吏示食单抄本，罗汉斋需青菜、豆腐、菌菇；缺料可去城中商铺买。'); });
+    } else {
+      openDialog([ L('藏书吏','书都在架上，随便看。看书的人，老头子不收钱，只盼着书里的路，能走到人脚下。') ]);
+    }
+    return true;
+  }
+  if (n.name === '妙光掌柜'){
+    if (!NX.mgShop){
+      openDialog([
+        L('妙光掌柜','（掌柜把算盘一推，笑呵呵地）客官面生，是南行参访的童子吧？小店米面菜蔬俱全，价钱就按一珠一样，不分贵贱。'),
+        L('妙光掌柜','你背包里采的山货、田货，吃不完的，也只管卖给我，一样一珠。咱们妙光城的买卖，图的是长久，不图一时。')
+      ], function(){ NX.mgShop = 1; openMgShop(); });
+    } else openMgShop();
+    return true;
+  }
+  return __extraTalk3(n);
+};
+
 /* ---------- player & state ---------- */
-var player = { x: 10*TILE, y: 8*TILE, dir:'up', frame:0, moving:false, hp:10, maxHp:10, invuln:0, swing:0, swingCd:0, flashRed:0,
-  mana:10, maxMana:10, spellCds:{ wen:0, guan:0, xinjing:0, yaoshi:0 } };
-/* 体力口径：五颗心＝十点血，一点＝半颗心；扣了就是扣了，无自动回复、无切场景回复 */
+var player = { x: 10*TILE, y: 8*TILE, dir:'up', frame:0, moving:false, hp:4, maxHp:4, invuln:0, swing:0, swingCd:0, flashRed:0,
+  mana:10, maxMana:10, spellCds:{ wen:0, guan:0, xinjing:0, yaoshi:0 }, climb:null };
+/* 体力口径（新制）：开局两颗心＝四点血，一点＝半颗心。累计收集经书（经页）满 10、30、50 本，
+   上限依次 +1 颗心（+2 点），封顶五颗心＝十点。扣了就是扣了，无自动回复、无切场景回复 */
 var healPool = 0, healTimer = 0;
 var stage = 0;
 var herbsGot = 0, beadGot = false;
 var gameStarted = false, gameEnded = false;
+
+/* ================================================================
+   本轮新系统：手杖系列 · 经书上限 · 食材与做饭 · 鬼神 Boss · 光弹
+   ================================================================ */
+/* ---------- 手杖系列：四档，伤害 1 / 2 / 4 / 6 点（半颗心为 1 点） ---------- */
+var STAFFS = [
+  { name:'青竹杖', dmg:1, color:'#8a6f4d', desc:'开局随身的青竹杖，轻而韧，敲山核桃正好，驱散寻常烦恼也够用。' },
+  { name:'缚藤杖', dmg:2, color:'#5c7a3a', desc:'镇服林夜叉后所得谢礼：老藤绞竹，藤纹如绳，挥出去自带一股缠劲。伤害 2 点（一颗心）。' },
+  { name:'铜头锡杖', dmg:4, color:'#b8862e', desc:'金刚藏菩萨所赠：杖头铸铜，环声清越，杖未至而声先肃。伤害 4 点（两颗心）。' },
+  { name:'九环锡杖', dmg:6, color:'#e8b93e', desc:'镇服沉渊水鬼后，水府所赠的谢礼：九环齐鸣，如潮如钟，是这一路最体面的一根杖。伤害 6 点（三颗心）。' }
+];
+var staffsOwned = [true, false, false, false];
+var staffIdx = 0;
+function grantStaff(i, silent){
+  if (staffsOwned[i]) return;
+  staffsOwned[i] = true;
+  staffIdx = i;
+  sfx.dharma();
+  toast('得到手杖「' + STAFFS[i].name + '」，已换持在手（背包里可随时切换）', 3400);
+  diary('得到手杖「' + STAFFS[i].name + '」：' + STAFFS[i].desc);
+  if (!silent) renderObjective();
+}
+/* ---------- 经书与体力上限：累计收集计，永不扣减 ---------- */
+var pagesTotal = 0;
+function maxHpForPages(n){
+  return 4 + (n >= 10 ? 2 : 0) + (n >= 30 ? 2 : 0) + (n >= 50 ? 2 : 0);
+}
+function checkPageThresholds(){
+  var nm = maxHpForPages(pagesTotal);
+  if (nm > player.maxHp){
+    player.maxHp = nm;
+    renderHearts();
+    addFloater(player.x + 8, player.y - 10, '上限提升', '#ffd75e');
+    spawnBurst(player.x + 8, player.y + 6, '#ffd75e', 16);
+    sfx.dharma();
+    toast('累计收集经书 ' + pagesTotal + ' 本，心量渐广，体力上限提升至 ' + (nm / 2) + ' 颗心', 3800);
+    diary('累计收集经书 ' + pagesTotal + ' 本，体力上限提升至 ' + (nm / 2) + ' 颗心（' + nm + ' 点）。经书之数按累计计，用掉、送出都不扣减。');
+  }
+}
+/* ---------- 明目效力（山药苹果羹）：时限内夜里光晕大开 ---------- */
+var brightT = 0;
+/* ---------- 光弹：痴的痴光弹与 Boss 的波纹弹，共用一张表 ---------- */
+var shots = [];
+function updateShots(dt){
+  for (var i = shots.length - 1; i >= 0; i--){
+    var s = shots[i];
+    s.t += dt;
+    s.x += s.vx * dt; s.y += s.vy * dt;
+    var dead = s.t > s.life;
+    if (!dead && solidAt(s.x, s.y)) dead = true;
+    if (!dead && Math.abs(s.x - (player.x + 8)) < 10 && Math.abs(s.y - (player.y + 8)) < 10){
+      hurtPlayer(s.x, s.y, s.dmg);
+      dead = true;
+    }
+    if (dead) shots.splice(i, 1);
+  }
+}
+function drawShots(){
+  shots.forEach(function(s){
+    var sx = s.x - camX, sy = s.y - camY;
+    if (sx < -16 || sy < -16 || sx > VIEW_W + 16 || sy > VIEW_H + 16) return;
+    var pu = 0.7 + Math.sin(s.t / 90) * 0.3;
+    ctx.fillStyle = hexA(s.color, 0.30 * pu);
+    ctx.beginPath(); ctx.arc(sx, sy, s.r + 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = s.color;
+    ctx.beginPath(); ctx.arc(sx, sy, s.r * pu, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#fdf6e3';
+    ctx.fillRect(sx - 1, sy - 1, 2, 2);
+  });
+}
+/* ---------- 食材与食谱（全素） ---------- */
+var ING = {
+  apple:  { name:'苹果', from:'苹果树上打下来，也可入菜' },
+  cai:    { name:'青菜', from:'菜园、农家田里采' },
+  gu:     { name:'香菇', from:'山林阴湿处采' },
+  gua:    { name:'冬瓜', from:'田边瓜架下摘' },
+  doufu:  { name:'豆腐', from:'市集豆腐摊上取' },
+  mi:     { name:'粳米', from:'市集米摊上取' },
+  mian:   { name:'面粉', from:'市集面摊上取' },
+  lianzi: { name:'莲子', from:'池塘湖畔采' },
+  shanyao:{ name:'山药', from:'山麓林缘掘' }
+};
+function makeFoodSprite(rows, pal){ return makeSprite(rows, pal, 12, 12); }
+var SPR_FOOD = {
+  apple: makeFoodSprite([
+".....g.g....",
+"......g.....",
+"....rrrr....",
+"...rrrrrr...",
+"..rrrrrrrr..",
+"..rwrrrrrr..",
+"..rrrrrrrr..",
+"...rrrrrr...",
+"....rrrr....",
+"............"], { r:'#c23b2a', w:'#f2a49a', g:'#4c8a3d' }),
+  cai: makeFoodSprite([
+"....g..g....",
+"...gg..gg...",
+"...gg..gg...",
+"....gggg....",
+".....gg.....",
+"....gggg....",
+"...gggggg...",
+".....ww.....",
+".....ww.....",
+"............"], { g:'#4c8a3d', w:'#e8e3f2' }),
+  gu: makeFoodSprite([
+"....bbbb....",
+"...bbbbbb...",
+"..bbbbbbbb..",
+"..bwwbbwwb..",
+"...bbbbbb...",
+".....ww.....",
+"....wwww....",
+"....wwww....",
+"............",
+"............"], { b:'#8a5a2e', w:'#f0e6d2' }),
+  gua: makeFoodSprite([
+".....gg.....",
+"....gggg....",
+"...pppppp...",
+"..pppppppp..",
+"..pppppppp..",
+"..pppppppp..",
+"..pppppppp..",
+"...pppppp...",
+"....pppp....",
+"............"], { p:'#bfe0b8', g:'#4c8a3d' }),
+  doufu: makeFoodSprite([
+"............",
+"............",
+"..wwwwwwww..",
+"..wwwwwwww..",
+"..wwwwwwww..",
+"..wwwwwwww..",
+"..wwwwwwww..",
+"..wwwwwwww..",
+"............",
+"............"], { w:'#f5efdd' }),
+  mi: makeFoodSprite([
+"............",
+"............",
+"...wwwwww...",
+"..wwwwwwww..",
+"..w.wwww.w..",
+"...wwwwww...",
+"....bbbb....",
+"...bbbbbb...",
+"..bbbbbbbb..",
+"............"], { w:'#fdf6e3', b:'#3d7ea6' }),
+  mian: makeFoodSprite([
+"............",
+"....tttt....",
+"...tttttt...",
+"...tfffft...",
+"..tfffffft..",
+"..tfffffft..",
+"..tfffffft..",
+"...tttttt...",
+"....tttt....",
+"............"], { t:'#b8862e', f:'#f5efdd' }),
+  lianzi: makeFoodSprite([
+"....gggg....",
+"...gggggg...",
+"..g.oooo.g..",
+"..g.oooo.g..",
+"...oooooo...",
+"....gggg....",
+".....gg.....",
+"............",
+"............",
+"............"], { g:'#7a9e43', o:'#e8b93e' }),
+  shanyao: makeFoodSprite([
+"............",
+".....bb.....",
+"....bbbb....",
+"....bbbb....",
+"....bbbb....",
+"....bbbb....",
+"....bbbb....",
+"....bbbb....",
+".....bb.....",
+"............"], { b:'#c9b083' })
+};
+var RECIPES = [
+  { id:'qingcai', name:'青菜豆腐汤', need:{ cai:1, doufu:1 }, heal:4, fx:null,
+    desc:'青菜与豆腐同滚，清汤寡水，却最见本味。出家人的一碗汤，喝的是清净。' },
+  { id:'gufan', name:'香菇焖饭', need:{ mi:1, gu:1 }, heal:6, fx:null,
+    desc:'粳米与香菇同焖，揭盖时香气先行。走远路的日子，这一碗顶半日。' },
+  { id:'donggua', name:'冬瓜莲子羹', need:{ gua:1, lianzi:1 }, heal:5, fx:'mana',
+    desc:'冬瓜化羹，莲子沉底，清润解乏。饮下后法力回复如初。' },
+  { id:'mingmu', name:'山药苹果羹', need:{ shanyao:1, apple:1 }, heal:4, fx:'bright',
+    desc:'山药与苹果同煮，甜润明目。饮下后一段时辰里，夜里看路格外分明。' },
+  { id:'zhou', name:'莲子粥', need:{ mi:1, lianzi:1 }, heal:3, fx:'mana',
+    desc:'莲子与粳米慢熬成粥，温软养人。饮下后法力回复如初。' },
+  { id:'luohan', name:'罗汉斋', need:{ cai:1, gu:1, doufu:1, gua:1 }, heal:10, fx:null,
+    desc:'青菜、香菇、豆腐、冬瓜同锅，是斋堂里逢节才做的全斋。一碗下肚，体力尽复。' }
+];
+function recipeById(id){ for (var i = 0; i < RECIPES.length; i++) if (RECIPES[i].id === id) return RECIPES[i]; return null; }
+function canCook(r){
+  inv.food = inv.food || {};
+  for (var k in r.need) if ((inv.food[k] || 0) < r.need[k]) return false;
+  return true;
+}
+function cookDish(id){
+  var r = recipeById(id); if (!r || !canCook(r)) return;
+  for (var k in r.need) inv.food[k] -= r.need[k];
+  inv.dishes = inv.dishes || {};
+  inv.dishes[id] = (inv.dishes[id] || 0) + 1;
+  sfx.get();
+  toast('做成「' + r.name + '」，收进背包，饿了点开背包吃', 2800);
+  diary('在灶间做成「' + r.name + '」：' + r.desc);
+  renderCookPanel();
+}
+function applyDishFx(r){
+  if (r.fx === 'mana'){ player.mana = player.maxMana; renderMana(); toast('法力回复如初', 2000); }
+  if (r.fx === 'bright'){ brightT = 180000; toast('眼目清亮，夜里看路分明多了', 2400); }
+}
+function useDish(id){
+  var r = recipeById(id); if (!r) return;
+  if (!inv.dishes || !inv.dishes[id]) return;
+  if (player.hp >= player.maxHp && !r.fx){ toast('体力正满，先收着吧'); return; }
+  inv.dishes[id]--;
+  var healed = Math.min(r.heal, player.maxHp - player.hp);
+  if (healed > 0){
+    player.hp += healed; renderHearts();
+    addFloater(player.x + 8, player.y - 8, '+' + healed, '#8fe3a0');
+  }
+  applyDishFx(r);
+  sfx.yaoshi();
+  toast('吃下' + r.name + (healed > 0 ? '，回复 ' + healed + ' 点血' : ''), 2400);
+}
+function useApple(){
+  if (!inv.food || !inv.food.apple) return;
+  if (player.hp >= player.maxHp){ toast('体力正满，苹果先收着'); return; }
+  inv.food.apple--;
+  player.hp = Math.min(player.maxHp, player.hp + 1);
+  renderHearts(); sfx.get();
+  addFloater(player.x + 8, player.y - 8, '+1', '#ff9a86');
+  toast('吃下一个苹果，回复 1 点血（半颗心）', 2200);
+}
+/* 做饭面板：灶台、茶炉、营地火塘处生火做饭 */
+var cookPanel = document.getElementById('cookPanel');
+var cookListEl = document.getElementById('cookList');
+var cookSpotName = '灶台';
+function openCookPanel(spot){
+  if (!gameStarted || gameEnded || dlg) return;
+  cookSpotName = spot || '灶台';
+  for (var kk in keys) keys[kk] = false;
+  cookPanel.classList.add('open');
+  document.getElementById('cookTitle').textContent = '生 火 做 饭 · ' + cookSpotName;
+  renderCookPanel();
+  sfx.talk();
+}
+function closeCookPanel(){ cookPanel.classList.remove('open'); }
+function renderCookPanel(){
+  if (!cookListEl) return;
+  cookListEl.innerHTML = '';
+  RECIPES.forEach(function(r){
+    var ok = canCook(r);
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'srow';
+    btn.disabled = !ok;
+    var needTxt = Object.keys(r.need).map(function(k){
+      return ING[k].name + ' ' + (inv.food[k] || 0) + '/' + r.need[k];
+    }).join(' · ');
+    btn.innerHTML = '<span class="dot" style="background:#c2481d"></span><span>' + r.name +
+      '<span class="sdesc">' + r.desc + ' 回复 ' + r.heal + ' 点血' + (r.fx === 'mana' ? '，兼复法力' : r.fx === 'bright' ? '，兼明目' : '') + '</span></span>' +
+      '<span class="scost">' + needTxt + (ok ? '' : '<br />材料不足') + '</span>';
+    btn.addEventListener('click', function(){ cookDish(r.id); });
+    cookListEl.appendChild(btn);
+  });
+  var tip = document.createElement('div');
+  tip.className = 'smana';
+  tip.textContent = '食材在背包食材栏里查；做好的菜也收在背包里，点开即可吃。';
+  cookListEl.appendChild(tip);
+}
+/* ---------- 苹果树：爬树、敲果、拾果 ---------- */
+function appleTreeNear(){
+  var ptx = Math.floor((player.x + 8) / TILE), pty = Math.floor((player.y + 8) / TILE);
+  for (var i = 0; i < APPLE_TREES.length; i++){
+    var tr = APPLE_TREES[i];
+    if (tr.world !== world) continue;
+    if (Math.abs(tr.tx - ptx) <= 1 && Math.abs(tr.ty - pty) <= 1) return tr;
+  }
+  return null;
+}
+function climbTree(tr){
+  player.climb = tr;
+  player.x = tr.tx * TILE; player.y = tr.ty * TILE;
+  player.dir = 'up'; player.moving = false;
+  sfx.get();
+  toast('爬上树冠了。按 J（手机杖键）挥杖敲苹果，按 E 或下键下树', 3200);
+}
+function descendTree(){
+  var tr = player.climb; if (!tr) return;
+  player.climb = null;
+  var spots = [[tr.tx, tr.ty + 1], [tr.tx + 1, tr.ty], [tr.tx - 1, tr.ty], [tr.tx + 1, tr.ty + 1], [tr.tx - 1, tr.ty + 1], [tr.tx, tr.ty - 1]];
+  for (var i = 0; i < spots.length; i++){
+    var nx = spots[i][0] * TILE, ny = spots[i][1] * TILE;
+    if (canStand(nx, ny)){ player.x = nx; player.y = ny; player.dir = 'down'; sfx.door(); return; }
+  }
+  ensureStandable();
+}
+function firepitNear(){
+  var ptx = Math.floor((player.x + 8) / TILE), pty = Math.floor((player.y + 8) / TILE);
+  for (var i = 0; i < FIREPITS.length; i++){
+    var f = FIREPITS[i];
+    if (f.world !== world) continue;
+    if (Math.abs(f.tx - ptx) <= 1 && Math.abs(f.ty - pty) <= 1) return f;
+  }
+  return null;
+}
+function viewspotNear(){
+  var ptx = Math.floor((player.x + 8) / TILE), pty = Math.floor((player.y + 8) / TILE);
+  for (var i = 0; i < VIEWSPOTS.length; i++){
+    var v = VIEWSPOTS[i];
+    if (v.world !== world) continue;
+    if (Math.abs(v.tx - ptx) <= 2 && Math.abs(v.ty - pty) <= 2) return v;
+  }
+  return null;
+}
+/* ---------- 鬼神类 Boss：镇服度化，不取性命 ---------- */
+var BOSS_DEFS = [
+  { id:'yaksha', name:'青面夜叉', art:'yaksha', bossWorld:'out', tx:22, ty:70, maxHp:30, contact:1, speed:0.020, size:2.1, spark:'#9fe870',
+    pre:[ L('旁白','（西南林地的空地上，煞气盘旋。一头青面夜叉自林影里踏出，獠牙森森，惊得满林鸟雀无声。它盘踞此地多年，鹿苑的生灵过林，都要绕着走。）'),
+          L('青面夜叉','（夜叉声如破锣）小娃娃，也敢进我的林子？这一片山林，是我的饭碗，谁进来，谁就留下！'),
+          L(SC,'（合掌）夜叉，你占山吓兽，惊扰生灵，自己的心，也一日不得安生。今日我不与你争饭碗，我与你争一条出路：放下凶相，随我杖下受度。）'),
+          L('青面夜叉','（夜叉一愣，随即暴怒）出路？先问过我的拳头！') ],
+    post:[ L('青面夜叉','（杖光咒声里，夜叉身上的青气一层层剥落，它抱着头蹲下去，再抬头时，眼里的凶光散了，只剩茫然）我……我这是怎么了？这几百年，我光顾着吓人，自己夜里，也怕得睡不着。'),
+           L('青面夜叉','（它自林边折下一根老藤绞竹的杖，双手奉上）这根缚藤杖，跟我吓了几百年的人，如今给它换个正经用处。你拿着，替我，多走些正经路。'),
+           L('旁白','（夜叉合掌，退入林深处。它走过的地方，鸟雀先是噤声，继而，一只一只，又叫了起来。）') ] },
+  { id:'rakshasa', name:'食月罗刹', art:'rakshasa', bossWorld:'luochadong', tx:8, ty:4, maxHp:50, contact:1, speed:0.016, size:2.2, spark:'#ff9a86',
+    pre:[ L('旁白','（窟底深处，一双眼睛先亮起来。食月罗刹自石台上坐起，它专在月夜里吞食月光，月被它吃得缺一块，山里人就多一夜的黑。）'),
+          L('食月罗刹','（罗刹打了个呵欠，满口獠牙）谁把你送进来的？正好，今夜的月亮还没上山，先拿你垫垫肚子。'),
+          L(SC,'（合掌）罗刹，月光是众生的，你一口吞了，赶夜路的人就要摔跤。肚里再满，心也不会饱。今日放你一条明路：收了贪口，我送你一段安眠。）'),
+          L('食月罗刹','（罗刹大笑，窟壁落灰）安眠？先睡得着我这一关！') ],
+    post:[ L('食月罗刹','（罗刹身上的赤气散尽，它揉着眼睛，像大梦初醒）怪了……我这肚子，头一回不饿。原来饱不是吃出来的，是停出来的。'),
+           L('食月罗刹','（它自石台下摸出三页经页、两颗朱果，一股脑塞给你）窟里就这点家当，都给你。往后月亮上山，我替你们守着，一口不动。'),
+           L('旁白','（罗刹蜷回石台，鼾声渐起。这一夜的月光，完整地照进了南山。）') ] },
+  { id:'shuigui', name:'沉渊水鬼', art:'water', bossWorld:'out', tx:100, ty:80, maxHp:100, contact:2, speed:0.012, size:2.3, spark:'#7ec3e8',
+    pre:[ L('旁白','（大湖西岸，水面无风自动，一圈一圈的涟漪自湖心推向岸边。沉渊水鬼自水里缓缓立起，长发披面，衣袂滴水。它沉在渊底太久，见人过湖，便要拖一个下去作伴。）'),
+          L('沉渊水鬼','（水鬼的声音像隔着一层水）下来……陪我……渊底黑，渊底冷，你下来，就不止我一个了……'),
+          L(SC,'（合掌）水鬼，你拖人作伴，伴也成鬼，渊底只会更冷。今日我渡你上岸：放下执念，这一片湖，还你清净，你也还湖清净。）'),
+          L('沉渊水鬼','（水面骤然翻起）上岸？我先拉你下水！') ],
+    post:[ L('沉渊水鬼','（满湖的涟漪平了。水鬼立在晨光里，身上的水一滴一滴落尽，衣袂竟干了，面目也清秀起来）暖的……原来岸上，是暖的。我守了几百年的黑，守的是一句没人对我说的话。'),
+           L('沉渊水鬼','（它自发间取下一根九环锡杖，杖身还带着水光，双手递过）这是早年沉在湖底的一位行脚僧的杖，在我手里压了几百年。如今物归有缘人。你拿着它走夜路，替我，多看看岸上的灯火。'),
+           L('旁白','（水鬼对着湖面拜了三拜，身影化作一层薄薄的水光，散进晨雾里。湖水清亮，照得见底。）') ] }
+];
+var bosses = BOSS_DEFS.map(function(d){
+  return { id:d.id, name:d.name, art:d.art, bossWorld:d.bossWorld, type:'boss',
+    x:d.tx * TILE, y:d.ty * TILE, home:{ x:d.tx * TILE, y:d.ty * TILE },
+    hp:d.maxHp, maxHp:d.maxHp, contact:d.contact, speed:d.speed, size:d.size, spark:d.spark,
+    alive:true, state:'idle', t: Math.random() * 6, flash:0, atkT:2200, ringT:6000, teleT:0, lungeT:0, lungeDx:0, lungeDy:0,
+    kbMul:0.12, pre:d.pre, post:d.post };
+});
+function bossById(id){ for (var i = 0; i < bosses.length; i++) if (bosses[i].id === id) return bosses[i]; return null; }
+function bossDefeated(b){
+  if (!b || b.state === 'done') return;
+  b.state = 'done'; b.alive = false;
+  spawnBurst(b.x + 8, b.y + 6, b.spark, 26);
+  spawnSparks(b.x + 8, b.y + 2, '#fdf6e3');
+  lotuses.push({ x: b.x + 1, y: b.y + 6, t: 0 });
+  sfx.dharma();
+  openDialog(b.post, function(){
+    if (b.id === 'yaksha'){ grantStaff(1); diary('镇服青面夜叉：西南林地煞气散尽，夜叉化光退入林深处，赠缚藤杖一根。鸟雀复鸣。'); }
+    else if (b.id === 'rakshasa'){ gainItem('page', 3); inv.herbs.zhuguo += 2; diary('镇服食月罗刹：罗刹收了贪口，守诺不再吞月，赠经页三页、朱果两颗。自此南山月夜完整。'); toast('得到经页 ×3、朱果 ×2', 3000); }
+    else if (b.id === 'shuigui'){ grantStaff(3); diary('度化沉渊水鬼：水鬼放下拖人作伴的执念，化水光散入晨雾，赠九环锡杖一根。大湖复归清亮。'); }
+    renderObjective();
+  });
+}
+function bossShoot(b, ang, spd, dmg, color){
+  shots.push({ x: b.x + 8, y: b.y + 6, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, t: 0, life: 3200, dmg: dmg, color: color, r: 4 });
+}
+function updateBosses(dt){
+  bosses.forEach(function(b){
+    if (!b.alive || b.state === 'done') return;
+    if (b.bossWorld !== world){
+      if (b.state === 'fight' || b.state === 'pre'){ b.state = 'idle'; b.hp = b.maxHp; b.x = b.home.x; b.y = b.home.y; }
+      return;
+    }
+    b.t += dt / 1000;
+    var pcx = player.x + 8, pcy = player.y + 8, bcx = b.x + 8, bcy = b.y + 6;
+    var dx = pcx - bcx, dy = pcy - bcy, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    if (b.state === 'idle'){
+      if (d < 118 && !dlg && gameStarted && !gameEnded && !player.climb){
+        b.state = 'pre';
+        openDialog(b.pre, function(){
+          if (b.state === 'pre'){ b.state = 'fight'; b.atkT = 1800; b.ringT = 5200; toast(b.name + '现身，以杖咒镇服它，莫伤性命', 2800); }
+        });
+      }
+      return;
+    }
+    if (b.state !== 'fight' || dlg) return;
+    if (b.art === 'yaksha'){
+      if (b.teleT > 0){
+        b.teleT -= dt;
+        if (b.teleT <= 0){ b.lungeT = 330; b.lungeDx = dx / d; b.lungeDy = dy / d; sfx.swing(); }
+      } else if (b.lungeT > 0){
+        b.lungeT -= dt;
+        b.x += b.lungeDx * 0.17 * dt; b.y += b.lungeDy * 0.17 * dt;
+      } else {
+        b.x += dx / d * b.speed * dt; b.y += dy / d * b.speed * dt;
+        b.atkT -= dt;
+        if (b.atkT <= 0 && d < 180){ b.atkT = 3300; b.teleT = 580; spawnSparks(bcx, bcy - 4, '#ff9a86'); }
+      }
+    } else if (b.art === 'rakshasa'){
+      if (d > 34){ b.x += dx / d * b.speed * dt; b.y += dy / d * b.speed * dt; }
+      b.atkT -= dt;
+      if (b.atkT <= 0 && d < 220){
+        b.atkT = 2900;
+        for (var ri = 0; ri < 6; ri++) bossShoot(b, ri * Math.PI / 3 + b.t, 0.045, 1, '#ff9a86');
+        sfx.swing();
+      }
+    } else if (b.art === 'water'){
+      var want = d > 120 ? 1 : (d < 62 ? -1 : 0);
+      b.x += dx / d * b.speed * want * dt + Math.sin(b.t * 1.3) * 0.010 * dt;
+      b.y += dy / d * b.speed * want * dt + Math.cos(b.t * 1.7) * 0.008 * dt;
+      var hx = b.x - b.home.x, hy = b.y - b.home.y, hd = Math.sqrt(hx * hx + hy * hy);
+      if (hd > 90){ b.x = b.home.x + hx / hd * 90; b.y = b.home.y + hy / hd * 90; }
+      b.atkT -= dt;
+      if (b.atkT <= 0 && d < 230){
+        b.atkT = 2400;
+        var base = Math.atan2(dy, dx);
+        [-0.35, 0, 0.35].forEach(function(off){ bossShoot(b, base + off, 0.058, 1, '#7ec3e8'); });
+        sfx.swing();
+      }
+      b.ringT -= dt;
+      if (b.ringT <= 0 && d < 230){
+        b.ringT = 7000;
+        for (var wi = 0; wi < 8; wi++) bossShoot(b, wi * Math.PI / 4 + 0.4, 0.042, 1, '#7ec3e8');
+      }
+    }
+    if (d < 25 && !player.climb) hurtPlayer(bcx, bcy, b.contact);
+  });
+}
+function drawBoss(b, now){
+  var sx = b.x - camX, sy = b.y - camY;
+  if (sx < -60 || sy < -70 || sx > VIEW_W + 20 || sy > VIEW_H + 20) return;
+  var flash = b.flash > 0;
+  var bob = Math.sin(now / 300 + b.t * 2) * 2;
+  var cxp = sx + 8, top = sy - 26 + bob;
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.beginPath(); ctx.ellipse(cxp, sy + 15, 15, 4, 0, 0, Math.PI * 2); ctx.fill();
+  function R(x, y, w, h, c){ ctx.fillStyle = flash ? '#ffffff' : c; ctx.fillRect(cxp + x, top + y, w, h); }
+  if (b.art === 'yaksha'){
+    if (b.teleT > 0){ ctx.fillStyle = 'rgba(255,120,90,' + (0.25 + 0.2 * Math.sin(now / 40)) + ')'; ctx.beginPath(); ctx.arc(cxp, top + 18, 24, 0, Math.PI * 2); ctx.fill(); }
+    R(-9, 26, 6, 12, '#3a5c2a'); R(3, 26, 6, 12, '#3a5c2a');           /* 双腿 */
+    R(-11, 12, 22, 15, '#4c7a34');                                       /* 躯干 */
+    R(-15, 13, 4, 11, '#4c7a34'); R(11, 13, 4, 11, '#4c7a34');           /* 双臂 */
+    R(-8, 0, 16, 13, '#5e8f3e');                                         /* 头 */
+    R(-10, -4, 4, 6, '#d8c9a8'); R(6, -4, 4, 6, '#d8c9a8');               /* 双角 */
+    R(-5, 5, 3, 3, '#c22e2e'); R(2, 5, 3, 3, '#c22e2e');                  /* 眼 */
+    R(-2, 10, 2, 3, '#fdf6e3'); R(1, 10, 2, 3, '#fdf6e3');               /* 獠牙 */
+  } else if (b.art === 'rakshasa'){
+    R(-8, 28, 6, 10, '#5e2f2f'); R(2, 28, 6, 10, '#5e2f2f');
+    R(-12, 12, 24, 17, '#7a3430');
+    R(-16, 13, 4, 12, '#7a3430'); R(12, 13, 4, 12, '#7a3430');
+    R(-6, 16, 12, 8, '#a8842c');                                         /* 金腰带 */
+    R(-8, 0, 16, 13, '#8e4038');
+    R(-11, -3, 22, 5, '#2c2226');                                        /* 乱发 */
+    R(-5, 5, 3, 3, '#ffd75e'); R(2, 5, 3, 3, '#ffd75e');
+    R(-3, 10, 2, 3, '#fdf6e3'); R(0, 11, 2, 3, '#fdf6e3'); R(3, 10, 2, 3, '#fdf6e3');
+    R(9, 6, 3, 3, '#e8b93e');                                            /* 金耳环 */
+  } else {
+    ctx.globalAlpha = 0.88;
+    R(-10, 10, 20, 20, '#7fb6cf');
+    R(-10, 26, 4, 8 + Math.sin(now / 200) * 2, '#7fb6cf'); R(-3, 26, 4, 10 + Math.cos(now / 230) * 2, '#9fd0e8'); R(4, 26, 4, 8 + Math.sin(now / 210 + 2) * 2, '#7fb6cf');  /* 水裙 */
+    R(-8, -2, 16, 14, '#bfe0f2');
+    R(-11, -4, 4, 18, '#5e8fa8'); R(7, -4, 4, 18, '#5e8fa8');            /* 长发 */
+    R(-4, 4, 3, 3, '#2c4a56'); R(1, 4, 3, 3, '#2c4a56');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = 'rgba(190,225,245,.7)';
+    ctx.fillRect(cxp - 6, top + 38, 2, 3); ctx.fillRect(cxp + 3, top + 40, 2, 3);   /* 滴水 */
+  }
+  if (b.state === 'fight') drawHpBar(b, sx, top - 12);
+}
+function drawBossUI(){
+  drawShots();
+  for (var i = 0; i < bosses.length; i++){
+    var b = bosses[i];
+    if (b.alive && b.state === 'fight' && b.bossWorld === world){
+      var w = 216, bx = (VIEW_W - w) / 2, by = 10;
+      ctx.fillStyle = 'rgba(24,18,36,.88)';
+      ctx.fillRect(bx - 2, by - 2, w + 4, 26);
+      ctx.fillStyle = '#3a2c50'; ctx.fillRect(bx, by + 12, w, 7);
+      ctx.fillStyle = b.spark; ctx.fillRect(bx, by + 12, Math.max(1, Math.round(w * b.hp / b.maxHp)), 7);
+      ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#f3e5bb';
+      ctx.fillText(b.name + ' · ' + b.hp + ' / ' + b.maxHp, VIEW_W / 2, by + 9);
+      break;
+    }
+  }
+}
 var world = 'fucheng';       /* 开局在福城镇内；'out' 为大地图，余为 interior 所属 building id */
 var returnPos = null;
 var camX = 0, camY = 0;
@@ -8875,7 +10755,8 @@ var introActive = false, introDone = false;
 var INTRO_WEN = { name:'文殊菩萨', x:7, y:7, sprite: null, halo:'#ffe9a8' };
 
 /* 背包 / 笔记本数据 */
-var inv = { bead:0, page:0, herbs:{ gancao:0, lingzhi:0, zhuguo:0 }, letter:false, pin:false, questHerbs:0, lamp:false, nightLotus:0, pondMap:false, pearl:false, wuwo:false };
+var inv = { bead:0, page:0, herbs:{ gancao:0, lingzhi:0, zhuguo:0 }, letter:false, pin:false, questHerbs:0, lamp:false, nightLotus:0, pondMap:false, pearl:false, wuwo:false,
+  food:{ apple:0, cai:0, gu:0, gua:0, doufu:0, mi:0, lianzi:0, shanyao:0 }, dishes:{} };
 var pageBank = 0;
 var diaryLog = [], chatLog = [], explored = {};
 var visitedZones = {};
@@ -8889,8 +10770,9 @@ function gainItem(kind, n){
   n = n || 1;
   if (kind === 'beadItem'){ inv.bead += n; if (typeof vigBump === 'function') vigBump('beads', n); }
   else if (kind === 'page'){
-    inv.page += n; pageBank += n;
+    inv.page += n; pageBank += n; pagesTotal += n;
     if (typeof vigBump === 'function') vigBump('pages', n);
+    checkPageThresholds();
     if (pageBank >= 5){
       pageBank -= 5;
       if (player.hp < player.maxHp){
@@ -9285,9 +11167,11 @@ function renderHearts(){
     var v = player.hp - i * 2;
     var mode = v >= 2 ? 2 : v === 1 ? 1 : 0;
     var sh = (i === hurtHeartIdx && hurtHeartT > 0) ? 1 - hurtHeartT / 450 : 0;
+    g.globalAlpha = (i * 2 >= player.maxHp) ? 0.18 : 1;   /* 尚未修得的心位：只留淡淡轮廓 */
     drawHeartPx(g, 2 + i * 21, 2, mode, sh);
   }
-  heartsEl.setAttribute('aria-label', '体力 ' + player.hp + ' / ' + player.maxHp + ' 点（五颗心）');
+  g.globalAlpha = 1;
+  heartsEl.setAttribute('aria-label', '体力 ' + player.hp + ' / ' + player.maxHp + ' 点（上限 ' + (player.maxHp / 2) + ' 颗心，集经书可增）');
 }
 function currentTarget(){ return stage < TEACHERS.length ? TEACHERS[stage] : null; }
 
@@ -9410,7 +11294,7 @@ function renderObjective(){
   else if (questById('nagarjuna').state === 'active' && dlcStage === 2)
     objEl.innerHTML = '龙树比丘在<b>王城旧地</b>等你，陪他诵经，送三位亡友往生。';
   else if (questById('nagarjuna').state === 'active' && dlcStage === 3)
-    objEl.innerHTML = '去<b>东海渡口</b>寻龙女引路，乘船下龙宫。';
+    objEl.innerHTML = '去<b>南海渡口</b>寻龙女引路，乘船下龙宫。';
   else if (questById('nagarjuna').state === 'active' && dlcStage === 4)
     objEl.innerHTML = '去<b>龙宫宝库</b>（殿北经函层叠处）见龙树比丘开启经藏。';
   else if (questById('twoghosts').state === 'active' && !ST.tgSwap)
@@ -9477,8 +11361,8 @@ function openNotebook(tab){
   renderNotebook();
 }
 function closeNotebook(){ noteVeil.classList.remove('open'); }
-var NOTE_PAGES = ['map','visit','diary','items','chat','save'];
-var NOTE_PAGE_NAMES = { map:'地 图', visit:'参 访', diary:'日 记', items:'物 品', chat:'对 话', save:'存 档' };
+var NOTE_PAGES = ['map','visit','quest','diary','items','cook','chat','save'];
+var NOTE_PAGE_NAMES = { map:'地 图', visit:'参 访', quest:'任 务', diary:'日 记', items:'背 包', cook:'食 谱', chat:'对 话', save:'存 档' };
 function renderNotebook(){
   document.querySelectorAll('#noteTabs button').forEach(function(b){
     b.classList.toggle('on', b.getAttribute('data-tab') === noteTab);
@@ -9489,8 +11373,10 @@ function renderNotebook(){
   });
   if (noteTab === 'map') drawNoteMap();
   if (noteTab === 'visit') renderJournal();
+  if (noteTab === 'quest') renderQuestPage();
   if (noteTab === 'diary') renderDiary();
   if (noteTab === 'items') renderItems();
+  if (noteTab === 'cook') renderCookBook();
   if (noteTab === 'chat') renderChat();
   if (noteTab === 'save') renderSavePage();
 }
@@ -9587,6 +11473,119 @@ function renderJournal(){
     ul.appendChild(li);
   });
 }
+function questDescOf(s){
+  var desc = s.desc;
+  if (s.id === 'gather' && s.state === 'active') desc = '替药农采灵芝（已采 ' + Math.min(3, inv.herbs.lingzhi + (s.banked || 0)) + ' / 3），灵芝在北边天道的金草地上，采齐后回药庐交给他。';
+  if (s.id === 'dispel' && s.state === 'active') desc = '替村长驱散烦恼魔影（已散 ' + Math.min(8, afflGone) + ' / 8）。';
+  if (s.id === 'chaodu' && s.state === 'active') desc = '入夜后在墓地游魂身边施咒（已施 ' + chantCountSoul + ' / 3）。墓地在饿鬼道北边。';
+  if (s.id === 'ta' && s.state === 'active') desc = '右绕三座有灵光的佛塔（已绕 ' + taCount + ' / 3）：福城五轮塔、湖西楼阁塔、菩提场密檐塔。走到塔前按 E 绕塔。';
+  if (s.id === 'deva' && s.state === 'active') desc = '为将衰天人采天花（已采 ' + tflowerGot + ' / 3），天花在北边天道的金草地上，粉瓣金蕊、会发光（有光柱，画面外时银白小箭指路）。';
+  if (s.id === 'asura' && s.state === 'active') desc = '修罗止戈：驱散修罗界战场嗔火魔影（已散 ' + Math.min(6, asuraDispel) + ' / 6）；天人使者的话' + (asuraEnvoy ? '已带到' : '未带到（天人使者在天道东边）') + '。两事齐了，回修罗王处。';
+  if (s.id === 'lamp' && s.state === 'active') desc = lampStage === 0 ? '替贫女难陀集灯油（已集 ' + oilGot + ' / 3），油壶在福城外田间，会发光、有光柱。' : '灯盏已凑满：送到大慈寺大殿佛前左侧的灯点，走到灯点上站住即可点灯（灯点会发微光）。';
+  if (s.id === 'deer' && s.state === 'active') desc = '协助白鹿王赶跑国王卫队（已赶跑 ' + guardsFled + ' / 6），只可驱赶，不可伤杀。鹿王体力 ' + deerHp + ' / ' + DEER_MAX_HP + '：卫队、野兽与烦恼夜鬼扑中满五次，这一段重来。';
+  if (s.id === 'feed' && s.state === 'active') desc = feedStage === 0 ? '盂兰施食：取甘露水（' + (feedWater ? '已取' : '未取 · 大湖西岸') + '）与斋饭（' + (feedMeal ? '已取' : '未取 · 胜光城外') + '），两件都会发光、有光柱指引，取齐回饿鬼母处。' : '为三位饿鬼施食（已施 ' + fedCount + ' / 3），在他们身边按 E 施食。';
+  if (s.id === 'hell' && s.state === 'active') desc = '铁围救拔：驱散狱卒影（已散 ' + Math.min(4, hellJailers) + ' / 4），在亡者身边施咒（已施 ' + chantHell + ' / 3）。';
+  if (s.id === 'nagarjuna' && s.state === 'active'){
+    if (dlcStage === 1) desc = '龙宫取经：去王城旧地（妙光城广场北面旧宫基）寻龙树比丘三位亡友之魂（已寻 ' + soulsMetCount() + ' / 3），听他们说话，他们并不怨他。';
+    else if (dlcStage === 2) desc = '龙宫取经：三位亡友的话已带到。龙树比丘已动身去王城旧地，去旧地见他，陪他诵经送别故人。';
+    else if (dlcStage === 3) desc = '龙宫取经：心结已解。去南海渡口寻龙女引路，乘船下龙宫，龙树比丘在宫中等你。';
+    else if (dlcStage === 4) desc = '龙宫取经：龙王已许开藏。去龙宫殿北宝库，见龙树比丘开启经藏。';
+  }
+  if (s.id === 'twoghosts' && s.state === 'active') desc = '两鬼夺身：' + (!ST.tgA || !ST.tgB ? '入夜后在福城西野冢地，分别与甲鬼、乙鬼对谈（甲 ' + (ST.tgA ? '已谈' : '未谈') + '，乙 ' + (ST.tgB ? '已谈' : '未谈') + '）。' : (!ST.tgSwap ? '两鬼的话都听了。入夜后去问行脚人，看两鬼换他的手足。' : '手足已换。入夜后回冢地，替行脚人点题：身本无我，聚散无常。'));
+  if (s.id === 'mihou' && s.state === 'active') desc = ST.mihouFlower ? '猕猴献蜜：花已采到，拿回去给海潮林岸的猕猴。' : '猕猴献蜜：去北边林岸采一朵花（花会发光），替猕猴换蜜。蜜蜂友好，不可驱赶。';
+  if (s.id === 'baiyu' && s.state === 'active') desc = '百喻经说书：已历 ' + ST.baiyu + ' / 10 则。再去市集找说书人，听下一则派活。';
+  if (s.id === 'parrot' && s.state === 'active') desc = '鹦鹉灭火：已提水 ' + ST.parrotDoused + ' / 3 趟。' + (ST.parrotWater ? '水在手上，送到北边冒烟的林子跟前。' : '去南边泉眼提水，送到北边火场。');
+  if (s.id === 'shibi' && s.state === 'active') desc = '尸毗王救鸽：秤已架好。再与林边的尸毗王说话，看他称肉换鸽。';
+  if (s.id === 'ants' && s.state === 'active') desc = ST.ants >= 2 ? '沙弥救蚁：石桥已成，蚁群过溪了。回去告诉溪边的小沙弥。' : '沙弥救蚁：去搬溪东边的大石，把它挪进溪心，给蚁群搭桥。';
+  if (s.id === 'geese' && s.state === 'active') desc = ST.geese >= 2 ? '雁王不弃：雁王已脱网。去与湖畔的猎人说话，听他收网。' : '雁王不弃：再与雁王说话，替它一个结一个结地解网。';
+  if (s.id === 'qiongzi' && s.state === 'active') desc = ST.qiongzi === 1 ? '穷子喻：帮穷子除粪（已清 ' + ST.qiongziDung + ' / 3 处），粪堆在长者宅外墙根一带。' : '穷子喻：穷子已进宅守仓房，工钱翻倍。去与宅前的富长者说话，听他当众认子。';
+  if (s.id === 'pond' && s.state === 'active'){
+    var pd = [];
+    if (!pondGiven.deva) pd.push('天花→天人' + (pondGot.flower ? '（已拾）' : '（北岸）'));
+    if (!pondGiven.hungry) pd.push('甘露→饿鬼' + (pondGot.ganlu ? '（已拾）' : '（西岸）'));
+    if (!pondGiven.human) pd.push('莲子→旅人' + (pondGot.seed ? '（已拾）' : '（东岸）'));
+    if (!pondGiven.fish) pd.push('月光藻→鲤鱼' + (pondGot.algae ? '（已拾）' : '（南岸）'));
+    desc = '一水四见：还差 ' + (pd.length ? pd.join('、') : '无，回池心见观水禅师') + '。当前见相：' + POND_VIEW_NAMES[pondView] + '（与池边访客对话可换见相）。';
+  }
+  return desc;
+}
+function renderQuestPage(){
+  var el = document.getElementById('questPage');
+  el.innerHTML = '';
+  function questBlock(state, title, desc, reward){
+    var div = document.createElement('div');
+    div.className = 'quest' + (state === 'done' ? ' done' : '');
+    div.innerHTML = '<span class="qs">' + (state === 'done' ? '已完成' + (reward ? ' · ' + reward : '') : '进行中') + '</span>' +
+      '<div class="qt">' + title + '</div><div class="qd">' + desc + '</div>';
+    el.appendChild(div);
+  }
+  var h1 = document.createElement('div');
+  h1.className = 'sec-title'; h1.textContent = '主 线 · 五十三参';
+  el.appendChild(h1);
+  questBlock('active', '参访善知识（已参 ' + visitedCount() + ' / 53）', objEl.textContent || '自福城出发，依文殊师利的指点，一一参访五十三位善知识。跟着画面边缘的金色箭头走。');
+  var h2 = document.createElement('div');
+  h2.className = 'sec-title'; h2.textContent = '支 线 · 进行中';
+  el.appendChild(h2);
+  var anyActive = false;
+  SIDE_QUESTS.forEach(function(s){
+    if (s.state !== 'active') return;
+    anyActive = true;
+    questBlock('active', '〔任务〕' + s.title, questDescOf(s));
+  });
+  if (!anyActive){
+    var e1 = document.createElement('div');
+    e1.className = 'empty-note'; e1.textContent = '眼下没有进行中的支线。和村民、路人多说说话，自有差事上门。';
+    el.appendChild(e1);
+  }
+  var h3 = document.createElement('div');
+  h3.className = 'sec-title'; h3.textContent = '已 完 成';
+  el.appendChild(h3);
+  var anyDone = false;
+  SIDE_QUESTS.forEach(function(s){
+    if (s.state !== 'done') return;
+    anyDone = true;
+    questBlock('done', '〔任务〕' + s.title, questDescOf(s), s.reward);
+  });
+  if (eggState === 'done'){
+    anyDone = true;
+    questBlock('done', '〔隐藏〕池心夜莲', '绕池三圈，夜莲开于池心。水无定相，相随心转，心若清净，步步莲花。', '夜莲瓣 ×1');
+  } else if (eggState === 'active'){
+    questBlock('active', '〔隐藏〕池心夜莲', '夜里池心施咒，引出莲纹。绕池三圈（已绕 ' + eggLaps + ' / 3），再回池心小岛。');
+  }
+  if (!anyDone){
+    var e2 = document.createElement('div');
+    e2.className = 'empty-note'; e2.textContent = '还没有做完的差事。做完的会移到这里存着。';
+    el.appendChild(e2);
+  }
+}
+function renderCookBook(){
+  var el = document.getElementById('cookBook');
+  el.innerHTML = '';
+  var intro = document.createElement('div');
+  intro.className = 'empty-note';
+  intro.textContent = '全是素斋。材料在菜园、山林、水边与镇上市集采办，齐了去灶台、茶炉或火塘处生火做饭；做好的菜收在背包里。累计收集经书：' + pagesTotal + ' 本。';
+  el.appendChild(intro);
+  RECIPES.forEach(function(r){
+    var div = document.createElement('div');
+    div.className = 'quest';
+    var needTxt = Object.keys(r.need).map(function(k){
+      return ING[k].name + ' ' + (inv.food[k] || 0) + '/' + r.need[k];
+    }).join(' · ');
+    div.innerHTML = '<span class="qs">' + (canCook(r) ? '材料齐了' : '材料未齐') + ' · 背包里有 ' + ((inv.dishes && inv.dishes[r.id]) || 0) + ' 份</span>' +
+      '<div class="qt">〔食谱〕' + r.name + '</div><div class="qd">' + r.desc + '<br />用料：' + needTxt + '<br />效果：回复 ' + r.heal + ' 点血' + (r.fx === 'mana' ? '，并回复法力' : r.fx === 'bright' ? '，并明目（夜里光晕大开一阵）' : '') + '</div>';
+    el.appendChild(div);
+  });
+  var h = document.createElement('div');
+  h.className = 'sec-title'; h.textContent = '食 材 出 处';
+  el.appendChild(h);
+  Object.keys(ING).forEach(function(k){
+    var d2 = document.createElement('div');
+    d2.className = 'qd';
+    d2.style.margin = '2px 0';
+    d2.textContent = ING[k].name + '：' + ING[k].from + '（现有 ' + (inv.food[k] || 0) + '）';
+    el.appendChild(d2);
+  });
+}
 function renderDiary(){
   var q = document.getElementById('questList');
   q.innerHTML = '';
@@ -9596,39 +11595,7 @@ function renderDiary(){
     anyQ = true;
     var div = document.createElement('div');
     div.className = 'quest' + (s.state === 'done' ? ' done' : '');
-    var desc = s.desc;
-    if (s.id === 'gather' && s.state === 'active') desc = '替药农采灵芝（已采 ' + Math.min(3, inv.herbs.lingzhi + (s.banked || 0)) + ' / 3），灵芝在北边天道的金草地上，采齐后回药庐交给他。';
-    if (s.id === 'dispel' && s.state === 'active') desc = '替村长驱散烦恼魔影（已散 ' + Math.min(8, afflGone) + ' / 8）。';
-    if (s.id === 'chaodu' && s.state === 'active') desc = '入夜后在墓地游魂身边施咒（已施 ' + chantCountSoul + ' / 3）。墓地在饿鬼道北边。';
-    if (s.id === 'ta' && s.state === 'active') desc = '右绕三座有灵光的佛塔（已绕 ' + taCount + ' / 3）：福城五轮塔、湖西楼阁塔、菩提场密檐塔。走到塔前按 E 绕塔。';
-    if (s.id === 'deva' && s.state === 'active') desc = '为将衰天人采天花（已采 ' + tflowerGot + ' / 3），天花在北边天道的金草地上，粉瓣金蕊、会发光（有光柱，画面外时银白小箭指路）。';
-    if (s.id === 'asura' && s.state === 'active') desc = '修罗止戈：驱散修罗界战场嗔火魔影（已散 ' + Math.min(6, asuraDispel) + ' / 6）；天人使者的话' + (asuraEnvoy ? '已带到' : '未带到（天人使者在天道东边）') + '。两事齐了，回修罗王处。';
-    if (s.id === 'lamp' && s.state === 'active') desc = lampStage === 0 ? '替贫女难陀集灯油（已集 ' + oilGot + ' / 3），油壶在福城外田间，会发光、有光柱。' : '灯盏已凑满：送到大慈寺大殿佛前左侧的灯点，走到灯点上站住即可点灯（灯点会发微光）。';
-    if (s.id === 'deer' && s.state === 'active') desc = '协助白鹿王赶跑国王卫队（已赶跑 ' + guardsFled + ' / 6），只可驱赶，不可伤杀。鹿王体力 ' + deerHp + ' / ' + DEER_MAX_HP + '：卫队、野兽与烦恼夜鬼扑中满五次，这一段重来。';
-    if (s.id === 'feed' && s.state === 'active') desc = feedStage === 0 ? '盂兰施食：取甘露水（' + (feedWater ? '已取' : '未取 · 大湖西岸') + '）与斋饭（' + (feedMeal ? '已取' : '未取 · 胜光城外') + '），两件都会发光、有光柱指引，取齐回饿鬼母处。' : '为三位饿鬼施食（已施 ' + fedCount + ' / 3），在他们身边按 E 施食。';
-    if (s.id === 'hell' && s.state === 'active') desc = '铁围救拔：驱散狱卒影（已散 ' + Math.min(4, hellJailers) + ' / 4），在亡者身边施咒（已施 ' + chantHell + ' / 3）。';
-    if (s.id === 'nagarjuna' && s.state === 'active'){
-      if (dlcStage === 1) desc = '龙宫取经：去王城旧地（妙光城广场北面旧宫基）寻龙树比丘三位亡友之魂（已寻 ' + soulsMetCount() + ' / 3），听他们说话，他们并不怨他。';
-      else if (dlcStage === 2) desc = '龙宫取经：三位亡友的话已带到。龙树比丘已动身去王城旧地，去旧地见他，陪他诵经送别故人。';
-      else if (dlcStage === 3) desc = '龙宫取经：心结已解。去东海渡口寻龙女引路，乘船下龙宫，龙树比丘在宫中等你。';
-      else if (dlcStage === 4) desc = '龙宫取经：龙王已许开藏。去龙宫殿北宝库，见龙树比丘开启经藏。';
-    }
-    if (s.id === 'twoghosts' && s.state === 'active') desc = '两鬼夺身：' + (!ST.tgA || !ST.tgB ? '入夜后在福城西野冢地，分别与甲鬼、乙鬼对谈（甲 ' + (ST.tgA ? '已谈' : '未谈') + '，乙 ' + (ST.tgB ? '已谈' : '未谈') + '）。' : (!ST.tgSwap ? '两鬼的话都听了。入夜后去问行脚人，看两鬼换他的手足。' : '手足已换。入夜后回冢地，替行脚人点题：身本无我，聚散无常。'));
-    if (s.id === 'mihou' && s.state === 'active') desc = ST.mihouFlower ? '猕猴献蜜：花已采到，拿回去给海潮林岸的猕猴。' : '猕猴献蜜：去北边林岸采一朵花（花会发光），替猕猴换蜜。蜜蜂友好，不可驱赶。';
-    if (s.id === 'baiyu' && s.state === 'active') desc = '百喻经说书：已历 ' + ST.baiyu + ' / 10 则。再去市集找说书人，听下一则派活。';
-    if (s.id === 'parrot' && s.state === 'active') desc = '鹦鹉灭火：已提水 ' + ST.parrotDoused + ' / 3 趟。' + (ST.parrotWater ? '水在手上，送到北边冒烟的林子跟前。' : '去南边泉眼提水，送到北边火场。');
-    if (s.id === 'shibi' && s.state === 'active') desc = '尸毗王救鸽：秤已架好。再与林边的尸毗王说话，看他称肉换鸽。';
-    if (s.id === 'ants' && s.state === 'active') desc = ST.ants >= 2 ? '沙弥救蚁：石桥已成，蚁群过溪了。回去告诉溪边的小沙弥。' : '沙弥救蚁：去搬溪东边的大石，把它挪进溪心，给蚁群搭桥。';
-    if (s.id === 'geese' && s.state === 'active') desc = ST.geese >= 2 ? '雁王不弃：雁王已脱网。去与湖畔的猎人说话，听他收网。' : '雁王不弃：再与雁王说话，替它一个结一个结地解网。';
-    if (s.id === 'qiongzi' && s.state === 'active') desc = ST.qiongzi === 1 ? '穷子喻：帮穷子除粪（已清 ' + ST.qiongziDung + ' / 3 处），粪堆在长者宅外墙根一带。' : '穷子喻：穷子已进宅守仓房，工钱翻倍。去与宅前的富长者说话，听他当众认子。';
-    if (s.id === 'pond' && s.state === 'active'){
-      var pd = [];
-      if (!pondGiven.deva) pd.push('天花→天人' + (pondGot.flower ? '（已拾）' : '（北岸）'));
-      if (!pondGiven.hungry) pd.push('甘露→饿鬼' + (pondGot.ganlu ? '（已拾）' : '（西岸）'));
-      if (!pondGiven.human) pd.push('莲子→旅人' + (pondGot.seed ? '（已拾）' : '（东岸）'));
-      if (!pondGiven.fish) pd.push('月光藻→鲤鱼' + (pondGot.algae ? '（已拾）' : '（南岸）'));
-      desc = '一水四见：还差 ' + (pd.length ? pd.join('、') : '无，回池心见观水禅师') + '。当前见相：' + POND_VIEW_NAMES[pondView] + '（与池边访客对话可换见相）。';
-    }
+    var desc = questDescOf(s);
     div.innerHTML = '<span class="qs">' + (s.state === 'done' ? '已完成 · ' + s.reward : '进行中') + '</span>' +
       '<div class="qt">〔任务〕' + s.title + '</div><div class="qd">' + desc + '</div>';
     q.appendChild(div);
@@ -9680,6 +11647,18 @@ function renderItems(){
   if (inv.wuwo) row(SPR_PAGE, '无我偈','两鬼夺身之后，行脚人赠的偈页，上书「身如聚沫，我且无有」。身本无我，聚散无常。', 1, null, null, true);
   if (inv.pearl) row(SPR_PEARL, '龙宫明珠','龙女所赠的龙宫明珠，珠光温润，夜里能照路。龙树比丘说，海底那部书里，有你的一页。', 1, null, null, true);
   if (inv.nightLotus > 0) row(SPR_TFLOWER, '夜莲瓣','池心夜莲的花瓣。服下回复全部体力。', inv.nightLotus, '服食', 'nightlotus', player.hp >= player.maxHp);
+  /* 苹果与菜品（背包里直接吃） */
+  row(SPR_FOOD.apple, '苹果','苹果树上敲下来的。吃下回复 1 点血（半颗心）；也是山药苹果羹的材料，留两个入菜更划算。', inv.food.apple, '吃', 'apple', inv.food.apple <= 0 || player.hp >= player.maxHp);
+  RECIPES.forEach(function(r){
+    var n = (inv.dishes && inv.dishes[r.id]) || 0;
+    if (n > 0) row(SPR_FOOD.mi, r.name, r.desc + ' 回复 ' + r.heal + ' 点血' + (r.fx === 'mana' ? '，并回复法力' : r.fx === 'bright' ? '，并明目一阵' : '') + '。', n, '吃', 'dish:' + r.id, player.hp >= player.maxHp && !r.fx);
+  });
+  /* 食材（不能生吃，去灶台火塘做饭） */
+  Object.keys(ING).forEach(function(k){
+    if (k === 'apple') return;
+    var n = inv.food[k] || 0;
+    if (n > 0) row(SPR_FOOD[k], ING[k].name, ING[k].from + '。生吃不得法，攒着做菜：食谱在笔记本食谱页。', n, null, null, true);
+  });
   var done = TEACHERS.filter(function(x){ return x.visited; });
   row(SPR_LOTUS, '领受法门','参访所得，一一记在参访页。', done.length + ' 门', null, null, true);
   el.innerHTML = '';
@@ -9693,12 +11672,45 @@ function renderItems(){
     if (r.useLabel){
       var btn = document.createElement('button');
       btn.type = 'button'; btn.className = 'use'; btn.textContent = r.useLabel; btn.disabled = !!r.dis;
-      btn.addEventListener('click', function(){ if (r.useFn === 'nightlotus') useNightLotus(); else useHerb(r.useFn); renderItems(); });
+      btn.addEventListener('click', function(){
+        if (r.useFn === 'nightlotus') useNightLotus();
+        else if (r.useFn === 'apple') useApple();
+        else if (r.useFn.indexOf('dish:') === 0) useDish(r.useFn.slice(5));
+        else useHerb(r.useFn);
+        renderItems();
+      });
       div.appendChild(btn);
     }
     grid.appendChild(div);
   });
   el.appendChild(grid);
+  /* 手杖：四档，背包里切换当前所持 */
+  var ssec = document.createElement('div');
+  ssec.className = 'spellsec';
+  var sst = document.createElement('div');
+  sst.className = 'st'; sst.textContent = '手 杖 · 切 换（挥 杖 伤 害 以 点 计 ， 半 颗 心 为 一 点 ）';
+  ssec.appendChild(sst);
+  STAFFS.forEach(function(stf, i){
+    var owned = staffsOwned[i];
+    var div = document.createElement('div');
+    div.className = 'spellrow' + (owned ? '' : ' unowned');
+    div.innerHTML = '<span class="dot" style="background:' + stf.color + '"></span>' +
+      '<span><span class="sname">' + stf.name + '</span><span class="sdesc">' +
+      (owned ? stf.desc : '尚未入手。') + '</span></span>' +
+      '<span class="scost">' + (owned ? '伤害 ' + stf.dmg + ' 点' : '') + '</span>';
+    if (owned){
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'cast';
+      if (staffIdx === i){ btn.textContent = '持着'; btn.disabled = true; }
+      else {
+        btn.textContent = '换持';
+        btn.addEventListener('click', function(){ staffIdx = i; renderItems(); toast('换持「' + stf.name + '」（伤害 ' + stf.dmg + ' 点）'); });
+      }
+      div.appendChild(btn);
+    }
+    ssec.appendChild(div);
+  });
+  el.appendChild(ssec);
   /* 咒语：参访领受，记在此页，也可在此施放 */
   var sec = document.createElement('div');
   sec.className = 'spellsec';
@@ -9845,7 +11857,12 @@ function collectSave(){
     diaryLog: diaryLog.slice(), chatLog: chatLog.slice(),
     explored: JSON.parse(JSON.stringify(explored)), visitedZones: JSON.parse(JSON.stringify(visitedZones)),
     worshipped: wors,
-    soundOn: !!soundOn, musicOn: !!musicOn
+    soundOn: !!soundOn, musicOn: !!musicOn,
+    pagesTotal: pagesTotal,
+    staffsOwned: staffsOwned.slice(), staffIdx: staffIdx,
+    bossState: bosses.map(function(b){ return b.state === 'done' ? 1 : 0; }),
+    appleApples: APPLE_TREES.map(function(t){ return t.apples; }),
+    foodReady: FOOD_SPOTS.map(function(s){ return s.ready ? 1 : 0; })
   };
 }
 function saveSummaryOf(d){
@@ -9877,6 +11894,22 @@ function applySave(d){
   });
   replaceObj(inv, JSON.parse(JSON.stringify(d.inv)));
   pageBank = d.pageBank || 0;
+  /* 新系统读档：食材与菜品补齐，经书累计重算上限（旧档无 pagesTotal 时以经页现存数计），手杖与 Boss 状态恢复 */
+  inv.food = Object.assign({ apple:0, cai:0, gu:0, gua:0, doufu:0, mi:0, mian:0, lianzi:0, shanyao:0 }, inv.food || {});
+  inv.dishes = inv.dishes || {};
+  pagesTotal = (typeof d.pagesTotal === 'number') ? d.pagesTotal : (inv.page || 0);
+  player.maxHp = maxHpForPages(pagesTotal);
+  player.climb = null;
+  staffsOwned = (d.staffsOwned && d.staffsOwned.length === 4) ? d.staffsOwned.map(function(x){ return !!x; }) : [true, false, false, false];
+  staffsOwned[0] = true;
+  staffIdx = (typeof d.staffIdx === 'number' && staffsOwned[d.staffIdx]) ? d.staffIdx : 0;
+  bosses.forEach(function(b, i){
+    var doneB = !!(d.bossState && d.bossState[i]);
+    b.state = doneB ? 'done' : 'idle'; b.alive = !doneB; b.hp = b.maxHp; b.x = b.home.x; b.y = b.home.y;
+  });
+  shots.length = 0; brightT = 0;
+  if (d.appleApples) APPLE_TREES.forEach(function(t, i){ if (typeof d.appleApples[i] === 'number') t.apples = Math.max(0, Math.min(t.max, d.appleApples[i])); });
+  if (d.foodReady) FOOD_SPOTS.forEach(function(s, i){ s.ready = d.foodReady[i] !== 0; s.timer = s.ready ? 0 : 45000; });
   replaceObj(spellsOwned, { wen: !!(d.spellsOwned && d.spellsOwned.wen), guan: !!(d.spellsOwned && d.spellsOwned.guan),
     xinjing: !!(d.spellsOwned && d.spellsOwned.xinjing), yaoshi: !!(d.spellsOwned && d.spellsOwned.yaoshi) });
   equippedSpell = (d.equippedSpell && spellsOwned[d.equippedSpell]) ? d.equippedSpell :
@@ -9904,7 +11937,7 @@ function applySave(d){
     } else if (wpt.tx >= 138 && wpt.tx <= 175 && wpt.ty >= 44 && wpt.ty <= 66){
       world = 'shiji'; returnPos = { world:'out', x: 143 * TILE, y: 56 * TILE };
       player.x = TOWNS.shiji.spawn.x * TILE; player.y = TOWNS.shiji.spawn.y * TILE;
-    } else if (wpt.tx >= 0 && wpt.ty >= 0 && wpt.tx < MAP_W && wpt.ty < MAP_H && SOLID[map[wpt.ty][wpt.tx]]){ player.x = 170 * TILE; player.y = 59 * TILE; }   /* 帖中人若落在水里/墙里（乘船途中存档），送回渡口岸边 */
+    } else if (wpt.tx >= 0 && wpt.ty >= 0 && wpt.tx < MAP_W && wpt.ty < MAP_H && SOLID[map[wpt.ty][wpt.tx]]){ player.x = 126 * TILE; player.y = 147 * TILE; }   /* 帖中人若落在水里/墙里（乘船途中存档），送回南海渡口岸边 */
   }
   if (TOWNS[world]){
     var twp = TOWNS[world];
@@ -10185,10 +12218,10 @@ function allNPCs(){
     POND_NPCS.forEach(function(a){ list.push(a); });
     EXTRA_NPCS.forEach(function(e){ if (nxShow(e)) list.push(e); });
     if (!soul.gone) list.push({ name:'游魂', soulNpc:true, x:68, y:93, sprite: SPR_GHOST });
-    if (dlcStage === 0 || dlcStage === 1) list.push({ name:'龙树比丘', longshu:true, x:167, y:51, sprite: LONGSHU_SPR, halo:'#ffe9a8' });
+    if (dlcStage === 0 || dlcStage === 1) list.push({ name:'龙树比丘', longshu:true, x:124, y:145, sprite: LONGSHU_SPR, halo:'#ffe9a8' });
     if (dlcStage === 2) list.push({ name:'龙树比丘', longshu:true, x:42, y:29, sprite: LONGSHU_SPR, halo:'#ffe9a8' });
     if (dlcStage >= 1 && dlcStage <= 2 && !soulsGone) FRIEND_SOULS.forEach(function(s){ list.push({ name:s.name, friendSoul:true, fid:s.id, x:s.x, y:s.y, sprite: SPR_GHOST }); });
-    if (dlcStage >= 3) list.push({ name:'龙女', dragonGirl:true, x:170, y:53, sprite: DRAGON_GIRL_SPR, halo:'#ffe9a8' });
+    if (dlcStage >= 3) list.push({ name:'龙女', dragonGirl:true, x:127, y:146, sprite: DRAGON_GIRL_SPR, halo:'#ffe9a8' });
     if (!sinner.gone) list.push({ name:'受苦亡者', sinnerNpc:true, x:128, y:98, sprite: SPR_SINNER });
     /* 山贼支线现场：贼首与被掳商旅（任务进行中才现身） */
     var bqNpc = questById('bandit');
@@ -10207,7 +12240,7 @@ function allNPCs(){
     if (jqNpc && jqNpc.state === 'active' && townQ.jiuse === 1)
       list.push({ name:'溺人', jiuseDrowner:true, x:65, y:107, sprite: npcSprite('villager', '#7a6a58', '#4a3f30') });
     if (jqNpc && jqNpc.state === 'active' && townQ.jiuse >= 3 && townQ.jiuse < 5)
-      list.push({ name:'乌鸦', x:33, y:80, sprite: SPR_CROW, lines:[ L('乌鸦','（乌鸦扑棱棱落在枝头，冲你叫了两声，又望向鹿王）呱——呱——（它是鹿王的老朋友，常与鹿为知识。鹿王睡熟时，就是它守着；方才王军进山，是它下树啄鹿的耳朵，把鹿啄醒的。）') ] });
+      list.push({ name:'乌鸦', x:33, y:80, sprite: SPR_CROW, lines:[ L('乌鸦','（乌鸦扑棱棱落在枝头，冲你叫了两声，又望向鹿王）呱，呱，（它是鹿王的老朋友，常与鹿为知识。鹿王睡熟时，就是它守着；方才王军进山，是它下树啄鹿的耳朵，把鹿啄醒的。）') ] });
     if (jqNpc && jqNpc.state === 'done')
       list.push({ name:'溺人', x:48, y:65, sprite: npcSprite('villager', '#7a6a58', '#4a3f30'), lines:[ L('溺人','（溺人脸上、身上满是癞疮，行人见了，都绕着走。他见了你，深深揖下去）小师父……我这疮，是心先烂了，才烂到脸上的。如今我日日在宫门外扫地，扫给鹿看，也扫给我自己看。') ] });
     /* 佛典故事动态人物 */
@@ -10360,7 +12393,7 @@ function questDialog(n){
     q = questById('sjscale');
     if (q.state === 'active' && townQ.sjScale === 1){
       openDialog([
-        L('吴三娘','（吴三娘把尺子往柜台上一拍）我那匹布，回家一量，短了三寸！不是秤的事，是他那杆尺——哎，等等。'),
+        L('吴三娘','（吴三娘把尺子往柜台上一拍）我那匹布，回家一量，短了三寸！不是秤的事，是他那杆尺，哎，等等。'),
         L('吴三娘','（她忽然怔住）不对……那日是我自己扯布时手滑，把边扯斜了，量岔了。秤是秤，尺是尺，我把两桩搅在一处，冤枉他了？'),
         L('吴三娘','你替我跟有余说：布的事，是我量岔了，对不住。他那秤，没毛病。……这话从我嘴里出来，可真不容易。')
       ], function(){ townQ.sjScale = 2; diary('争秤调解：吴三娘想起是自己量岔了布，认了错。回去告诉钱有余。'); toast('吴三娘认了错，回去告诉钱有余', 2800); });
@@ -10392,7 +12425,7 @@ function questDialog(n){
   }
   if (role === 'banditGiver'){
     q = questById('bandit');
-    if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; townQ.banditStage = 1; townQ.banditFled = 0; diary('接下支线「山贼拦路」：商队在南山石窟（南河以西的山脚）被山贼掳住，去把人救出来。只可击退驱散，不可杀伤——到了地方，见机行事。'); toast('新任务：山贼拦路'); renderObjective(); }); return true; }
+    if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; townQ.banditStage = 1; townQ.banditFled = 0; diary('接下支线「山贼拦路」：商队在南山石窟（南河以西的山脚）被山贼掳住，去把人救出来。只可击退驱散，不可杀伤，到了地方，见机行事。'); toast('新任务：山贼拦路'); renderObjective(); }); return true; }
     if (q.state === 'active'){
       if (banditStage() === 3){
         var kill = townQ.banditChoice === 'kill';
@@ -10511,7 +12544,7 @@ function questDialog(n){
         townQ.jiuse = 3;
         var dq3 = questById('deer');
         if (dq3.state === 'idle'){ dq3.state = 'active'; spawnGuards(); }
-        diary('九色鹿：国王夫人梦见九色鹿，国王悬赏千金。溺人贪赏，心生恶念之时面上即生癞疮，裹面进宫告密，领王军入山。猎队围山在即，速回鹿苑山护鹿——只可驱退，不可伤杀。');
+        diary('九色鹿：国王夫人梦见九色鹿，国王悬赏千金。溺人贪赏，心生恶念之时面上即生癞疮，裹面进宫告密，领王军入山。猎队围山在即，速回鹿苑山护鹿，只可驱退，不可伤杀。');
         toast('猎队进山了！快回鹿苑山护鹿', 3400);
         renderObjective();
       });
@@ -10554,7 +12587,7 @@ function questDialog(n){
     if (jq.state === 'idle' && questById('deer').state === 'idle'){
       openDialog([
         L('白鹿王','（林间光影一动，一头大鹿自树后缓步而出：毛色竟有九种，白的角、雪的蹄，望之如画。它口吐人言，声如清泉。）'),
-        L('白鹿王','小师父，我是这鹿苑山的鹿王。这一山鹿群，老老小小，都跟着我讨生活。山里有泉，有草，有我那位老朋友——一只乌鸦，它守着我睡觉。'),
+        L('白鹿王','小师父，我是这鹿苑山的鹿王。这一山鹿群，老老小小，都跟着我讨生活。山里有泉，有草，有我那位老朋友，一只乌鸦，它守着我睡觉。'),
         L('白鹿王','你我今日相见，是缘。南河边这几日水声不太平，像有人在水里挣扎。你若路过，替我留意。鹿救不了人，人能救人。')
       ], function(){
         jq.state = 'active'; townQ.jiuse = 1;
@@ -10584,7 +12617,7 @@ function questDialog(n){
           renderObjective();
         });
       } else {
-        openDialog([ L('白鹿王','（乌鸦刚下树啄醒我：王军猎队进山了！）卫队还剩 ' + (6 - guardsFled) + ' 名在林间。赶跑就好，莫伤他们性命——他们是奉命的人，罪不在他们。还有，我这体力只剩 ' + deerHp + ' / ' + DEER_MAX_HP + '，他们扑的是我，你守近些。') ]);
+        openDialog([ L('白鹿王','（乌鸦刚下树啄醒我：王军猎队进山了！）卫队还剩 ' + (6 - guardsFled) + ' 名在林间。赶跑就好，莫伤他们性命，他们是奉命的人，罪不在他们。还有，我这体力只剩 ' + deerHp + ' / ' + DEER_MAX_HP + '，他们扑的是我，你守近些。') ]);
       }
       return true;
     }
@@ -10957,10 +12990,10 @@ function failDeerGuard(){
     });
   });
   spawnBurst(dp.x, dp.y - 2, '#ffe9a8', 16);
-  diary('护鹿失败：鹿王被扑满五次，伏在地上喘气。卫队暂退，林子静了下来——这一段可以重来，参访与已毕支线都不受影响。');
+  diary('护鹿失败：鹿王被扑满五次，伏在地上喘气。卫队暂退，林子静了下来，这一段可以重来，参访与已毕支线都不受影响。');
   openDialog([
     L('白鹿王','（鹿王被扑得连退几步，伏倒在草地上，角上的光暗了下去。它喘着气，望着你，眼睛里没有责怪，只有疲惫。）'),
-    L('旁白','（鹿王被攻击满五次，这一回，没护住它。好在伤的只是惊与乏，没有血，也没有伤口——歇一歇，它还能站起来。）'),
+    L('旁白','（鹿王被攻击满五次，这一回，没护住它。好在伤的只是惊与乏，没有血，也没有伤口，歇一歇，它还能站起来。）'),
     L('白鹿王','童子，不怪你。是我这把老骨头，跑不动了。咱们……从头再来一回。这一回，你守在我身边近些。')
   ], function(){ retryDeerGuard(); });
 }
@@ -11020,6 +13053,7 @@ function completeVisit(t){
   sfx.dharma();
   toast('领受法门：' + t.dharma, 3000);
   diary('第' + (stage) + '参：于' + t.place + '参访' + t.name + '，领受「' + t.dharma + '」。');
+  if (t.id === 'jingangzang') grantStaff(2);
   renderObjective();
   queueAutoSave();
   if (t.id === 'pu'){
@@ -11051,14 +13085,22 @@ function interact(){
   if (dlg){ advanceDialog(); return; }
   if (!gameStarted || gameEnded) return;
   if (lampAnim) return;   /* 点灯动画进行中，不抢戏 */
+  if (cookPanel.classList.contains('open')){ closeCookPanel(); return; }
+  if (player.climb){ descendTree(); return; }
   var n = npcNear();
   if (!n){
     var db = doorNearBuilding();
     if (db){ enterBuilding(db); return; }
     if (interiorDoorNear()){ exitBuilding(); return; }
+    var atr = appleTreeNear();
+    if (atr){ climbTree(atr); return; }
+    var fpt = firepitNear();
+    if (fpt){ openCookPanel(fpt.name); return; }
+    var vsp = viewspotNear();
+    if (vsp){ openDialog(vsp.lines); return; }
     if (altarNear() && player.hp < player.maxHp){ restAtTemple(); return; }
     var fd = furnitureNear();
-    if (fd){ furnitureInteract(fd); return; }
+    if (fd){ if (fd.k === 'stove'){ openCookPanel('灶台'); return; } furnitureInteract(fd); return; }
     if (altarNear()){ restAtTemple(); return; }
     var tw = towerNear(); if (tw) towerInteract(tw); return;
     var lm9 = landmarkNear(); if (lm9){ landmarkInteract(lm9); return; }
@@ -11215,7 +13257,7 @@ function interact(){
 
 
 /* ================================================================
-   参访践行任务：五十三参不再是走到跟前听一席话——每位善知识先托一桩
+   参访践行任务：五十三参不再是走到跟前听一席话，每位善知识先托一桩
    与其法门相扣的践行（净化、夜净、采集、拾经页、拾念珠、施咒、访谈、
    送信），可多步相链，做完才回善知识处听法、算参成。
    进度存 VT（随存档）；老任务（采草、念珠、无厌足王）仍走原有逻辑。
@@ -11322,7 +13364,7 @@ function enterBuilding(b){
   if (b.townExit){ exitTown(); return; }
   if (!b.interior) return;
   returnPos = { world: world, x: b.doorX * TILE, y: (b.doorY + 1) * TILE };
-  if (b.id === 'longgong') returnPos = { world:'out', x: 170 * TILE, y: 59 * TILE };   /* 出龙宫：龙女送回东海渡口岸边 */
+  if (b.id === 'longgong') returnPos = { world:'out', x: 126 * TILE, y: 147 * TILE };   /* 出龙宫：龙女送回南海渡口岸边 */
   world = b.id;
   player.x = b.interior.doorX * TILE; player.y = (b.interior.doorY - 1) * TILE;
   player.dir = 'up';
@@ -11357,7 +13399,7 @@ function exitTown(){
   var rp = (returnPos && returnPos.world === 'out') ? returnPos : null;
   if (!rp){
     /* 开局即在镇内、从未由镇口入镇，或旧档没记下出镇落点时：按本镇镇口推定落点。
-       旧版此处直接沿用镇内坐标落到大地图上，人嵌进山石里，四边都迈不开步——出城冻结即此。 */
+       旧版此处直接沿用镇内坐标落到大地图上，人嵌进山石里，四边都迈不开步，出城冻结即此。 */
     var gate = null;
     BUILDINGS.forEach(function(b){ if (b.town === townId) gate = b; });
     if (gate) rp = { world:'out', x: gate.doorX * TILE, y: (gate.doorY + 1) * TILE };
@@ -11489,10 +13531,10 @@ function dropLoot(x, y, tier){
   function one(){
     var r = Math.random();
     var kind = null;
-    if (r < 0.26) kind = 'heart';
-    else if (r < 0.44) kind = 'herbDrop';
-    else if (r < 0.54 + tier * 0.04) kind = 'page';
-    else if (r < 0.62 + tier * 0.06) kind = 'beadItem';
+    /* 回血道具（红心、草药）掉率改定为 3%：补给主要靠采集、烹饪与休整，不靠刷怪 */
+    if (r < 0.03) kind = Math.random() < 0.5 ? 'heart' : 'herbDrop';
+    else if (r < 0.13 + tier * 0.04) kind = 'page';
+    else if (r < 0.21 + tier * 0.06) kind = 'beadItem';
     if (!kind) return;
     pickups.push({ kind:kind, x:x + 2 + (Math.random() * 8 - 4), y:y + 2 + (Math.random() * 6 - 3), id:'drop' + Math.floor(Math.random() * 1e6), taken:false, bob: Math.random() * 6 });
   }
@@ -11523,6 +13565,7 @@ function spawnBurst(x, y, color, n){
   }
 }
 function dispelEnemy(e){
+  if (e.type === 'boss'){ bossDefeated(e); return; }   /* 鬼神类 Boss：镇服度化，另有收尾 */
   if (e.type === 'guard'){ startGuardFlee(e); return; }   /* 卫队只可赶跑，不可伤杀 */
   if (e.type === 'beast'){ startBeastFlee(e); return; }   /* 野兽只可驱退，不可击杀 */
   if (e.type === 'bandit'){ startBanditFlee(e); return; } /* 山贼只可击退驱散，不可杀伤 */
@@ -11578,6 +13621,7 @@ function hitEnemiesIn(cx, cy, rad, opts){
   var hit = false;
   function test(e){
     if (!e.alive) return;
+    if (e.bossWorld && e.bossWorld !== world) return;
     var rr = rad + (e.size ? (e.size - 1) * 10 : 0);
     if (Math.abs(e.x + 8 - cx) < rr && Math.abs(e.y + 6 - cy) < rr){
       var isGhostKind = (e.type === 'wisp' || e.type === 'ghost' || e.type === 'jailer');
@@ -11586,24 +13630,38 @@ function hitEnemiesIn(cx, cy, rad, opts){
       e.flash = 130;   /* 受击闪白：只是光，不见血 */
       addFloater(e.x + 8, e.y - 6, '-' + dmg, '#fdf6e3');
       spawnSparks(e.x + 8, e.y + 5, e.spark || '#ffe9a8');
-      var kb = opts.knock || 8;
+      var kb = (opts.knock || 8) * (e.kbMul || 1);
       e.x += (e.x + 8 < player.x + 8 ? -kb : kb); e.y += (e.y < player.y ? -kb * 0.75 : kb * 0.75);
-      if (e.hp <= 0){ if (e.type === 'guard') startGuardFlee(e); else dispelEnemy(e); }
+      if (e.hp <= 0){ if (e.type === 'boss') bossDefeated(e); else if (e.type === 'guard') startGuardFlee(e); else dispelEnemy(e); }
       else if ((e.type === 'beast' || e.type === 'bandit' || e.type === 'cthief') && e.hp <= 1){ if (e.type === 'beast') startBeastFlee(e); else if (e.type === 'bandit') startBanditFlee(e); else startCaveThiefFlee(e); }   /* 野兽、山贼与洞中盗贼：见底前必先逃走，不取性命 */
       else sfx.hit();
     }
   }
-  wisps.forEach(test); ghosts.forEach(test); afflictions.forEach(test); jailers.forEach(test); guards.forEach(test); beasts.forEach(test); bandits.forEach(test); caveFoes.forEach(test);
+  wisps.forEach(test); ghosts.forEach(test); afflictions.forEach(test); jailers.forEach(test); guards.forEach(test); beasts.forEach(test); bandits.forEach(test); caveFoes.forEach(test); bosses.forEach(test);
   return hit;
 }
 function doSwing(){
-  if (player.swingCd > 0 || dlg || spellPanel.classList.contains('open')) return;
+  if (player.swingCd > 0 || dlg || spellPanel.classList.contains('open') || cookPanel.classList.contains('open')) return;
   player.swing = 9; player.swingCd = 22;
   sfx.swing();
+  if (player.climb){
+    /* 树冠上挥杖：敲落一颗苹果到地面，下来再拾 */
+    var tr = player.climb;
+    tr.shake = 280;
+    if (tr.apples > 0){
+      tr.apples--;
+      var dd = [[1,0],[-1,0],[0,1],[1,1],[-1,1]][Math.floor(Math.random() * 5)];
+      pickups.push({ kind:'appleDrop', world: tr.world, x:(tr.tx + dd[0]) * TILE + 2, y:(tr.ty + dd[1]) * TILE + 2,
+        id:'apple' + Math.floor(Math.random() * 1e6), taken:false, bob: Math.random() * 6 });
+      sfx.hit();
+      toast('一颗苹果落到地上了，下来拾' + (tr.apples > 0 ? '（树上还剩 ' + tr.apples + ' 颗）' : '（这棵敲空了）'), 2000);
+    } else toast('这棵树上没有苹果了，等它慢慢再结', 2000);
+    return;
+  }
   var hx = player.x + 8, hy = player.y + 10;
   if (player.dir === 'left') hx -= 15; else if (player.dir === 'right') hx += 15;
   else if (player.dir === 'up') hy -= 13; else hy += 13;
-  hitEnemiesIn(hx, hy, 15, { dmg: 1, knock: 8 });
+  hitEnemiesIn(hx, hy, 15, { dmg: STAFFS[staffIdx].dmg, knock: 8 });
 }
 /* ---------- 咒语选择面板 ---------- */
 var spellPanel = document.getElementById('spellPanel');
@@ -11719,7 +13777,7 @@ document.addEventListener('keydown', function(e){
   if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' ','Tab'].indexOf(k) >= 0) e.preventDefault();
   if (noteVeil.classList.contains('open')){
     if (k === 'Escape' || k === 'n' || k === 'N') closeNotebook();
-    var tabs = ['map','visit','diary','items','chat'];
+    var tabs = ['map','visit','quest','diary','items','cook','chat'];
     var num = parseInt(k, 10);
     if (num >= 1 && num <= 5){ noteTab = tabs[num - 1]; renderNotebook(); }
     return;
@@ -11743,7 +13801,13 @@ document.addEventListener('keydown', function(e){
       if (inv.herbs.gancao > 0) useHerb('gancao');
       else if (inv.herbs.lingzhi > 0) useHerb('lingzhi');
       else if (inv.herbs.zhuguo > 0) useHerb('zhuguo');
-      else toast('包里没有草药了，草地上有草药丛，碰一下就能采');
+      else if (inv.food && inv.food.apple > 0) useApple();
+      else {
+        var hd = null;
+        RECIPES.forEach(function(r){ if (!hd && inv.dishes && inv.dishes[r.id] > 0) hd = r.id; });
+        if (hd) useDish(hd);
+        else toast('包里没有草药、苹果与斋饭了，草地上有草药丛，灶台火塘处能做饭');
+      }
     }
   }
 });
@@ -11773,6 +13837,8 @@ bindHold(document.getElementById('btnB'), function(){ doSwing(); });
 bindHold(document.getElementById('btnC'), function(){ castEquipped(); });
 /* 辅助键与 HUD 按钮同效：笔记本 / 声音 / 氛围乐 */
 document.getElementById('auxNote').addEventListener('click', function(){ document.getElementById('noteBtn').click(); });
+document.getElementById('auxBag').addEventListener('click', function(){ openNotebook('items'); });
+document.getElementById('auxQuest').addEventListener('click', function(){ openNotebook('quest'); });
 document.getElementById('auxSound').addEventListener('click', function(){ document.getElementById('soundBtn').click(); });
 document.getElementById('auxMusic').addEventListener('click', function(){ document.getElementById('musicBtn').click(); });
 canvas.addEventListener('touchstart', function(e){ e.preventDefault(); if (dlg) advanceDialog(); }, { passive:false });
@@ -11868,17 +13934,16 @@ document.getElementById('againBtn').addEventListener('click', function(){ locati
 
 /* ---------- update ---------- */
 var lastT = 0, waterFrame = 0, elapsed = 0, lastClock = '';
-/* 烦恼分阶：执念愈厚，身形愈大，散去后留下的也愈多。主序 贪＜嗔＜痴＜慢 */
-/* 烦恼位阶：贪＜嗔＜痴＜疑＜妄＜慢（不变）。伤害口径（2026-12-31 调整）：
-   整体伤害上调——贪维持 1 不变；痴、慢显著提高至 3；嗔血量显著提高（2→4）且伤害升至 2；
-   疑、妄随整体升至 2。夜鬼、狱卒伤害 2，野兽按体型 1–3（豺1、狼2、豹2、虎3）。 */
+/* 烦恼位阶：贪＜嗔＜痴＜疑＜妄＜慢（不变）。血量口径（本轮改定）：
+   贪 10、嗔 15、痴 15（且改远程：远远发痴光弹，须走位躲开）、慢 20；疑 4、妄 5 不动。
+   伤害维持旧口径：贪 1；嗔 2；痴、慢 3；疑、妄 2。夜鬼、狱卒伤害 2，野兽按体型 1 至 3。 */
 var AFFL_TYPES = [
-  { name:'贪', spr:SPR_AFFL.tan,  hp:1, dmg:1, size:0.95, tier:0, spark:'#b7d977' },
-  { name:'嗔', spr:SPR_AFFL.chen, hp:4, dmg:2, size:1.05, tier:1, spark:'#ff9a86' },
-  { name:'痴', spr:SPR_AFFL.chi,  hp:3, dmg:3, size:1.15, tier:2, spark:'#b9a5e8' },
+  { name:'贪', spr:SPR_AFFL.tan,  hp:10, dmg:1, size:0.95, tier:0, spark:'#b7d977' },
+  { name:'嗔', spr:SPR_AFFL.chen, hp:15, dmg:2, size:1.05, tier:1, spark:'#ff9a86' },
+  { name:'痴', spr:SPR_AFFL.chi,  hp:15, dmg:3, size:1.15, tier:2, spark:'#b9a5e8', ranged:true },
   { name:'疑', spr:SPR_AFFL.yi,   hp:4, dmg:2, size:1.22, tier:2, spark:'#cfe0f2' },
   { name:'妄', spr:SPR_AFFL.wang, hp:5, dmg:2, size:1.32, tier:3, spark:'#f0a6d8' },
-  { name:'慢', spr:SPR_AFFL.man,  hp:6, dmg:3, size:1.42, tier:3, spark:'#ffd75e' }
+  { name:'慢', spr:SPR_AFFL.man,  hp:20, dmg:3, size:1.42, tier:3, spark:'#ffd75e' }
 ];
 function hurtPlayer(fx, fy, dmg){
   if (player.invuln > 0 || !gameStarted || gameEnded) return;
@@ -11899,12 +13964,16 @@ function hurtPlayer(fx, fy, dmg){
   addFloater(player.x + 8, player.y - 8, '-' + dmg, '#ff7a66');
   var pcx = player.x + 8, pcy = player.y + 8;
   var ox = player.x, oy = player.y;
-  player.x += (pcx < fx ? -16 : 16); player.y += (pcy < fy ? -12 : 12);
-  if (!canStand(player.x, player.y)){ player.x = ox; player.y = oy; }
+  if (!player.climb){
+    player.x += (pcx < fx ? -16 : 16); player.y += (pcy < fy ? -12 : 12);
+    if (!canStand(player.x, player.y)){ player.x = ox; player.y = oy; }
+  }
   if (player.hp <= 0){
     sfx.faint();
     toast('体力耗尽……回到福城休整，重新出发', 3200);
     caveFoes = [];
+    player.climb = null;
+    shots.length = 0;
     world = 'fucheng';
     player.x = 10 * TILE; player.y = 8 * TILE;
     player.hp = player.maxHp; renderHearts();
@@ -11940,6 +14009,15 @@ function update(dt){
       } else healPool = 0;
     }
   }
+  /* 新系统流转：Boss、光弹、食材再生、苹果再结、明目计时 */
+  updateBosses(dt);
+  updateShots(dt);
+  if (brightT > 0) brightT -= dt;
+  FOOD_SPOTS.forEach(function(s){ if (!s.ready){ s.timer -= dt; if (s.timer <= 0) s.ready = true; } });
+  APPLE_TREES.forEach(function(tr){
+    if (tr.shake > 0) tr.shake -= dt;
+    if (tr.apples < tr.max){ tr.regen += dt; if (tr.regen > 120000){ tr.regen = 0; tr.apples++; } }
+  });
   /* 光点、莲花、飘字、闪白的流转 */
   for (var si = sparks.length - 1; si >= 0; si--){
     var sk = sparks[si]; sk.t += dt; sk.x += sk.vx * dt; sk.y += sk.vy * dt;
@@ -11950,7 +14028,7 @@ function update(dt){
     var fl = floaters[fi]; fl.t += dt; fl.y -= dt * 0.022;
     if (fl.t > fl.life) floaters.splice(fi, 1);
   }
-  [wisps, ghosts, afflictions, jailers, guards, caveFoes].forEach(function(arr){
+  [wisps, ghosts, afflictions, jailers, guards, caveFoes, bosses].forEach(function(arr){
     arr.forEach(function(e){ if (e.flash > 0) e.flash -= dt; });
   });
   if (deerHitCd > 0) deerHitCd -= dt;
@@ -12034,22 +14112,27 @@ function update(dt){
 
   /* 乘船入海：船行海上时不由步行操控，径直驶向龙宫水晶门 */
   if (sail && gameStarted && !gameEnded && !dlg){
-    var stx = 178 * TILE, sty = 56 * TILE;
+    var stx = (sail.tx !== undefined ? sail.tx : 140) * TILE, sty = (sail.ty !== undefined ? sail.ty : 161) * TILE;
     var sdx = stx - player.x, sdy = sty - player.y;
     var sd = Math.sqrt(sdx * sdx + sdy * sdy);
     var ssp = 0.055 * dt;
     if (sd <= ssp){
-      player.x = stx; player.y = sty; sail = null; boatAt = 'gate'; player.dir = 'up';
+      var sLand = sail.land, sMsg = sail.msg;
+      player.x = stx; player.y = sty; sail = null; boatAt = sLand ? null : 'gate'; player.dir = 'up';
       sfx.bell();
-      toast('龙宫水晶门到了，按 E 入宫', 3200);
+      toast(sLand ? (sMsg || '靠岸了') : '龙宫水晶门到了，门前栈道可站立，按 E 入宫', 3200);
     } else {
       player.x += sdx / sd * ssp; player.y += sdy / sd * ssp;
-      player.moving = true; player.frame = Math.floor(elapsed / 170) % 2;
+      player.moving = true; player.frame = Math.floor(elapsed / 170) % (SPR[player.dir] ? SPR[player.dir].length : 2);
     }
   }
-  var uiOpen = noteVeil.classList.contains('open') || document.getElementById('endVeil').classList.contains('open') || spellPanel.classList.contains('open');
+  var uiOpen = noteVeil.classList.contains('open') || document.getElementById('endVeil').classList.contains('open') || spellPanel.classList.contains('open') || cookPanel.classList.contains('open');
   player.moving = false;
-  if (gameStarted && !gameEnded && !dlg && !uiOpen && !lampAnim && !sail){
+  if (player.climb && gameStarted && !gameEnded && !dlg && !uiOpen){
+    /* 树冠上不走动：按下键（或按 E）下树 */
+    if (keys.down){ descendTree(); for (var ckk in keys) keys[ckk] = false; }
+  }
+  if (gameStarted && !gameEnded && !dlg && !uiOpen && !lampAnim && !sail && !player.climb){
     var sp = 0.105 * dt;
     var dx = 0, dy = 0;
     if (keys.left){ dx -= sp; player.dir = 'left'; }
@@ -12061,7 +14144,7 @@ function update(dt){
       player.moving = true;
       if (dx && canStand(player.x + dx, player.y)) player.x += dx;
       if (dy && canStand(player.x, player.y + dy)) player.y += dy;
-      player.frame = Math.floor(elapsed / 170) % 2;
+      player.frame = Math.floor(elapsed / 170) % (SPR[player.dir] ? SPR[player.dir].length : 2);
     }
     /* 进出门一律按键触发（E）：走到门口出提示，按下才进／出，不自动踏入 */
     /* pickups（户外与小镇） */
@@ -12141,6 +14224,9 @@ function update(dt){
             if (!qtg || qtg.state !== 'active' || inv.goodstag) return;
             p.taken = true; inv.goodstag = true; sfx.get();
             toast('找到货郎的货签了！给他送回去', 3000);
+          } else if (p.kind === 'appleDrop'){
+            p.taken = true; inv.food.apple++; sfx.get();
+            toast('拾得苹果（背包里吃掉回半颗心，也可留着入菜）');
           } else if (p.kind === 'heart'){
             if (player.hp >= player.maxHp) return;
             p.taken = true; player.hp++; sfx.get(); renderHearts();
@@ -12173,6 +14259,15 @@ function update(dt){
           else toast('采得' + HERB_TYPES[p.type].name + '（H 键或笔记本物品页服食）');
         }
       });
+      /* 食材采集点（野外与两镇皆可采，走到跟前自动采下） */
+      FOOD_SPOTS.forEach(function(s){
+        if (s.world !== world || !s.ready) return;
+        if (Math.abs(s.tx * TILE + 2 - player.x) < 13 && Math.abs(s.ty * TILE + 3 - player.y) < 13){
+          s.ready = false; s.timer = 60000;
+          inv.food[s.food]++; sfx.get();
+          toast('采得' + ING[s.food].name + '（' + ING[s.food].from + '；灶台、火塘处可做饭）', 2400);
+        }
+      });
     } else {
       /* 室内物品 */
       var int = interiorOf(world);
@@ -12182,7 +14277,7 @@ function update(dt){
           it.taken = true; sfx.get();
           if (it.kind === 'page'){ gainItem('page', 1); vtPagesHook(); toast('拾得经页（' + pageBank + ' / 5）'); }
           else if (it.kind === 'beadItem'){ inv.bead++; toast('拾得念珠'); }
-          else if (it.kind === 'candleItem'){ inv.sharkCandle = true; toast('取得鲛人烛——佩在身上，夜里光晕更广', 3200); diary('在龙女居所得鲛人烛一支：鲛人所泣成烛，燃之不灭，佩在身上，夜行时光晕更广。'); }
+          else if (it.kind === 'candleItem'){ inv.sharkCandle = true; toast('取得鲛人烛，佩在身上，夜里光晕更广', 3200); diary('在龙女居所得鲛人烛一支：鲛人所泣成烛，燃之不灭，佩在身上，夜行时光晕更广。'); }
           else if (it.kind === 'herbItem'){ inv.herbs[it.herb || 'gancao']++; toast('取得' + HERB_TYPES[it.herb || 'gancao'].name); }
         }
       });
@@ -12367,6 +14462,7 @@ function update(dt){
             var tl = Math.sqrt(tvx * tvx + tvy * tvy) || 1, tsp = 0.018 + Math.random() * 0.012;
             afflictions.push({ x:as2.x, y:as2.y, vx: tvx / tl * tsp, vy: tvy / tl * tsp,
               hp:tp.hp, maxHp:tp.hp, dmg:tp.dmg, size:tp.size, dropTier:tp.tier, spark:tp.spark,
+              ranged: !!tp.ranged, shotT: 1800 + Math.random() * 1200,
               alive:true, type:'affl', name:tp.name, spr:tp.spr, t: Math.random()*6, life: 26000 });
           }
         }
@@ -12391,6 +14487,16 @@ function update(dt){
       a.x += (a.vx + dx3 / d3 * 0.006) * dt + Math.sin(a.t * 2.4) * 0.35;
       a.y += (a.vy + dy3 / d3 * 0.006) * dt + Math.cos(a.t * 2.0) * 0.35;
       if (inSafeZonePx(a.x + 8, a.y + 6)){ a.x = apx; a.y = apy; a.vx = -a.vx; a.vy = -a.vy; return; }  /* 城镇边界：折返 */
+      if (a.ranged){
+        /* 痴：远远盘旋，不近身，只放痴光弹。弹速不快，侧身便能躲开 */
+        if (d3 < 74){ a.x -= dx3 / d3 * 0.020 * dt; a.y -= dy3 / d3 * 0.020 * dt; }
+        a.shotT -= dt;
+        if (a.shotT <= 0 && d3 < 200 && d3 > 34 && !playerInSafe()){
+          a.shotT = 2500 + Math.random() * 900;
+          shots.push({ x: a.x + 8, y: a.y + 6, vx: dx3 / d3 * 0.055, vy: dy3 / d3 * 0.055, t: 0, life: 3400, dmg: 2, color: '#b9a5e8', r: 4 });
+          spawnSparks(a.x + 8, a.y + 4, '#b9a5e8');
+        }
+      }
       var cr = 9 + (a.size || 1) * 4;
       if (Math.abs(a.x + 8 - pcx3) < cr && Math.abs(a.y + 6 - pcy3) < cr){ a.alive = false; hurtPlayer(a.x + 8, a.y + 6, a.dmg || 1); return; }
       if (aOnDeer && deerHitCd <= 0){
@@ -12797,26 +14903,41 @@ function drawPlayer(now){
   var spr = SPR[player.dir][player.moving ? player.frame : 0];
   /* 受击后先闪红（不闪烁吞掉），其后无敌期内闪烁 */
   if (player.flashRed <= 0 && player.invuln > 0 && Math.floor(now / 90) % 2 === 0) return;
-  var CS = charScale(), dw = 16 * CS, dh = dw * spr.height / spr.width;
+  var CS = charScale(), dw = (spr._dispW || 16) * CS, dh = dw * spr.height / spr.width;
   var pdx = player.x - camX + 8 - dw / 2, pdy = player.y - camY + 16 - dh;
+  if (player.climb) pdy -= 15;   /* 爬上树冠时，身子没进树冠里 */
   ctx.fillStyle = 'rgba(0,0,0,.22)';
   ctx.beginPath(); ctx.ellipse(player.x - camX + 8, player.y - camY + 15, 6 * CS * 0.72, 2.4, 0, 0, Math.PI * 2); ctx.fill();
   drawChar(spr, player.flashRed > 0 ? redVersion(spr) : spr, pdx, pdy, dw, dh);
   if (player.swing > 0){
+    /* 挥杖三段：起手（回拉蓄势）→ 挥落（大弧过顶）→ 收势（余韵回收），四向同理；
+       残影两重，弧光宽度与亮度随手杖档位递增，伤害与驱散机制不变 */
     ctx.save();
-    ctx.strokeStyle = '#8a6f4d'; ctx.lineWidth = 2;
-    var cxp = player.x - camX + 8, cyp = player.y - camY + 6;
-    var ang = { right: -0.5, left: Math.PI + 0.5, up: -Math.PI / 2 - 0.5, down: Math.PI / 2 + 0.5 }[player.dir];
-    var sweep = (9 - player.swing) / 9 * 1.5;
-    ctx.strokeStyle = 'rgba(253,246,227,' + (0.16 + player.swing / 9 * 0.3).toFixed(3) + ')';
-    ctx.lineWidth = 6;
-    ctx.beginPath();
-    ctx.arc(cxp, cyp, 15 * CS * 0.72, ang - 0.7 + sweep * 0.4, ang + 0.3 + sweep * 0.4);
-    ctx.stroke();
-    ctx.strokeStyle = '#8a6f4d'; ctx.lineWidth = 2.5;
-    ctx.beginPath();
-    ctx.arc(cxp, cyp, 16 * CS * 0.72, ang - 0.7 + sweep * 0.4, ang + 0.3 + sweep * 0.4);
-    ctx.stroke();
+    var cxp = player.x - camX + 8, cyp = player.y - camY + 7;
+    var baseA = { right: 0, left: Math.PI, up: -Math.PI / 2, down: Math.PI / 2 }[player.dir];
+    var ph = (9 - player.swing) / 9;                       /* 0 起手 → 1 收势 */
+    var off;
+    if (ph < 0.25) off = -1.15 + (ph / 0.25) * 0.35;       /* 起手：杖先向后上方扬起 */
+    else if (ph < 0.7) off = -0.8 + ((ph - 0.25) / 0.45) * 1.95;   /* 挥落：一气扫过 */
+    else off = 1.15 - ((ph - 0.7) / 0.3) * 0.45;           /* 收势：弧势缓收 */
+    var tier = staffIdx, R = (15 + tier * 1.6) * CS * 0.72;
+    for (var gi = 2; gi >= 0; gi--){
+      var goff = off - gi * 0.16 * (ph >= 0.25 && ph < 0.85 ? 1 : 0.3);
+      var ga = baseA + goff;
+      ctx.strokeStyle = gi === 0 ? STAFFS[tier].color : 'rgba(253,246,227,' + (0.30 - gi * 0.11 + tier * 0.05).toFixed(3) + ')';
+      ctx.lineWidth = gi === 0 ? 2.6 : 5 + tier * 1.6 - gi * 1.6;
+      ctx.beginPath();
+      ctx.arc(cxp, cyp, R - gi * 1.5, ga - 0.55, ga + 0.55);
+      ctx.stroke();
+    }
+    /* 杖身本体：自手中沿当前角度划出，杖头带档位色 */
+    var sa = baseA + off;
+    var hx = cxp + Math.cos(sa) * 4, hy = cyp + Math.sin(sa) * 4;
+    var txp = cxp + Math.cos(sa) * R, typ = cyp + Math.sin(sa) * R;
+    ctx.strokeStyle = '#6b4a2f'; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(txp, typ); ctx.stroke();
+    ctx.fillStyle = STAFFS[tier].color;
+    ctx.beginPath(); ctx.arc(txp, typ, 2.2 + tier * 0.5, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
   if (chantFx > 0){
@@ -13058,7 +15179,7 @@ function drawHpBar(e, sx, sy){
   if (e.barShown === undefined) e.barShown = 1;
   if (e.barShown > tgt) e.barShown = Math.max(tgt, e.barShown - 0.05);
   else e.barShown = tgt;
-  var wdt = 14 + e.maxHp * 6;   /* 贪 20px … 慢 50px，放大后在手机上也一眼见厚薄 */
+  var wdt = Math.min(66, 14 + e.maxHp * 6);   /* 执念愈厚条愈长；慢 20 点封顶 66px，免得长条压满屏 */
   var bx = Math.round(sx + 8 - wdt / 2), by = Math.round(sy);
   ctx.fillStyle = 'rgba(24,18,36,.85)';
   ctx.fillRect(bx - 1, by - 1, wdt + 2, 7);
@@ -13189,7 +15310,7 @@ function applyNight(intensity){
     g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   }
   var px = player.x - camX + 8, py = player.y - camY + 8;
-  var halo = 56 + (inv.pearl ? 78 : 0) + (inv.sharkCandle ? 34 : 0);
+  var halo = 56 + (inv.pearl ? 78 : 0) + (inv.sharkCandle ? 34 : 0) + (brightT > 0 ? 95 : 0);   /* 明目羹在效时，光晕大开 */
   punch(px, py, halo, 0.97);
   LAMPS.forEach(function(l){
     if (l.world !== world) return;
@@ -13236,7 +15357,7 @@ var SPR_BANDIT = npcSprite('villager', '#6e3b2a', '#3a1f14');
 
 /* ================================================================
    野兽（豺狼虎豹）：只在夜间山林野外出没，体型序：虎＞豹＞狼＞豺。
-   与全游戏不杀生原则一致：杖击、咒语只能驱退——血量见底前必先逃走，
+   与全游戏不杀生原则一致：杖击、咒语只能驱退，血量见底前必先逃走，
    无尸体、无击杀，逃时至多掉落寻常物。天明即自行退去。
    ================================================================ */
 var BEAST_TYPES = {
@@ -13299,7 +15420,7 @@ function drawBeast(e, now){
 /* ================================================================
    山贼支线：市集阿福处接取，北山道了结。贼众以击退驱散（打掉胆气便逃），
    贼首在高潮处逼出全游戏唯一的杀生抉择（《瑜伽师地论·菩萨地》特例）：
-   甲·出手杀贼首——画面只呈现一滴血；乙·不杀——善财以身挡刀，血减其半。
+   甲·出手杀贼首，画面只呈现一滴血；乙·不杀，善财以身挡刀，血减其半。
    两路皆可通关，对白、日记、存档各按所选之路记录。
    ================================================================ */
 var bandits = [], banditsSpawned = false;
@@ -13323,7 +15444,7 @@ function startBanditFlee(e){
   sfx.hit();
   if (townQ.banditFled >= 3 && banditStage() === 1){
     townQ.banditStage = 2;
-    toast('贼众都散了——只剩贼首与被掳的商旅，去他跟前说话', 3400);
+    toast('贼众都散了，只剩贼首与被掳的商旅，去他跟前说话', 3400);
     renderObjective();
   } else {
     toast('打掉一名山贼的兵器，他抱头逃了（' + townQ.banditFled + ' / 3）', 2200);
@@ -13361,7 +15482,7 @@ function showChoiceVeil(options){
     var card = document.createElement('div');
     card.id = 'choiceCard';
     card.style.cssText = 'max-width:min(92vw,430px);background:#f7efdb;border:2px solid #8a6f4d;border-radius:10px;padding:18px 18px 12px;box-shadow:0 10px 34px rgba(0,0,0,.45);';
-    card.innerHTML = '<div style="font-size:18px;line-height:1.65;color:#3a2c18;margin-bottom:10px;">刀已经举起来了。商旅们闭着眼，贼首的手在抖——他这一刀落下，就是几条人命；你这一杖落下，就是一条人命。<br>善财，这一杖，你打是不打？</div>';
+    card.innerHTML = '<div style="font-size:18px;line-height:1.65;color:#3a2c18;margin-bottom:10px;">刀已经举起来了。商旅们闭着眼，贼首的手在抖，他这一刀落下，就是几条人命；你这一杖落下，就是一条人命。<br>善财，这一杖，你打是不打？</div>';
     veil.appendChild(card);
     document.body.appendChild(veil);
   }
@@ -13389,12 +15510,12 @@ function banditClimax(){
     L('旁白','（你打散了三名贼众。贼首急了，一把揪过老商旅，刀架在他脖子上，冲你吼。）'),
     L('山贼头目','站住！再上前一步，我先宰了这个老的，再一个一个宰！我手上沾过血，不差这几条！'),
     L('老商旅','（老商旅闭着眼，声音却稳）小师父……别管我们。你走，你还小……'),
-    L('旁白','（劝，他不听；打，他手里有人。刀锋已经压出一道白印。就在这一瞬，你想起《瑜伽师地论·菩萨地》里的话——）'),
+    L('旁白','（劝，他不听；打，他手里有人。刀锋已经压出一道白印。就在这一瞬，你想起《瑜伽师地论·菩萨地》里的话，）'),
     L('旁白','（论中说：菩萨见恶贼欲杀多生、欲作无间重业，以慈悲心杀之，于菩萨戒无犯，反生多福。要害只在两条：发心是慈悲，不是嗔恨；且自愿代受其报，不推与旁人。）')
   ], function(){
     showChoiceVeil([
-      { label:'甲 · 出手——杀贼首，救众人（我担此报）', fn: banditChooseKill },
-      { label:'乙 · 不杀——以身挡下这一刀，另寻生路', fn: banditChooseShield }
+      { label:'甲 · 出手，杀贼首，救众人（我担此报）', fn: banditChooseKill },
+      { label:'乙 · 不杀，以身挡下这一刀，另寻生路', fn: banditChooseShield }
     ]);
   });
 }
@@ -13408,10 +15529,10 @@ function banditChooseKill(){
     L('旁白','（你闭上眼，念了一声佛号，杖落下去了。）'),
     L('旁白','（没有喊声。只有一滴血，从刀锋上坠下来，落在山道上，洇进土里。贼首缓缓倒下时，眼睛睁着，像是不明白。）'),
     L('老商旅','（老商旅跪坐在地，半天说不出话）……他那一刀，本来是要杀我们五个的。孩子，你这一杖，救了五条命，也断了一条命。这笔账，菩萨会算，我们也会记。'),
-    L('旁白','（《瑜伽师地论·菩萨地》载此一例：大悲船师杀香贼一人，救五百商人。此杀不在嗔恨，不在图功，只在慈悲与担当——杀他，是救他免造无间重业，也是救众人性命；其报，行者自愿领受。）'),
+    L('旁白','（《瑜伽师地论·菩萨地》载此一例：大悲船师杀香贼一人，救五百商人。此杀不在嗔恨，不在图功，只在慈悲与担当，杀他，是救他免造无间重业，也是救众人性命；其报，行者自愿领受。）'),
     L('旁白','（商旅们解了绳索，相互搀扶着站起来。山风穿过林子，谁也没有说话。你握杖的手，一直在抖。）')
   ], function(){
-    diary('南山石窟抉择：贼首欲杀五名商旅，劝阻、击退皆不及。我选了出手——杀贼首，救众人。画面里只落下一滴血。《瑜伽师地论·菩萨地》载：菩萨见恶贼欲杀多生、欲作无间重业，以慈悲心杀之，于菩萨戒无犯、反生多福；大悲船师杀香贼、救五百商人，正是此例。要害在发心慈悲、且自愿代受其报。此为本作不杀生原则的唯一经论特例。回市集告诉阿福。');
+    diary('南山石窟抉择：贼首欲杀五名商旅，劝阻、击退皆不及。我选了出手，杀贼首，救众人。画面里只落下一滴血。《瑜伽师地论·菩萨地》载：菩萨见恶贼欲杀多生、欲作无间重业，以慈悲心杀之，于菩萨戒无犯、反生多福；大悲船师杀香贼、救五百商人，正是此例。要害在发心慈悲、且自愿代受其报。此为本作不杀生原则的唯一经论特例。回市集告诉阿福。');
     toast('商旅得救了。回市集告诉阿福', 3200);
     renderObjective();
   });
@@ -13425,14 +15546,14 @@ function banditChooseShield(){
   sfx.hurt();
   openDialog([
     L('旁白','（你扑了上去，用自己的身子，挡在刀和老商旅之间。）'),
-    L('旁白','（刀锋划开衣衫，血一下子涌出来，半边身子都红了。你咬着牙，没有退，也没有还手——你的杖，始终没有举起来。）'),
+    L('旁白','（刀锋划开衣衫，血一下子涌出来，半边身子都红了。你咬着牙，没有退，也没有还手，你的杖，始终没有举起来。）'),
     L('山贼头目','（贼首愣住了，刀停在半空）你……你疯了？我这一刀，是要杀他的！你替他挨？你图什么？！'),
-    L('善财','（喘着气）我图……你们都活着。他活着，你也活着。你放下刀，还来得及——你这一刀没杀成人，你的手，还干净。'),
+    L('善财','（喘着气）我图……你们都活着。他活着，你也活着。你放下刀，还来得及，你这一刀没杀成人，你的手，还干净。'),
     L('山贼头目','（他盯着你流血的肩，盯了很久，手一松，刀掉在地上。他退后两步，转身往林子里走，走了几步，又站住）……我要是早遇上你这样的人……罢了。山高水长，别再让我看见你。'),
     L('老商旅','（老商旅撕下衣襟替你裹伤，声音发颤）孩子，你这是拿自己的命，换我们五条命，还换了他一条活路。这份情，我们记一辈子。'),
-    L('旁白','（《瑜伽师地论·菩萨地》许菩萨以慈悲杀贼救人，你却选了另一条：舍身挡刀，以自己的血，换所有人的生。论中之义，不在杀与不杀，在慈悲与担当——这一条，你用半身的血，写完了。）')
+    L('旁白','（《瑜伽师地论·菩萨地》许菩萨以慈悲杀贼救人，你却选了另一条：舍身挡刀，以自己的血，换所有人的生。论中之义，不在杀与不杀，在慈悲与担当，这一条，你用半身的血，写完了。）')
   ], function(){
-    diary('南山石窟抉择：贼首欲杀五名商旅。我选了不杀——以身挡刀，血减其半，贼首怔住弃刀而去，商旅尽数得救。《瑜伽师地论·菩萨地》虽有慈悲杀贼之例，我走的是舍身一路：不取一命，以自己的血换所有人的生。回市集告诉阿福。');
+    diary('南山石窟抉择：贼首欲杀五名商旅。我选了不杀，以身挡刀，血减其半，贼首怔住弃刀而去，商旅尽数得救。《瑜伽师地论·菩萨地》虽有慈悲杀贼之例，我走的是舍身一路：不取一命，以自己的血换所有人的生。回市集告诉阿福。');
     toast('商旅得救了。回市集告诉阿福', 3200);
     renderObjective();
   });
@@ -13624,15 +15745,17 @@ function render(now){
     var drawablesI = [];
     allNPCs().forEach(function(n){ drawablesI.push({ y: n.y * TILE, n: n }); });
     if (curB && curB.cave) caveFoes.forEach(function(e){ if (e.alive) drawablesI.push({ y: e.y, f: e }); });
+    bosses.forEach(function(b){ if (b.alive && b.bossWorld === world) drawablesI.push({ y: b.y, bo: b }); });
     drawablesI.push({ y: player.y, p: true });
     drawablesI.sort(function(a, b){ return a.y - b.y; });
-    drawablesI.forEach(function(d){ if (d.n) drawNPC(d.n, now); else if (d.f) drawCaveFoe(d.f, now); else drawPlayer(now); });
+    drawablesI.forEach(function(d){ if (d.n) drawNPC(d.n, now); else if (d.f) drawCaveFoe(d.f, now); else if (d.bo) drawBoss(d.bo, now); else drawPlayer(now); });
     drawSparksLotuses();
     drawAmb(false);
     applyNight(0.3);
     if (world === 'fosi') applyLampLight(now);
     if (curB && curB.cave) applyCaveGloom(now);
     drawFloaters();
+    drawBossUI();
     drawInteractHint();
     drawRedFlash();
     ctx.restore();
@@ -13660,7 +15783,7 @@ function render(now){
   if (world === 'out') TOWERS.forEach(function(t){ drawTower(ctx, t, camX, camY, now); });
   curLandmarks().forEach(function(lm){ drawLandmark(ctx, lm, camX, camY, now); });
   drawLampSprites(now);
-  if (world === 'out' && !sail && boatAt !== 'gate') drawBoatAt(ctx, 175 * TILE - camX, 54 * TILE - camY);
+  if (world === 'out' && !sail && boatAt !== 'gate') drawBoatAt(ctx, 128 * TILE - camX, 150 * TILE - camY);
   /* 流云之影：缓缓掠过大地的一层薄暗 */
   if (nightFactor() < 0.6){
     ctx.fillStyle = 'rgba(28,42,24,' + (0.10 * (1 - nightFactor())).toFixed(3) + ')';
@@ -13672,11 +15795,58 @@ function render(now){
   }
   /* 草药丛 */
   if (world === 'out') patches.forEach(function(p){
-    if (!p.ready) return;
+    if (!p.ready){
+      /* 采后不留空地：留半截新芽在原处，按余时慢慢长回，同一地点草木不凭空消失 */
+      ctx.save(); ctx.globalAlpha = 0.5;
+      ctx.drawImage(SPR_PATCH[p.type], 0, 9, 16, 7, p.x - camX, p.y - camY + 9, 16, 7);
+      ctx.restore();
+      return;
+    }
     var bob = Math.sin(now / 320 + p.bob) * 1;
     var qg = questById('gather');
     if (p.type === 'lingzhi' && qg && qg.state === 'active') drawQuestGlow(p.x - camX, p.y - camY + bob, now, false);
     ctx.drawImage(SPR_PATCH[p.type], p.x - camX, p.y - camY + bob);
+  });
+  /* 食材采集点 */
+  FOOD_SPOTS.forEach(function(s){
+    if (s.world !== world) return;
+    var fx = s.tx * TILE - camX, fy = s.ty * TILE - camY;
+    if (!s.ready){
+      if (fx < -24 || fy < -24 || fx > VIEW_W + 8 || fy > VIEW_H + 8) return;
+      ctx.save(); ctx.globalAlpha = 0.5;
+      ctx.drawImage(SPR_FOOD[s.food], 0, 7, 12, 5, fx + 2, fy + 10, 12, 5);
+      ctx.restore();
+      return;
+    }
+    if (fx < -24 || fy < -24 || fx > VIEW_W + 8 || fy > VIEW_H + 8) return;
+    ctx.drawImage(SPR_FOOD[s.food], fx + 2, fy + 3 + Math.sin(now / 320 + s.bob) * 1);
+  });
+  /* 苹果树果子（红点缀在树冠上，敲打时晃动） */
+  APPLE_TREES.forEach(function(tr){
+    if (tr.world !== world || tr.apples <= 0) return;
+    var ax = tr.tx * TILE - camX, ay = tr.ty * TILE - camY;
+    if (ax < -24 || ay < -24 || ax > VIEW_W + 8 || ay > VIEW_H + 8) return;
+    var shx = tr.shake > 0 ? Math.sin(now / 30) * 2 : 0;
+    ctx.fillStyle = '#c23b2a';
+    var offs = [[3,3],[9,2],[6,6],[11,7],[2,8]];
+    for (var ai = 0; ai < tr.apples && ai < offs.length; ai++){
+      ctx.fillRect(ax + offs[ai][0] + shx, ay + offs[ai][1], 3, 3);
+    }
+  });
+  /* 营地火塘 */
+  FIREPITS.forEach(function(f){
+    if (f.world !== world) return;
+    var px = f.tx * TILE - camX, py = f.ty * TILE - camY;
+    if (px < -24 || py < -24 || px > VIEW_W + 8 || py > VIEW_H + 8) return;
+    ctx.fillStyle = '#6d5a43';
+    ctx.fillRect(px + 2, py + 11, 12, 3);
+    ctx.fillStyle = '#4a3a28';
+    ctx.fillRect(px + 4, py + 13, 8, 2);
+    var fl = Math.sin(now / 90 + f.tx) * 1.5;
+    ctx.fillStyle = '#e8762c';
+    ctx.beginPath(); ctx.ellipse(px + 8, py + 9 + fl * 0.3, 3.4, 4.6 + fl, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f7c948';
+    ctx.beginPath(); ctx.ellipse(px + 8, py + 10, 1.8, 2.6 + fl * 0.5, 0, 0, Math.PI * 2); ctx.fill();
   });
   /* pickups */
   pickups.forEach(function(p){
@@ -13699,7 +15869,8 @@ function render(now){
               p.kind === 'tflower' ? SPR_TFLOWER : p.kind === 'oil' ? SPR_GANLU : p.kind === 'feedwater' ? SPR_GANLU :
               p.kind === 'feedmeal' ? SPR_MEAL :
               p.kind === 'mflower' ? SPR_TFLOWER : p.kind === 'pwater' ? SPR_GANLU : p.kind === 'dung' ? SPR_DUNG :
-              p.kind === 'ponditem' ? (p.id === 'flower' ? SPR_TFLOWER : p.id === 'ganlu' ? SPR_GANLU : p.id === 'seed' ? SPR_SEED : SPR_HERB) : SPR_HEART;
+              p.kind === 'ponditem' ? (p.id === 'flower' ? SPR_TFLOWER : p.id === 'ganlu' ? SPR_GANLU : p.id === 'seed' ? SPR_SEED : SPR_HERB) :
+              p.kind === 'appleDrop' ? SPR_FOOD.apple : SPR_HEART;
     var qa = questPickupActive(p);
     var psx = p.x - camX, psy = p.y - camY + bob2;
     if (qa) drawQuestGlow(psx, psy, now, p.kind === 'herb');
@@ -13754,6 +15925,7 @@ function render(now){
     beasts.forEach(function(b2){ if (b2.alive) drawables.push({ y: b2.y, bst: b2 }); });
     bandits.forEach(function(bd){ if (bd.alive) drawables.push({ y: bd.y, bnd: bd }); });
   }
+  bosses.forEach(function(b){ if (b.alive && b.bossWorld === world) drawables.push({ y: b.y, bo: b }); });
   drawables.push({ y: player.y, p: true });
   drawables.sort(function(a, b){ return a.y - b.y; });
   drawables.forEach(function(d){
@@ -13770,11 +15942,16 @@ function render(now){
       drawHpBar(w, w.x - camX, wdy - 9);
     } else if (d.g){
       var g2 = d.g, gbob = Math.sin(now / 200 + g2.t) * 2;
-      var CSG = charScale(), gdw = 16 * CSG, gdh = 8 * CSG;
+      var CSG = charScale();
+      var gfr = (typeof ghostFoeFrame === 'function') ? ghostFoeFrame(g2) : null;
+      var gdw, gdh;
+      if (gfr){ gdh = 21 * CSG; gdw = gdh * gfr.width / gfr.height; }
+      else { gdw = 16 * CSG; gdh = 8 * CSG; }
       var gdx = g2.x - camX + 8 - gdw / 2, gdy = g2.y - camY + gbob + 12 - gdh;
       ctx.save();
       if (g2.hp < g2.maxHp) ctx.globalAlpha = 0.45 + 0.55 * (g2.hp / g2.maxHp);
-      drawChar(SPR_GHOST, g2.flash > 0 ? whiteVersion(SPR_GHOST) : SPR_GHOST, gdx, gdy, gdw, gdh);
+      var gspr = gfr || SPR_GHOST;
+      drawChar(gspr, g2.flash > 0 ? whiteVersion(gspr) : gspr, gdx, gdy, gdw, gdh);
       ctx.restore();
       drawHpBar(g2, g2.x - camX, gdy - 9);
     } else if (d.j){
@@ -13807,6 +15984,8 @@ function render(now){
       drawChar(a.spr, a.flash > 0 ? whiteVersion(a.spr) : a.spr, abx, aby, dw, dh);
       ctx.restore();
       drawHpBar(a, a.x - camX, aby - 9);
+    } else if (d.bo){
+      drawBoss(d.bo, now);
     } else if (d.bst){
       drawBeast(d.bst, now);
     } else if (d.bnd){
@@ -13820,6 +15999,8 @@ function render(now){
       drawHpBar(bd2, bd2.x - camX, bddy - 9);
     } else drawPlayer(now);
   });
+  if (typeof drawAmbientAnimals === 'function') drawAmbientAnimals(now);
+  drawCanopies(camX, camY, x0, x1, y0, y1);
   drawSparksLotuses();
   drawBloodDrop(now);
   drawAmb(false);
@@ -13833,6 +16014,7 @@ function render(now){
   drawAmb(true);
   drawPondTransition();
   drawFloaters();
+  drawBossUI();
   /* edge arrow to target */
   var t = currentTarget();
   if (t && gameStarted && !gameEnded && !dlg){
@@ -13899,13 +16081,17 @@ function render(now){
 function drawInteractHint(){
   if (!gameStarted || dlg || uiOpenNow()) return;
   var label = null;
-  if (npcNear()) label = 'E 对话';
+  if (player.climb) label = 'J 敲苹果 · E 下树';
+  else if (npcNear()) label = 'E 对话';
   else if (doorNearBuilding()){ var db = doorNearBuilding(); label = db.town ? 'E 进城' : (db.townExit ? 'E 出城' : 'E 进门'); }
   else if (interiorDoorNear()) label = 'E 出门';
+  else if (appleTreeNear()) label = 'E 爬上苹果树';
+  else if (firepitNear()) label = 'E 生火做饭';
+  else if (viewspotNear()) label = 'E 观览';
   else if (altarNear() && player.hp < player.maxHp) label = 'E 休整回血';
   else {
     var fd2 = furnitureNear();
-    if (fd2) label = fd2.k === 'shrine' ? 'E 礼拜' : (fd2.k === 'buddha_big' || fd2.k === 'bodhi_side' || fd2.k === 'arhat') ? 'E 礼敬' : 'E 查看';
+    if (fd2) label = fd2.k === 'shrine' ? 'E 礼拜' : fd2.k === 'stove' ? 'E 生火做饭' : (fd2.k === 'buddha_big' || fd2.k === 'bodhi_side' || fd2.k === 'arhat') ? 'E 礼敬' : 'E 查看';
     else if (altarNear()) label = 'E 礼敬';
     else if (towerNear()) label = 'E 礼敬';
     else if (landmarkNear()){ var lm3 = landmarkNear(); label = lm3.kind === 'jingchuang' ? 'E 绕幢' : lm3.kind === 'ting' ? 'E 休整' : 'E 观览'; }
