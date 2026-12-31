@@ -6353,10 +6353,11 @@ var SIDE_QUESTS = [
     complete:[ L('贫女难陀','满了，满了！一盏灯的油，一文钱一文钱攒的，加上你寻来的，整整一盏。') ],
     reward:'经页 ×2' },
   { id:'deer', title:'白鹿王', giver:'白鹿王', state:'idle',
-    desc:'畜生道林间住着白鹿王，通体雪白。人间国王听信谗言，派卫队来捕它取皮角。协助鹿王赶跑六名卫队，只可驱赶，不可伤杀；卫队逃回后，鹿王自有话说。',
+    desc:'畜生道林间住着白鹿王，通体雪白。人间国王听信谗言，派卫队来捕它取皮角。协助鹿王赶跑六名卫队，只可驱赶，不可伤杀；卫队逃回后，鹿王自有话说。护卫时鹿王有五点体力（头顶有体力条）：卫队、夜里的野兽与烦恼夜鬼都会扑它，扑中一次少一点，满五次这一段判失败，可从本段开头重来，不丢已完成的参访与支线。',
     accept:[ L('白鹿王','（白鹿王自林间缓步而出，通体雪白，金角生光。它口吐人言，声如清泉。）'),
              L('白鹿王','童子，人间国王的卫队进了林子，要取我的皮与角。我不愿伤人，也不愿束手就缚。'),
-             L('白鹿王','你有杖有咒：替我把六名卫队赶出林子去，赶跑就好，莫伤他们性命。他们也是奉命的人，罪不在他们。') ],
+             L('白鹿王','你有杖有咒：替我把六名卫队赶出林子去，赶跑就好，莫伤他们性命。他们也是奉命的人，罪不在他们。'),
+             L('旁白','（护卫鹿王：它头顶有五格体力。卫队与夜里的野兽、烦恼夜鬼都会扑它，扑中一次少一格；满五次，这一段便要从头重来。守在它身边，先赶扑近的。）') ],
     remind:'卫队在林间（还差几名未赶跑，看看笔记本）。只可驱赶，不可伤杀。',
     complete:[ L('白鹿王','卫队退了，林子静了。多谢你，童子，下手有分寸，比有力气更难。'),
                L('白鹿王','我曾救过一个落水的人，他却向国王告发我的行踪。今日国王亲至林外，听我说了这段因缘，已下令封山禁猎，赎他的愧。'),
@@ -6452,7 +6453,7 @@ var SIDE_QUESTS = [
     complete:[],
     reward:'经页 ×3' },
   { id:'jiuse', title:'九色鹿', giver:'白鹿王', state:'idle',
-    desc:'鹿苑山中住着九色鹿王。先在山中与它相遇；再往南河救人；再入王宫听国王夫人说梦。猎队围山时以驱退护鹿（与「白鹿王」一线并行），最后随鹿王入宫，看它自至王前、长跪陈情。出《佛说九色鹿经》。此为本生故事，不入五十三参之数。',
+    desc:'鹿苑山中住着九色鹿王。先在山中与它相遇；再往南河救人；再入王宫听国王夫人说梦。猎队围山时以驱退护鹿（与「白鹿王」一线并行）：护卫阶段鹿王有五点体力，敌人与夜里的野兽、烦恼夜鬼扑中满五次，这一段判失败、可从本段开头重来。最后随鹿王入宫，看它自至王前、长跪陈情。出《佛说九色鹿经》。此为本生故事，不入五十三参之数。',
     accept:[], remind:'', complete:[],
     reward:'经页 ×3' },
   { id:'turtle', title:'海龟疗伤', giver:'受伤海龟', state:'idle',
@@ -8293,6 +8294,141 @@ var patches = [];
   })();
 })();
 
+/* ---------- 疏林收尾：上一轮加密过头，这一轮往回收 ----------
+   林子远看仍成片成林，但树冠密度降下来：疏冠、宽径、补空地与岔路，
+   人物／任务点／拾取物周围清场，最后逐点验可达性，不可达者连路接回主路。 */
+(function(){
+  var T = window.__mapTools;
+  var trng = mulberry32(20261231);
+  function isT(x, y){ return x >= 0 && y >= 0 && x < MAP_W && y < MAP_H && map[y][x] === 'T'; }
+  function grassFor(x, y){ return zoneAt(x, y) === 'deva' ? 'G' : (trng() < 0.3 ? ',' : '.'); }
+  function fell(x, y){ if (isT(x, y)) T.set(x, y, grassFor(x, y)); }
+  /* 1) 全图疏冠：3×3 内邻树越挤、砍得越狠；孤树与林缘大半保留，林形不散 */
+  for (var y = 1; y < MAP_H - 1; y++) for (var x = 1; x < MAP_W - 1; x++){
+    if (!isT(x, y)) continue;
+    var n = 0;
+    for (var j = -1; j <= 1; j++) for (var i = -1; i <= 1; i++) if ((i || j) && isT(x + i, y + j)) n++;
+    var keep = n <= 2 ? 0.95 : n === 3 ? 0.85 : n === 4 ? 0.72 : n === 5 ? 0.60 : 0.50;
+    if (trng() > keep) fell(x, y);
+  }
+  /* 2) 林径加宽：路边树木让开一格——被路夹住的（两侧都是路）必让，其余约四成让开，
+        免得路网密的林区被一并剃光；路从此不贴脸，人走在路上不钻树冠 */
+  function widenPaths(){
+    var pts = [];
+    for (var y2 = 1; y2 < MAP_H - 1; y2++) for (var x2 = 1; x2 < MAP_W - 1; x2++){
+      var ch = map[y2][x2];
+      if (ch === 'P' || ch === 'F' || ch === 'B') pts.push([x2, y2]);
+    }
+    pts.forEach(function(p){
+      for (var j = -1; j <= 1; j++) for (var i = -1; i <= 1; i++){
+        if (!i && !j) continue;
+        var x = p[0] + i, y = p[1] + j;
+        if (!isT(x, y)) continue;
+        var beyond = (map[y + j] && map[y + j][x + i]) || '';
+        var flanked = beyond === 'P' || beyond === 'F' || beyond === 'B';
+        if (flanked || trng() < 0.38) fell(x, y);
+      }
+    });
+  }
+  /* 注意：widenPaths 全程只在最后执行一次——每多执行一遍，路边树便再倒一批，路密的林区会被剃光 */
+  /* 3) 林间空地与岔路：几大林区各补空地，再添横竖岔径，免得一条道走到黑 */
+  T.ellipse(22, 70, 3, 2, '.');  T.ellipse(42, 88, 3, 2, '.');  T.ellipse(24, 92, 3, 2, '.');   /* 西南大林 */
+  T.ellipse(70, 10, 3, 2, '.');                                                                      /* 北林空地（吉祥林空地在旧段已有，不另覆路） */
+  T.ellipse(63, 66, 3, 2, '.');  T.ellipse(28, 108, 3, 2, '.'); T.ellipse(147, 76, 2, 1, '.');   /* 中南林／南山林带／东林 */
+  carvePath(8, 92, 48, 92);      /* 西南林南横径 */
+  carvePath(44, 66, 44, 94);     /* 西南林东竖径 */
+  carvePath(64, 9, 80, 18);      /* 北林斜岔 */
+  carvePath(106, 24, 128, 24);   /* 吉祥林中横径 */
+  carvePath(56, 66, 76, 66);     /* 中南林横径 */
+  carvePath(20, 108, 46, 108);   /* 南山林带横径（石窟门前） */
+  carvePath(144, 84, 152, 84);   /* 东林南横径 */
+  /* 4) 要点清场：人物、任务点、洞口、塔、拾取物与草药丛周围不得被树堵死 */
+  function clearPts(list, r){
+    (list || []).forEach(function(n){ if (n && n.x !== undefined && !n.town && !n.inside) clearing(n.x, n.y, r); });
+  }
+  clearPts(TEACHERS, 1); clearPts(STORY_NPCS, 1); clearPts(REALM_NPCS, 2); clearPts(AMBIENT, 1);
+  clearPts(VILLAGERS, 1); clearPts(VIGNETTES, 1); clearPts(POND_NPCS, 1);
+  TOWERS.forEach(function(t){ clearing(t.x, t.y + 1, 1); });
+  LANDMARKS.forEach(function(lm){ clearing(lm.x + 1, lm.y + 2, 1); });
+  BUILDINGS.forEach(function(b){ clearing(b.doorX, (b.doorY + 1 > MAP_H - 1 ? b.doorY : b.doorY + 1), 2); });
+  pickups.forEach(function(p){ if ((p.world || 'out') === 'out') clearing(Math.floor(p.x / TILE), Math.floor(p.y / TILE), 1); });
+  patches.forEach(function(p){ clearing(p.tx, p.ty, 1); });
+  clearing(32, 82, 2);           /* 白鹿王立足处 */
+  clearing(30, 105, 2);          /* 石窟洞口・山贼据点（BANDIT_SITE 坐标，此处脚本段尚在其定义之前，用字面量） */
+  clearing(68, 93, 1); clearing(128, 98, 1);   /* 游魂／亡者 */
+  /* 5) 可达性验收：自福城门前主路做漫行，凡林中要点走不到的，逐个连路接回，两轮兜底 */
+  function reachableSet(){
+    var seen = {}, q = [[17, 50]];
+    if (SOLID[map[50][17]]) return seen;
+    seen['17,50'] = 1;
+    while (q.length){
+      var c = q.pop(), cx = c[0], cy = c[1];
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx = cx + d[0], ny = cy + d[1], k = nx + ',' + ny;
+        if (nx < 1 || ny < 1 || nx >= MAP_W - 1 || ny >= MAP_H - 1 || seen[k]) return;
+        if (SOLID[map[ny][nx]]) return;
+        seen[k] = 1; q.push([nx, ny]);
+      });
+    }
+    return seen;
+  }
+  function poiTargets(){
+    var out = [];
+    function add(x, y){ if (x !== undefined && y !== undefined) out.push([x, y]); }
+    TEACHERS.forEach(function(t){ if (!t.town && !t.inside) add(t.x, t.y + 1); });
+    STORY_NPCS.forEach(function(n){ add(n.x, n.y); });
+    REALM_NPCS.forEach(function(n){ add(n.x, n.y); });
+    AMBIENT.forEach(function(n){ add(n.x, n.y); });
+    VILLAGERS.forEach(function(n){ if (!n.town && !n.inside) add(n.x, n.y); });
+    VIGNETTES.forEach(function(n){ if (n && n.x !== undefined && !n.town && !n.inside) add(n.x, n.y); });
+    POND_NPCS.forEach(function(n){ add(n.x, n.y); });
+    TOWERS.forEach(function(t){ add(t.x, t.y + 1); });
+    LANDMARKS.forEach(function(lm){ add(lm.x + 1, lm.y + 2); });
+    BUILDINGS.forEach(function(b){ add(b.doorX, b.doorY + 1 > MAP_H - 1 ? b.doorY : b.doorY + 1); });
+    pickups.forEach(function(p){ if ((p.world || 'out') === 'out') add(Math.floor(p.x / TILE), Math.floor(p.y / TILE)); });
+    patches.forEach(function(p){ add(p.tx, p.ty); });
+    add(32, 82); add(30, 105); add(68, 93); add(128, 98); add(58, 33);
+    return out;
+  }
+  for (var round = 0; round < 2; round++){
+    var seen = reachableSet(), targets = poiTargets(), carved = false;
+    targets.forEach(function(t){
+      if (!seen[t[0] + ',' + t[1]]){ carvePath(17, 50, t[0], t[1]); carved = true; }
+    });
+    if (!carved) break;
+  }
+  widenPaths();   /* 全部路径定稿后，统一宽径一次 */
+  /* 6) 林相保底：北林、吉祥林两处路网太密、被让路让得过空，往林心补植——
+        只落在离路、离水、离要点都至少一格的空地上，补得回林子，堵不回路 */
+  var prot = {};
+  poiTargets().forEach(function(t){
+    for (var pj = -1; pj <= 1; pj++) for (var pi = -1; pi <= 1; pi++) prot[(t[0] + pi) + ',' + (t[1] + pj)] = 1;
+  });
+  function topUp(x0, y0, w, h, target){
+    function countT(){
+      var n = 0;
+      for (var j = y0; j < y0 + h; j++) for (var i = x0; i < x0 + w; i++) if (map[j][i] === 'T') n++;
+      return n;
+    }
+    for (var pass = 0; pass < 3 && countT() < target; pass++){
+      for (var j = y0; j < y0 + h; j++) for (var i = x0; i < x0 + w; i++){
+        if (countT() >= target) return;
+        if (prot[i + ',' + j]) continue;   /* 要点本体及其一圈，绝不种树 */
+        var ch = map[j][i];
+        if (ch !== '.' && ch !== ',' && ch !== 'G') continue;
+        var ok = true;
+        for (var dj = -1; dj <= 1 && ok; dj++) for (var di = -1; di <= 1; di++){
+          var nc = (map[j + dj] && map[j + dj][i + di]) || 'T';
+          if (nc === 'P' || nc === 'F' || nc === 'B' || nc === 'W'){ ok = false; break; }
+        }
+        if (ok && trng() < 0.55) T.set(i, j, 'T');
+      }
+    }
+  }
+  topUp(58, 6, 27, 15, 58);      /* 北林 */
+  topUp(104, 18, 24, 12, 42);    /* 吉祥林 */
+})();
+
 /* ---------- player & state ---------- */
 var player = { x: 10*TILE, y: 8*TILE, dir:'up', frame:0, moving:false, hp:10, maxHp:10, invuln:0, swing:0, swingCd:0, flashRed:0,
   mana:10, maxMana:10, spellCds:{ wen:0, guan:0, xinjing:0, yaoshi:0 } };
@@ -8414,6 +8550,8 @@ var LAMP_POINT = { tx:5, ty:3 };
 var lampLit = false, lampAnim = 0, lampAnimT = 0, lampDialogShown = false;
 var asuraDispel = 0, asuraEnvoy = false;
 var guardsFled = 0, guardsSpawned = false;
+/* 鹿王体力（护卫阶段专用）：满值五点，被扑中五次判该阶段失败；平时不受伤、不被锁定 */
+var deerHp = 5, DEER_MAX_HP = 5, deerHitCd = 0, deerFlash = 0, deerStagger = 0, deerFailed = false;
 var feedStage = 0, feedWater = false, feedMeal = false, fedGhosts = {}, fedCount = 0;
 var hellJailers = 0, chantHell = 0;
 var pondView = 'human', pondTrans = 0;
@@ -9001,7 +9139,7 @@ function renderDiary(){
     if (s.id === 'deva' && s.state === 'active') desc = '为将衰天人采天花（已采 ' + tflowerGot + ' / 3），天花在北边天道的金草地上，粉瓣金蕊、会发光（有光柱，画面外时银白小箭指路）。';
     if (s.id === 'asura' && s.state === 'active') desc = '修罗止戈：驱散修罗界战场嗔火魔影（已散 ' + Math.min(6, asuraDispel) + ' / 6）；天人使者的话' + (asuraEnvoy ? '已带到' : '未带到（天人使者在天道东边）') + '。两事齐了，回修罗王处。';
     if (s.id === 'lamp' && s.state === 'active') desc = lampStage === 0 ? '替贫女难陀集灯油（已集 ' + oilGot + ' / 3），油壶在福城外田间，会发光、有光柱。' : '灯盏已凑满：送到大慈寺大殿佛前左侧的灯点，走到灯点上站住即可点灯（灯点会发微光）。';
-    if (s.id === 'deer' && s.state === 'active') desc = '协助白鹿王赶跑国王卫队（已赶跑 ' + guardsFled + ' / 6），只可驱赶，不可伤杀。';
+    if (s.id === 'deer' && s.state === 'active') desc = '协助白鹿王赶跑国王卫队（已赶跑 ' + guardsFled + ' / 6），只可驱赶，不可伤杀。鹿王体力 ' + deerHp + ' / ' + DEER_MAX_HP + '：卫队、野兽与烦恼夜鬼扑中满五次，这一段重来。';
     if (s.id === 'feed' && s.state === 'active') desc = feedStage === 0 ? '盂兰施食：取甘露水（' + (feedWater ? '已取' : '未取 · 大湖西岸') + '）与斋饭（' + (feedMeal ? '已取' : '未取 · 胜光城外') + '），两件都会发光、有光柱指引，取齐回饿鬼母处。' : '为三位饿鬼施食（已施 ' + fedCount + ' / 3），在他们身边按 E 施食。';
     if (s.id === 'hell' && s.state === 'active') desc = '铁围救拔：驱散狱卒影（已散 ' + Math.min(4, hellJailers) + ' / 4），在亡者身边施咒（已施 ' + chantHell + ' / 3）。';
     if (s.id === 'nagarjuna' && s.state === 'active'){
@@ -9226,7 +9364,7 @@ function collectSave(){
     wuyanHeard: !!wuyanHeard, wuyanPrisoners: { tu: !!wuyanPrisoners.tu, dao: !!wuyanPrisoners.dao },
     tflowerGot: tflowerGot, oilGot: oilGot, lampStage: lampStage, lampLit: !!lampLit,
     asuraDispel: asuraDispel, asuraEnvoy: !!asuraEnvoy,
-    guardsFled: guardsFled, guardsSpawned: !!guardsSpawned,
+    guardsFled: guardsFled, guardsSpawned: !!guardsSpawned, deerHp: deerHp,
     feedStage: feedStage, feedWater: !!feedWater, feedMeal: !!feedMeal,
     fedGhosts: JSON.parse(JSON.stringify(fedGhosts)), fedCount: fedCount,
     hellJailers: hellJailers, chantHell: chantHell,
@@ -9379,6 +9517,8 @@ function applySave(d){
     guardsSpawned = false; spawnGuards();
     if (guards.length > 6 - guardsFled) guards.splice(0, guardsFled);
   } else guardsSpawned = !!d.guardsSpawned;
+  deerHp = (typeof d.deerHp === 'number') ? Math.max(1, Math.min(DEER_MAX_HP, d.deerHp)) : DEER_MAX_HP;   /* 鹿王体力随档走；旧档无此项则回满 */
+  deerHitCd = 0; deerFlash = 0; deerStagger = 0; deerFailed = false;
   soundOn = d.soundOn !== false; musicOn = d.musicOn !== false;
   document.getElementById('soundBtn').textContent = '声音：' + (soundOn ? '开' : '关');
   document.getElementById('musicBtn').textContent = '氛围乐：' + (musicOn ? '开' : '关');
@@ -9975,7 +10115,7 @@ function questDialog(n){
           renderObjective();
         });
       } else {
-        openDialog([ L('白鹿王','（乌鸦刚下树啄醒我：王军猎队进山了！）卫队还剩 ' + (6 - guardsFled) + ' 名在林间。赶跑就好，莫伤他们性命——他们是奉命的人，罪不在他们。') ]);
+        openDialog([ L('白鹿王','（乌鸦刚下树啄醒我：王军猎队进山了！）卫队还剩 ' + (6 - guardsFled) + ' 名在林间。赶跑就好，莫伤他们性命——他们是奉命的人，罪不在他们。还有，我这体力只剩 ' + deerHp + ' / ' + DEER_MAX_HP + '，他们扑的是我，你守近些。') ]);
       }
       return true;
     }
@@ -9987,7 +10127,7 @@ function questDialog(n){
     if (q.state === 'idle'){ openDialog(q.accept, function(){ q.state = 'active'; spawnGuards(); diary('接下支线「白鹿王」：赶跑国王卫队六名，只可驱赶，不可伤杀。'); toast('新任务：白鹿王，卫队已进林！'); }); return true; }
     if (q.state === 'active'){
       if (guardsFled >= 6) openDialog(q.complete, function(){ inv.herbs.zhuguo += 2; gainItem('page', 1); completeSideQuest(q); });
-      else openDialog([ L('白鹿王','卫队还剩 ' + (6 - guardsFled) + ' 名在林间。赶跑就好，莫伤他们，你的杖下留情，我都看在眼里。') ]);
+      else openDialog([ L('白鹿王','卫队还剩 ' + (6 - guardsFled) + ' 名在林间。赶跑就好，莫伤他们，你的杖下留情，我都看在眼里。我这体力还剩 ' + deerHp + ' / ' + DEER_MAX_HP + '，莫让他们扑到我跟前。') ]);
       return true;
     }
     return false;
@@ -10297,9 +10437,69 @@ function pondTalk(n){
 function spawnGuards(){
   if (guardsSpawned) return;
   guardsSpawned = true;
+  deerHp = DEER_MAX_HP; deerHitCd = 0; deerFlash = 0; deerStagger = 0; deerFailed = false;   /* 护卫阶段开场：鹿王体力回满 */
   [[34,78],[28,88],[38,86],[24,80],[40,74],[30,74]].forEach(function(s, i){
     guards.push({ x:s[0]*TILE, y:s[1]*TILE, ox:s[0]*TILE, oy:s[1]*TILE, hp:2, maxHp:2, alive:true, type:'guard', t: i * 1.3, spark:'#ffd75e', dropTier:0, fleeing:0 });
   });
+}
+/* ---------- 鹿王护卫：只有护卫阶段里，鹿王才会被扑、才会受伤 ----------
+   护卫阶段＝卫队进林未退尽之时（「白鹿王」线进行中，或「九色鹿」线猎队围山之时）。
+   其余时候鹿王不受伤、也不被任何怪物锁定。受击只见踉跄与闪光，不见血、不见伤口。 */
+function deerKingNPC(){
+  for (var i = 0; i < REALM_NPCS.length; i++) if (REALM_NPCS[i].questRole === 'deerKing') return REALM_NPCS[i];
+  return null;
+}
+function deerPosPx(){
+  var n = deerKingNPC();
+  if (!n) return { x: 32 * TILE + 8, y: 82 * TILE + 6 };
+  return { x: (n.px !== undefined ? n.px : n.x * TILE) + 8, y: (n.py !== undefined ? n.py : n.y * TILE) + 6 };
+}
+function deerGuardActive(){
+  if (world !== 'out' || deerFailed || !guardsSpawned || guardsFled >= 6) return false;
+  var dq = questById('deer'), jq = questById('jiuse');
+  if (dq && dq.state === 'active') return true;
+  if (jq && jq.state === 'active' && (townQ.jiuse || 0) >= 3) return true;
+  return false;
+}
+function hurtDeer(srcX, srcY){
+  if (!deerGuardActive() || deerHitCd > 0) return;
+  deerHp = Math.max(0, deerHp - 1);
+  deerHitCd = 1100; deerFlash = 380; deerStagger = 420;
+  var dp = deerPosPx();
+  spawnSparks(dp.x, dp.y - 2, '#ffe9a8');
+  spawnSparks(dp.x, dp.y - 2, '#fdf6e3');
+  addFloater(dp.x, dp.y - 16, '鹿王受惊 -1', '#ffd75e');
+  sfx.hurt();
+  if (deerHp <= 0){ failDeerGuard(); return; }
+  toast('鹿王被扑中了！它踉跄了一下，还剩 ' + deerHp + ' / ' + DEER_MAX_HP + ' 点体力，护住它！', 2600);
+}
+function failDeerGuard(){
+  deerFailed = true;
+  guards.forEach(function(g){ g.alive = false; });
+  var dp = deerPosPx();
+  [beasts, afflictions, ghosts].forEach(function(arr){
+    arr.forEach(function(e){
+      if (!e.alive) return;
+      var dx = e.x + 8 - dp.x, dy = e.y + 6 - dp.y;
+      if (dx * dx + dy * dy < 320 * 320) e.alive = false;   /* 鹿边群敌一并退散，不许围着补刀 */
+    });
+  });
+  spawnBurst(dp.x, dp.y - 2, '#ffe9a8', 16);
+  diary('护鹿失败：鹿王被扑满五次，伏在地上喘气。卫队暂退，林子静了下来——这一段可以重来，参访与已毕支线都不受影响。');
+  openDialog([
+    L('白鹿王','（鹿王被扑得连退几步，伏倒在草地上，角上的光暗了下去。它喘着气，望着你，眼睛里没有责怪，只有疲惫。）'),
+    L('旁白','（鹿王被攻击满五次，这一回，没护住它。好在伤的只是惊与乏，没有血，也没有伤口——歇一歇，它还能站起来。）'),
+    L('白鹿王','童子，不怪你。是我这把老骨头，跑不动了。咱们……从头再来一回。这一回，你守在我身边近些。')
+  ], function(){ retryDeerGuard(); });
+}
+function retryDeerGuard(){
+  guards = [];
+  guardsFled = 0;
+  guardsSpawned = false;
+  deerFailed = false;
+  spawnGuards();   /* 内部把鹿王体力回满五点 */
+  toast('重新护鹿：卫队又进林了，鹿王体力已复（' + DEER_MAX_HP + ' / ' + DEER_MAX_HP + '），守在它身边', 3400);
+  renderObjective();
 }
 function startGuardFlee(e){
   if (e.fleeing) return;
@@ -11264,6 +11464,9 @@ function update(dt){
   [wisps, ghosts, afflictions, jailers, guards].forEach(function(arr){
     arr.forEach(function(e){ if (e.flash > 0) e.flash -= dt; });
   });
+  if (deerHitCd > 0) deerHitCd -= dt;
+  if (deerFlash > 0) deerFlash -= dt;
+  if (deerStagger > 0) deerStagger -= dt;
   /* 环境微粒流转与生成、流云影漂移 */
   for (var ai = amb.length - 1; ai >= 0; ai--){
     var ap = amb[ai]; ap.t += dt;
@@ -11632,12 +11835,28 @@ function update(dt){
       var pcx2 = player.x + 8, pcy2 = player.y + 8;
       var dx2 = pcx2 - (g.x + 8), dy2 = pcy2 - (g.y + 6);
       var d2 = Math.sqrt(dx2*dx2 + dy2*dy2) || 1;
+      /* 护卫阶段：夜鬼若离鹿王更近，便改扑鹿王（鹿王平时不被锁定） */
+      var gOnDeer = false;
+      if (deerGuardActive()){
+        var dp2 = deerPosPx();
+        var gdx2 = dp2.x - (g.x + 8), gdy2 = dp2.y - (g.y + 6);
+        var gd2 = Math.sqrt(gdx2*gdx2 + gdy2*gdy2) || 1;
+        if (gd2 < 280 && gd2 <= d2 + 60){ dx2 = gdx2; dy2 = gdy2; d2 = gd2; gOnDeer = true; }
+      }
       var spd = 0.028 * dt;
       g.x += dx2 / d2 * spd + Math.sin(g.t * 2.1) * 0.3;
       g.y += dy2 / d2 * spd + Math.cos(g.t * 1.7) * 0.3;
       if (inSafeZonePx(g.x + 8, g.y + 6)){ spawnSparks(g.x + 8, g.y + 6, '#cfd8ec'); g.alive = false; return; }  /* 追入城镇边界：化光退散 */
-      if (d2 > 460) g.alive = false;
+      if (d2 > 460 && !gOnDeer) g.alive = false;
       if (Math.abs(g.x + 8 - pcx2) < 11 && Math.abs(g.y + 6 - pcy2) < 11) hurtPlayer(g.x + 8, g.y + 6, 2);
+      if (gOnDeer && deerHitCd <= 0){
+        var dp2b = deerPosPx();
+        if (Math.abs(g.x + 8 - dp2b.x) < 14 && Math.abs(g.y + 6 - dp2b.y) < 13){
+          hurtDeer(g.x + 8, g.y + 6);
+          var kb2 = Math.sqrt((g.x + 8 - dp2b.x) * (g.x + 8 - dp2b.x) + (g.y + 6 - dp2b.y) * (g.y + 6 - dp2b.y)) || 1;
+          g.x += (g.x + 8 - dp2b.x) / kb2 * 34; g.y += (g.y + 6 - dp2b.y) / kb2 * 34;   /* 扑中便被金光弹开 */
+        }
+      }
     });
     /* 烦恼魔影：白天野外零星（贪、嗔），入夜加密且高阶增多；随机间隔，在玩家周边
        随机选点生成（视野之外、冷却已过的新鲜点，同一小片不叠刷），向玩家方向飘来；
@@ -11671,12 +11890,28 @@ function update(dt){
       var pcx3 = player.x + 8, pcy3 = player.y + 8;
       var dx3 = pcx3 - (a.x + 8), dy3 = pcy3 - (a.y + 6);
       var d3 = Math.sqrt(dx3*dx3 + dy3*dy3) || 1;
+      /* 护卫阶段：烦恼魔影若离鹿王更近，便改扑鹿王（鹿王平时不被锁定） */
+      var aOnDeer = false;
+      if (deerGuardActive()){
+        var dp3 = deerPosPx();
+        var adx3 = dp3.x - (a.x + 8), ady3 = dp3.y - (a.y + 6);
+        var ad3 = Math.sqrt(adx3*adx3 + ady3*ady3) || 1;
+        if (ad3 < 280 && ad3 <= d3 + 60){ dx3 = adx3; dy3 = ady3; d3 = ad3; aOnDeer = true; }
+      }
       var apx = a.x, apy = a.y;
       a.x += (a.vx + dx3 / d3 * 0.006) * dt + Math.sin(a.t * 2.4) * 0.35;
       a.y += (a.vy + dy3 / d3 * 0.006) * dt + Math.cos(a.t * 2.0) * 0.35;
       if (inSafeZonePx(a.x + 8, a.y + 6)){ a.x = apx; a.y = apy; a.vx = -a.vx; a.vy = -a.vy; return; }  /* 城镇边界：折返 */
       var cr = 9 + (a.size || 1) * 4;
-      if (Math.abs(a.x + 8 - pcx3) < cr && Math.abs(a.y + 6 - pcy3) < cr){ a.alive = false; hurtPlayer(a.x + 8, a.y + 6, a.dmg || 1); }
+      if (Math.abs(a.x + 8 - pcx3) < cr && Math.abs(a.y + 6 - pcy3) < cr){ a.alive = false; hurtPlayer(a.x + 8, a.y + 6, a.dmg || 1); return; }
+      if (aOnDeer && deerHitCd <= 0){
+        var dp3b = deerPosPx();
+        if (Math.abs(a.x + 8 - dp3b.x) < cr && Math.abs(a.y + 6 - dp3b.y) < cr){
+          a.alive = false;   /* 烦恼扑鹿，一扑便散，只留这一击的惊 */
+          spawnSparks(dp3b.x, dp3b.y - 2, a.spark || '#ffe9a8');
+          hurtDeer(a.x + 8, a.y + 6);
+        }
+      }
     });
     /* 狱卒（地狱道）：名册固定两名，不再按区域反复补刷；被散后冷却三分钟、换随机新点复活 */
     jailers.forEach(function(j){
@@ -11703,7 +11938,7 @@ function update(dt){
       if (inSafeZonePx(j.x + 8, j.y + 6)){ j.x += (j.ox - j.x) * 0.25; j.y += (j.oy - j.y) * 0.25; }
       if (Math.abs(j.x + 8 - pcx4) < 11 && Math.abs(j.y + 6 - pcy4) < 11) hurtPlayer(j.x + 8, j.y + 6, 2);
     });
-    /* 国王卫队（畜生道）：逼近玩家，被打疼了就逃出林子，只可赶跑，不可伤杀 */
+    /* 国王卫队（畜生道）：护卫阶段里直扑鹿王，玩家拦在中间赶跑他们；被打疼了就逃出林子，只可赶跑，不可伤杀 */
     guards.forEach(function(gd){
       if (!gd.alive) return;
       gd.t += dt / 1000;
@@ -11716,9 +11951,25 @@ function update(dt){
         if (gd.fleeT > 3200 || d5 > 430){ gd.alive = false; }
         return;
       }
-      if (d5 < 120){ gd.x += dx5 / d5 * 0.026 * dt; gd.y += dy5 / d5 * 0.026 * dt; }
+      var guardOn = deerGuardActive();
+      var tx5 = pcx5, ty5 = pcy5, td5 = d5;
+      if (guardOn){
+        var dp5 = deerPosPx();
+        tx5 = dp5.x; ty5 = dp5.y;
+        td5 = Math.sqrt((tx5 - (gd.x + 8)) * (tx5 - (gd.x + 8)) + (ty5 - (gd.y + 6)) * (ty5 - (gd.y + 6))) || 1;
+      }
+      var tdx5 = tx5 - (gd.x + 8), tdy5 = ty5 - (gd.y + 6);
+      if (td5 < 190){ gd.x += tdx5 / td5 * 0.026 * dt; gd.y += tdy5 / td5 * 0.026 * dt; }
       else { gd.x += (gd.ox + Math.sin(gd.t * 0.7) * 14 - gd.x) * 0.02; gd.y += (gd.oy + Math.cos(gd.t * 0.6) * 9 - gd.y) * 0.02; }
       if (Math.abs(gd.x + 8 - pcx5) < 11 && Math.abs(gd.y + 6 - pcy5) < 11) hurtPlayer(gd.x + 8, gd.y + 6);
+      if (guardOn && deerHitCd <= 0){
+        var dp5b = deerPosPx();
+        if (Math.abs(gd.x + 8 - dp5b.x) < 15 && Math.abs(gd.y + 6 - dp5b.y) < 14){
+          hurtDeer(gd.x + 8, gd.y + 6);
+          var kb5 = Math.sqrt((gd.x + 8 - dp5b.x) * (gd.x + 8 - dp5b.x) + (gd.y + 6 - dp5b.y) * (gd.y + 6 - dp5b.y)) || 1;
+          gd.x += (gd.x + 8 - dp5b.x) / kb5 * 30; gd.y += (gd.y + 6 - dp5b.y) / kb5 * 30;   /* 扑中一下便被鹿王甩开，不许贴身连扑 */
+        }
+      }
     });
     /* 野兽：只在夜间刷新（昼疏夜密再加密），随机选点、视野外生成、避安全区；天明退去 */
     if (isNight() && gameStarted && !gameEnded && !playerInSafe()){
@@ -11744,10 +11995,24 @@ function update(dt){
         return;
       }
       if (inSafeZonePx(b.x + 8, b.y + 6)){ startBeastFlee(b); return; }
-      if (d6 < 140){ b.x += dx6 / d6 * b.speed * dt; b.y += dy6 / d6 * b.speed * dt; }
+      /* 护卫阶段：野兽若离鹿王更近，便改扑鹿王（鹿王平时不被锁定） */
+      var bTx = pcx6, bTy = pcy6, bTd = d6, bOnDeer = false;
+      if (deerGuardActive()){
+        var dp6 = deerPosPx();
+        var dd6 = Math.sqrt((dp6.x - (b.x + 8)) * (dp6.x - (b.x + 8)) + (dp6.y - (b.y + 6)) * (dp6.y - (b.y + 6))) || 1;
+        if (dd6 < 280 && dd6 <= d6 + 60){ bTx = dp6.x; bTy = dp6.y; bTd = dd6; bOnDeer = true; }
+      }
+      var bdx = bTx - (b.x + 8), bdy = bTy - (b.y + 6);
+      if (b.face !== undefined && Math.abs(bdx) > 4) b.face = bdx >= 0 ? 1 : -1;
+      if (bTd < 150){ b.x += bdx / bTd * b.speed * dt; b.y += bdy / bTd * b.speed * dt; }
       else { b.x += (b.ox + Math.sin(b.t * 0.5) * 20 - b.x) * 0.015; b.y += (b.oy + Math.cos(b.t * 0.4) * 12 - b.y) * 0.015; }
       var cr6 = 10 + b.size * 3;
       if (Math.abs(b.x + 8 - pcx6) < cr6 && Math.abs(b.y + 6 - pcy6) < cr6) hurtPlayer(b.x + 8, b.y + 6, b.dmg);
+      if (bOnDeer && deerHitCd <= 0 && Math.abs(b.x + 8 - bTx) < cr6 && Math.abs(b.y + 6 - bTy) < cr6){
+        hurtDeer(b.x + 8, b.y + 6);
+        var kb6 = Math.sqrt((b.x + 8 - bTx) * (b.x + 8 - bTx) + (b.y + 6 - bTy) * (b.y + 6 - bTy)) || 1;
+        b.x += (b.x + 8 - bTx) / kb6 * 30; b.y += (b.y + 6 - bTy) / kb6 * 30;   /* 扑中便被甩开，喘一口气再来 */
+      }
     });
     /* 山贼：任务接取后在北山道现身（贼众三名），玩家走近才围上来 */
     var bq = questById('bandit');
@@ -11941,12 +12206,29 @@ function drawNPC(n, now){
   }
   ctx.fillStyle = 'rgba(0,0,0,.20)';
   ctx.beginPath(); ctx.ellipse(px + 8, py + 15, 6 * CS * 0.72, 2.4, 0, 0, Math.PI * 2); ctx.fill();
-  drawChar(n.sprite, n.sprite, dx, dy, dw, dh);
+  var isDeerKing = n.questRole === 'deerKing';
+  var deerSpr = (isDeerKing && deerFlash > 0) ? whiteVersion(n.sprite) : n.sprite;   /* 受击闪光：只是一闪的光，不见血 */
+  var deerOffX = (isDeerKing && deerStagger > 0) ? Math.sin(now / 26) * 2.4 : 0;      /* 受击踉跄：身子晃两晃便站稳 */
+  drawChar(n.sprite, deerSpr, dx + deerOffX, dy, dw, dh);
   ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(20,16,6,.85)';
   ctx.fillText(n.name, px + 9, dy - 5);
   ctx.fillStyle = '#fdf6e3';
   ctx.fillText(n.name, px + 8, dy - 6);
+  if (isDeerKing && deerGuardActive()){
+    /* 护卫阶段专属：鹿王头顶五格体力条，一格一点，扑中一次少一格 */
+    var dbw = 44, dbx = Math.round(px + 8 - dbw / 2), dby = Math.round(dy - 20);
+    ctx.fillStyle = 'rgba(24,18,10,.85)';
+    ctx.fillRect(dbx - 1, dby - 1, dbw + 2, 9);
+    ctx.fillStyle = '#4a3a20';
+    ctx.fillRect(dbx, dby, dbw, 7);
+    for (var dseg = 0; dseg < DEER_MAX_HP; dseg++){
+      ctx.fillStyle = dseg < deerHp ? (deerHp <= 2 ? '#e86a4e' : '#8fc45e') : 'rgba(253,246,227,.18)';
+      ctx.fillRect(dbx + 1 + dseg * 9, dby + 1, 7, 5);
+    }
+    ctx.fillStyle = '#e8b93e';
+    ctx.fillRect(dbx + 1 + Math.max(0, deerHp - 1) * 9, dby + 1, 2, 5);
+  }
   var t = currentTarget();
   if ((t === n || (t && t.reuse && t.reuse === n.id)) && gameStarted && !gameEnded){
     var bob = Math.sin(now / 280) * 2;
