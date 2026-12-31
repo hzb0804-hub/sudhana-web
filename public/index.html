@@ -3649,6 +3649,237 @@ BUILDINGS.forEach(function(b){
     b.interior.items.forEach(function(it){ it.taken = false; });
   }
 });
+/* ================================================================
+   外道洞窟·探险隧道：七窟不是敞开的大石室，而是一条蜿蜒的线性隧道——
+   自洞口曲折而入，沿途串起一间间石室、窄道、转弯与岔口，蛇群盘踞、
+   盗贼埋伏都在沿途，最深处尽头才是外道独居的房间（旧室内的陈设、
+   人物、物品原样平移过去，一件不改）。布局以种子确定性生成，
+   同一座洞每次进来都是同一条路。蛇与盗贼皆只可驱退，不可杀伤。
+   ================================================================ */
+var CAVE_CFG = {
+  shandong:    { seed: 1101, snakeGroups: 3, thieves: 1 },
+  kuxingdong:  { seed: 2202, snakeGroups: 4, thieves: 1 },
+  duanjiandong:{ seed: 3303, snakeGroups: 2, thieves: 2 },
+  xueshandong: { seed: 4404, snakeGroups: 3, thieves: 1 },
+  zhanxingdong:{ seed: 5505, snakeGroups: 2, thieves: 1 },
+  lexingdong:  { seed: 6606, snakeGroups: 2, thieves: 1 },
+  baihuodong:  { seed: 7707, snakeGroups: 3, thieves: 2 }
+};
+var caveState = {};   /* 每窟存档：{ seen:1, reward:1, gone:{ 拦路者序号:1 } } */
+var caveFoes = [];
+function genCave(b){
+  var cfg = CAVE_CFG[b.id]; if (!cfg) return;
+  var int = b.interior;
+  var rng = mulberry32(cfg.seed);
+  var oldW = int.w, oldH = int.h, oldDoorX = int.doorX;
+  var W = 23, H = 46;
+  var ox = Math.floor((W - oldW) / 2);
+  var grid = [], x, y;
+  for (y = 0; y < H; y++){ var row = []; for (x = 0; x < W; x++) row.push('#'); grid.push(row); }
+  function carve(cx2, cy2){ if (cx2 > 0 && cx2 < W - 1 && cy2 >= 0 && cy2 < H) grid[cy2][cx2] = '.'; }
+  function carveRect(x0, y0, w, h){ for (var j = y0; j < y0 + h; j++) for (var i = x0; i < x0 + w; i++) carve(i, j); }
+  /* 尽头房间：旧室内原样（四壁环合，只在底壁留一个口与隧道相接） */
+  for (var ry = 0; ry < oldH; ry++) for (var rx = 0; rx < oldW; rx++){
+    var border = (ry === 0 || rx === 0 || rx === oldW - 1 || ry === oldH - 1);
+    grid[ry][ox + rx] = border ? '#' : '.';
+  }
+  var gapX = ox + oldDoorX;
+  grid[oldH - 1][gapX] = '.';
+  /* 主隧道：自房间底口蜿蜒向下，时宽时窄，沿途鼓出数间石室与岔口 */
+  var chambers = [], branches = [], pathPts = [];
+  var doorX = 5 + Math.floor(rng() * (W - 10));
+  var cx = gapX, yy = oldH - 1;
+  var sinceChamber = 0, nextChamber = 5 + Math.floor(rng() * 3), narrowLeft = 0, prevWdt = 0;
+  while (yy < H - 2){
+    yy++; sinceChamber++;
+    var wdt;
+    if (narrowLeft > 0){ narrowLeft--; wdt = 1; }
+    else {
+      wdt = 2;
+      /* 横移只在前后皆宽道时发生：宽窄交界处若再斜移，便只剩对角相邻，人走不通 */
+      if (prevWdt === 2){
+        var drift = Math.floor(rng() * 3) - 1;
+        if (yy > H - 11 && cx !== doorX) drift = doorX > cx ? 1 : -1;
+        cx = Math.max(2, Math.min(W - 3, cx + drift));
+      }
+      if (rng() < 0.09) narrowLeft = 2 + Math.floor(rng() * 2);
+    }
+    for (var k = 0; k < wdt; k++) carve(cx + k, yy);
+    prevWdt = wdt;
+    pathPts.push({ x: cx, y: yy });
+    if (sinceChamber >= nextChamber && yy < H - 9){
+      var cw = 5 + Math.floor(rng() * 3), chh = 3 + Math.floor(rng() * 2);
+      var x0 = Math.max(1, Math.min(W - 1 - cw, cx - Math.floor(cw / 2)));
+      carveRect(x0, yy, cw, chh);
+      var chm = { x0: x0, y0: yy, w: cw, h: chh, cx: x0 + (cw >> 1), cy: yy + (chh >> 1) };
+      chambers.push(chm);
+      if (chambers.length % 2 === 0){
+        var bdir = (chm.x0 > W / 2) ? -1 : 1;
+        var blen = 3 + Math.floor(rng() * 2), bx = bdir < 0 ? chm.x0 - 1 : chm.x0 + chm.w;
+        for (var bi = 0; bi < blen; bi++) carve(bx + bi * bdir, chm.cy);
+        var px2 = bx + (blen - 1) * bdir;
+        carve(px2, chm.cy - 1); carve(px2, chm.cy + 1);
+        branches.push({ x: px2, y: chm.cy });
+      }
+      yy += chh - 1; sinceChamber = 0; nextChamber = 6 + Math.floor(rng() * 3);
+    }
+  }
+  for (var hx2 = Math.min(cx, doorX); hx2 <= Math.max(cx, doorX); hx2++) carve(hx2, H - 2);
+  grid[H - 1][doorX] = '.';
+  int.w = W; int.h = H; int.doorX = doorX; int.doorY = H - 1;
+  int.layout = grid.map(function(r){ return r.join(''); });
+  /* 人物、物品、陈设随房间平移到隧道尽头（相对位置一格不动） */
+  int.npcs.forEach(function(n){ n.x += ox; });
+  int.items.forEach(function(it){ it.x += ox; });
+  (int.decor || []).forEach(function(d){ d.x += ox; });
+  /* 沿途石室添石灯（光源）与石笋，皆置于室角，不堵隧道 */
+  chambers.forEach(function(chm, ci){
+    if (ci % 2 === 0) int.decor.push({ k:'lamp', x: chm.x0, y: chm.y0, name:'石灯', text:'隧道石室角里的一盏石灯，是住洞的人留给过路人的。灯油不多，火苗却稳，照得见脚下三五步。' });
+    else int.decor.push({ k:'rock', x: chm.x0 + chm.w - 1, y: chm.y0 });
+  });
+  /* 拦路者分布：蛇群盘踞石室、通道与岔口窝，盗贼埋伏在中段石室 */
+  var hazards = [];
+  function free(tx, ty){ return ty >= oldH + 1 && ty < H - 3 && grid[ty] && grid[ty][tx] === '.'; }
+  function addSnake(tx, ty, axis, range){ if (free(tx, ty)) hazards.push({ type:'snake', tx: tx, ty: ty, axis: axis, range: range }); }
+  function addThief(tx, ty){ if (free(tx, ty)) hazards.push({ type:'thief', tx: tx, ty: ty }); }
+  var sg = cfg.snakeGroups, th = cfg.thieves;
+  chambers.forEach(function(chm, ci){
+    if (sg > 0 && ci % 2 === 0){
+      var n = 2 + Math.floor(rng() * 2);
+      for (var s2 = 0; s2 < n; s2++) addSnake(chm.x0 + 1 + Math.floor(rng() * (chm.w - 2)), chm.y0 + Math.floor(rng() * chm.h), rng() < 0.5 ? 'x' : 'y', 1 + Math.floor(rng() * 2));
+      sg--;
+    } else if (th > 0 && ci >= 1){ addThief(chm.cx, chm.cy); th--; }
+  });
+  var guard = 0;
+  while (sg > 0 && guard++ < 40){ var p = pathPts[Math.floor(rng() * pathPts.length)]; if (p && p.y < H - 6){ addSnake(p.x, p.y, 'x', 2); sg--; } }
+  guard = 0;
+  while (th > 0 && chambers.length > 1 && guard++ < 20){ var c2 = chambers[1 + Math.floor(rng() * (chambers.length - 1))]; if (c2){ addThief(c2.cx, c2.cy); th--; } }
+  branches.forEach(function(bp){ addSnake(bp.x, bp.y, 'x', 1); });
+  int.hazards = hazards;
+}
+BUILDINGS.forEach(function(b){ if (b.cave) genCave(b); });
+
+/* ---------- 洞中拦路者：蛇群与盗贼（只驱退、潜行可避，不可杀伤） ---------- */
+function buildCaveFoes(b){
+  caveFoes = [];
+  var int = b.interior; if (!int || !int.hazards) return;
+  var cs = caveState[b.id] || {};
+  var gone = cs.gone || {};
+  int.hazards.forEach(function(hz, idx){
+    if (gone[idx]) return;
+    if (hz.type === 'snake'){
+      caveFoes.push({ type:'snake', cave: b.id, idx: idx, x: hz.tx * TILE, y: hz.ty * TILE + 3, hx: hz.tx * TILE, hy: hz.ty * TILE + 3,
+        axis: hz.axis || 'x', range: (hz.range || 2) * TILE, dir: 1, speed: 0.014 + Math.random() * 0.008,
+        hp: 2, maxHp: 2, alive: true, t: Math.random() * 6, flash: 0, spark: '#a8c46a', name: '洞蛇', size: 1, face: 1 });
+    } else {
+      caveFoes.push({ type:'cthief', cave: b.id, idx: idx, x: hz.tx * TILE, y: hz.ty * TILE, hx: hz.tx * TILE, hy: hz.ty * TILE,
+        hp: 3, maxHp: 3, alive: true, t: Math.random() * 6, flash: 0, spark: '#d8c9a8', name: '洞中盗贼', size: 1,
+        state: 'hide', fleeing: false, fleeT: 0, coolT: 0, shouted: false, face: 1, spr: npcSprite('villager', '#3d3830', '#211d18') });
+    }
+  });
+}
+function markCaveFoeGone(e){
+  var cs = caveState[e.cave] = caveState[e.cave] || {};
+  cs.gone = cs.gone || {}; cs.gone[e.idx] = 1;
+}
+function startCaveThiefFlee(e){
+  if (e.fleeing) return;
+  e.fleeing = true; e.fleeT = 0;
+  markCaveFoeGone(e);
+  spawnSparks(e.x + 8, e.y + 6, '#d8c9a8');
+  toast('盗贼兵器脱手，抱头窜进暗处退走了', 2200);
+  sfx.hit();
+  if (Math.random() < 0.4) dropLoot(e.x, e.y, 0);
+}
+function disperseCaveSnake(e){
+  e.alive = false;
+  markCaveFoeGone(e);
+  spawnSparks(e.x + 8, e.y + 6, '#a8c46a');
+  toast('洞蛇被驱退，缩回石缝里去了', 2000);
+  sfx.hit();
+}
+function caveFoeCanStand(x, y){
+  return !solidAt(x + 3, y + 9) && !solidAt(x + 13, y + 9) && !solidAt(x + 3, y + 15) && !solidAt(x + 13, y + 15);
+}
+function drawCaveFoe(e, now){
+  var sx = e.x - camX, sy = e.y - camY;
+  if (sx < -40 || sy < -40 || sx > VIEW_W + 8 || sy > VIEW_H + 8) return;
+  var flash = e.flash > 0;
+  if (e.type === 'snake'){
+    ctx.fillStyle = 'rgba(0,0,0,.25)';
+    ctx.beginPath(); ctx.ellipse(sx + 8, sy + 12, 10, 2.4, 0, 0, Math.PI * 2); ctx.fill();
+    var body = flash ? '#ffffff' : '#5e7d33', belly = flash ? '#ffffff' : '#a8c46a', head = flash ? '#ffffff' : '#4c6628';
+    var ph = now / 130 + e.t * 4;
+    ctx.fillStyle = body;
+    for (var si2 = 0; si2 < 6; si2++){
+      var bx2 = sx + 1 + si2 * 2.6, by2 = sy + 8 + Math.sin(ph + si2 * 0.9) * 1.8;
+      ctx.fillRect(bx2, by2, 3, 3.4);
+    }
+    ctx.fillStyle = belly; ctx.fillRect(sx + 2, sy + 10.4 + Math.sin(ph) * 1.4, 13, 1.2);
+    var hx9 = e.face >= 0 ? sx + 14 : sx - 1;
+    var hy9 = sy + 6.4 + Math.sin(ph + 5.4) * 1.8;
+    ctx.fillStyle = head; ctx.fillRect(hx9, hy9, 4.6, 4.2);
+    ctx.fillStyle = '#1c2408'; ctx.fillRect(e.face >= 0 ? hx9 + 3 : hx9 + 0.6, hy9 + 1, 1.3, 1.3);
+    if (Math.floor(now / 700 + e.t) % 3 === 0){ ctx.fillStyle = '#c23b2a'; ctx.fillRect(e.face >= 0 ? hx9 + 4.6 : hx9 - 1.6, hy9 + 2.2, 1.8, 1); }
+    if (e.hp < e.maxHp) drawHpBar(e, sx, sy - 6);
+    return;
+  }
+  if (e.state === 'hide' && !e.fleeing) ctx.globalAlpha = 0.55;
+  var spr = flash ? whiteVersion(e.spr) : e.spr;
+  ctx.fillStyle = 'rgba(0,0,0,.25)';
+  ctx.beginPath(); ctx.ellipse(sx + 8, sy + 15, 6, 2, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.drawImage(spr, Math.round(sx), Math.round(sy - 2 + Math.sin(now / 300 + e.t) * 0.6));
+  ctx.globalAlpha = 1;
+  if (e.hp < e.maxHp) drawHpBar(e, sx, sy - 10);
+}
+
+/* ---------- 外道赠礼：走到最深处与外道对话，每人一件一次性赠礼，领过不再重给 ---------- */
+var CAVE_REWARDS = {
+  '指鬘外道': { cave:'shandong', item:'旧念珠',
+    lines:[ L('指鬘外道','（他从颈间取下指鬘旁的一串旧念珠，摩挲了很久，递过来）这串珠子，陪我数过九百九十九个停不下来的日子。如今我停得稳了，它该跟你去走路了。'),
+            L('旁白','（你双手接过。珠子被摩挲得发亮，每一颗，都像一个「停」字。）') ],
+    diary:'南山石窟最深处，指鬘外道赠旧念珠一串：陪他数过九百九十九个停不下来的日子，如今他停得稳了，珠子赠我上路。',
+    give:function(){ gainItem('beadItem', 2); } },
+  '苦行外道': { cave:'kuxingdong', item:'山芝',
+    lines:[ L('苦行外道','（他从石床下摸出一株干灵芝，掸了掸灰）这是我断食那年省下的。本想留着，等还清债那天吃。如今看你走这一趟隧道，比我更像还债的。拿去，路上补气。') ],
+    diary:'修罗山苦行窟最深处，苦行外道赠山芝一株：他断食那年省下的，本想留到还清债那天吃，如今赠我补气上路。',
+    give:function(){ inv.herbs.lingzhi = (inv.herbs.lingzhi || 0) + 1; } },
+  '断见外道': { cave:'duanjiandong', item:'野朱果',
+    lines:[ L('断见外道','（他从茶桌底下摸出一颗朱果，往你手里一塞）偶然结的果，偶然遇的人，偶然就送了。别推，推辞也是偶然，收下也是偶然，收下这个，比较甜。') ],
+    diary:'北山断见窟最深处，断见外道赠野朱果一颗：偶然结的果，偶然遇的人，偶然就送了。他的道理，都在这一塞里。',
+    give:function(){ inv.herbs.zhuguo = (inv.herbs.zhuguo || 0) + 1; } },
+  '雪山童子': { cave:'xueshandong', item:'半偈抄页',
+    lines:[ L('雪山童子','（童子把补全的偈子认认真真抄了一份，吹干墨，递给你）壁上那份留给山，你这份带走。半偈换命的事，有字在，就不必再有人跳了。') ],
+    diary:'妙峰雪窟最深处，雪山童子赠半偈抄页：壁上那份留给山，抄本赠我带走。有字在，后人不必再跳。',
+    give:function(){ gainItem('page', 2); } },
+  '占星外道': { cave:'zhanxingdong', item:'星图抄页与星珠',
+    lines:[ L('占星外道','（他从架上抽出一页星图，又解下腕上一颗磨亮的石珠）图给你认路，珠给你记着：命七分在星，三分在己。你走过的这条黑隧道，就是那三分。今晚起，你头顶那颗星，我替你多看一眼。') ],
+    diary:'东山占星窟最深处，占星外道赠星图抄页与星珠：图认路，珠记着「七分在星，三分在己」。走过的黑隧道，就是那三分。',
+    give:function(){ gainItem('page', 1); gainItem('beadItem', 1); } },
+  '乐行外道': { cave:'lexingdong', item:'烤果与甘草',
+    lines:[ L('乐行外道','（他把刚烤好的一串野果摘下来，又抓了一把甘草，一并塞进你怀里）出门人，怀里得有点甜的。隧道黑，蛇又多，吓着了吧？吃颗果，压压惊。修行先修一张笑脸，吃食先吃一口甜。') ],
+    diary:'西林乐行窟最深处，乐行外道赠烤果与甘草：出门人怀里得有点甜的。他的修行，先修一张笑脸。',
+    give:function(){ inv.herbs.zhuguo = (inv.herbs.zhuguo || 0) + 1; inv.herbs.gancao = (inv.herbs.gancao || 0) + 1; } },
+  '拜火外道': { cave:'baihuodong', item:'火种珠',
+    lines:[ L('拜火外道','（他从火塘边拾起一颗被百年烟火熏得温润的石珠，放在你掌心）这珠子在火边躺了一百年，夜里摸着，是温的。你走黑路的时候攥着它，就当火塘跟你走了一段。') ],
+    diary:'熔岩拜火窟最深处，拜火外道赠火种珠一颗：在火塘边躺了一百年，夜里摸着是温的。走黑路时攥着，如火塘相随。',
+    give:function(){ gainItem('beadItem', 1); } }
+};
+function grantCaveReward(name){
+  var R = CAVE_REWARDS[name]; if (!R) return;
+  var cs = caveState[R.cave] = caveState[R.cave] || {};
+  if (cs.reward) return;
+  cs.reward = true;
+  R.give();
+  diary(R.diary);
+  toast('得到「' + R.item + '」', 3200);
+  sfx.get();
+  renderItems();
+}
+function caveRewardPending(name){
+  var R = CAVE_REWARDS[name];
+  return !!(R && !(caveState[R.cave] && caveState[R.cave].reward));
+}
 function interiorOf(id){ var b = buildingById(id); return b ? b.interior : null; }
 var YAOLU = null;
 BUILDINGS.forEach(function(b){ if (b.id === 'yaolu') YAOLU = b; });
@@ -6287,16 +6518,25 @@ function vignetteTalk(n){
   if (!v) return;
   var tk = VIGTASKS[v.id];
   if (!tk){
-    if (vigState[v.id]){ openDialog(v.post); return; }
+    if (vigState[v.id]){
+      if (caveRewardPending(v.name)){ var Rp = CAVE_REWARDS[v.name]; openDialog(v.post.concat(Rp.lines), function(){ grantCaveReward(v.name); }); }
+      else openDialog(v.post);
+      return;
+    }
     openDialog(v.lines, function(){
       vigState[v.id] = 1;
       diary(v.diary);
       if (v.page) gainItem('page', v.page);
       toast('日记记下了：' + v.title, 2600);
+      grantCaveReward(v.name);
     });
     return;
   }
-  if (vigState[v.id] === 1){ openDialog(v.post); return; }
+  if (vigState[v.id] === 1){
+    if (caveRewardPending(v.name)){ var Rp2 = CAVE_REWARDS[v.name]; openDialog(v.post.concat(Rp2.lines), function(){ grantCaveReward(v.name); }); }
+    else openDialog(v.post);
+    return;
+  }
   if (vigState[v.id] === 2){
     var pr = vigProgress(v, tk);
     if (pr.got >= pr.n){
@@ -6307,6 +6547,7 @@ function vignetteTalk(n){
         diary(v.diary);
         if (v.page) gainItem('page', v.page);
         toast('故事完成：' + v.title, 2800);
+        grantCaveReward(v.name);   /* 指鬘、雪山童子的赠礼与各自故事任务衔接：事成之后方赠（他人无此项，自动跳过） */
         renderItems(); renderObjective();
       });
     } else {
@@ -9598,6 +9839,7 @@ function collectSave(){
     pondGot: JSON.parse(JSON.stringify(pondGot)), pondGiven: JSON.parse(JSON.stringify(pondGiven)),
     eggState: eggState, eggLaps: eggLaps, eggDone: !!eggDoneFlag,
     story: JSON.parse(JSON.stringify(ST)),
+    caveState: JSON.parse(JSON.stringify(caveState)),
     introDone: !!introDone, gameEnded: !!gameEnded,
     escort: { active: !!escort.active, done: !!escort.done, x: Math.round(escort.x), y: Math.round(escort.y) },
     diaryLog: diaryLog.slice(), chatLog: chatLog.slice(),
@@ -9682,6 +9924,7 @@ function applySave(d){
   dayCount = d.dayCount || 1;
   herbsGot = d.herbsGot || 0; beadGot = !!d.beadGot;
   afflGone = d.afflGone || 0; chantCountSoul = d.chantCountSoul || 0; taCount = d.taCount || 0;
+  replaceObj(caveState, JSON.parse(JSON.stringify(d.caveState || {})));
   TOWERS.forEach(function(t, i){ t.circled = !!(d.towers && d.towers[i]); });
   pickups.forEach(function(p){
     p.taken = !!(d.pickupsTaken && d.pickupsTaken[p.id]);
@@ -9731,7 +9974,7 @@ function applySave(d){
   /* 临时活物一律散去重生（整体替换、不叠加）：游魄与狱卒各回随机新点，卫队按未赶跑之数补回 */
   dlg = null; dlgEl.classList.remove('open');
   spellPanel.classList.remove('open');
-  ghosts = []; afflictions = []; jailers = []; guards = [];
+  ghosts = []; afflictions = []; jailers = []; guards = []; caveFoes = [];
   sparks = []; lotuses = []; floaters = []; amb = [];
   healPool = 0; healTimer = 0; pondTrans = 0; chantFx = 0; redFlashT = 0;
   spawnWisps();
@@ -9746,6 +9989,8 @@ function applySave(d){
   soundOn = d.soundOn !== false; musicOn = d.musicOn !== false;
   document.getElementById('soundBtn').textContent = '声音：' + (soundOn ? '开' : '关');
   document.getElementById('musicBtn').textContent = '氛围乐：' + (musicOn ? '开' : '关');
+  var cbL = buildingById(world);
+  if (cbL && cbL.cave) buildCaveFoes(cbL);   /* 档若存在洞里，拦路者按已驱退的记录补回 */
   gameStarted = true;
   document.getElementById('startVeil').classList.remove('open');
   document.getElementById('endVeil').classList.toggle('open', gameEnded);
@@ -10586,7 +10831,10 @@ function residentLines(name){
 function residentTalk(n){
   var lines = residentLines(n.name);
   if (!lines) return false;
-  openDialog(lines);
+  if (caveRewardPending(n.name)){
+    var R = CAVE_REWARDS[n.name];
+    openDialog(lines.concat(R.lines), function(){ grantCaveReward(n.name); });
+  } else openDialog(lines);
   return true;
 }
 
@@ -11082,6 +11330,14 @@ function enterBuilding(b){
   sfx.door();
   toast(b.interior.name, 1500);
   diary('推门进了' + b.label + '（' + b.interior.name + '）。');
+  if (b.cave){
+    buildCaveFoes(b);
+    var csE = caveState[b.id] = caveState[b.id] || {};
+    if (!csE.seen){
+      csE.seen = true;
+      diary(b.interior.name + '：洞口进去是一条蜿蜒隧道，串起一间间石室，越往里越暗。蛇群盘踞沿途，暗处还伏着盗贼；走到最深处尽头，才是外道独居的房间。');
+    }
+  } else caveFoes = [];
 }
 /* 入镇：大地图镇口按 E 进入独立小镇地图；出镇从镇门回到大地图镇口前 */
 function enterTown(gate){
@@ -11113,6 +11369,7 @@ function exitTown(){
   sfx.door();
 }
 function exitBuilding(){
+  caveFoes = [];
   if (world === 'longgong'){ boatAt = null; sail = null; }
   var rp = returnPos;
   world = (rp && rp.world) ? rp.world : 'out';
@@ -11178,9 +11435,14 @@ function solidAt(px, py){
     var int = interiorOf(world);
     if (!int) return true;
     if (t.tx < 0 || t.ty < 0 || t.tx >= int.w || t.ty >= int.h) return true;
-    if (t.ty === 0 || t.tx === 0 || t.tx === int.w - 1) return true;
-    var bb2 = buildingById(world);
-    if (t.ty === int.h - 1 && interiorDoorTiles(bb2).indexOf(t.tx) < 0) return true;
+    if (int.layout){
+      var lrow2 = int.layout[t.ty];
+      if (!lrow2 || lrow2[t.tx] === undefined || lrow2[t.tx] === '#') return true;
+    } else {
+      if (t.ty === 0 || t.tx === 0 || t.tx === int.w - 1) return true;
+      var bb2 = buildingById(world);
+      if (t.ty === int.h - 1 && interiorDoorTiles(bb2).indexOf(t.tx) < 0) return true;
+    }
     var idec = int.decor || [];
     for (var di = 0; di < idec.length; di++){
       var dd = idec[di];
@@ -11264,6 +11526,8 @@ function dispelEnemy(e){
   if (e.type === 'guard'){ startGuardFlee(e); return; }   /* 卫队只可赶跑，不可伤杀 */
   if (e.type === 'beast'){ startBeastFlee(e); return; }   /* 野兽只可驱退，不可击杀 */
   if (e.type === 'bandit'){ startBanditFlee(e); return; } /* 山贼只可击退驱散，不可杀伤 */
+  if (e.type === 'cthief'){ startCaveThiefFlee(e); return; } /* 洞中盗贼：只驱散退走，不取性命 */
+  if (e.type === 'snake'){ disperseCaveSnake(e); return; }  /* 洞蛇：驱退回石缝，不杀伤 */
   e.alive = false;
   if (e.type === 'wisp') e.respawn = 240000;    /* 游魄：冷却四分钟后换随机新点重现 */
   if (e.type === 'jailer') e.respawn = 180000;  /* 狱卒：冷却三分钟后换随机新点复活 */
@@ -11325,11 +11589,11 @@ function hitEnemiesIn(cx, cy, rad, opts){
       var kb = opts.knock || 8;
       e.x += (e.x + 8 < player.x + 8 ? -kb : kb); e.y += (e.y < player.y ? -kb * 0.75 : kb * 0.75);
       if (e.hp <= 0){ if (e.type === 'guard') startGuardFlee(e); else dispelEnemy(e); }
-      else if ((e.type === 'beast' || e.type === 'bandit') && e.hp <= 1){ if (e.type === 'beast') startBeastFlee(e); else startBanditFlee(e); }   /* 野兽与山贼：见底前必先逃走，不取性命 */
+      else if ((e.type === 'beast' || e.type === 'bandit' || e.type === 'cthief') && e.hp <= 1){ if (e.type === 'beast') startBeastFlee(e); else if (e.type === 'bandit') startBanditFlee(e); else startCaveThiefFlee(e); }   /* 野兽、山贼与洞中盗贼：见底前必先逃走，不取性命 */
       else sfx.hit();
     }
   }
-  wisps.forEach(test); ghosts.forEach(test); afflictions.forEach(test); jailers.forEach(test); guards.forEach(test); beasts.forEach(test); bandits.forEach(test);
+  wisps.forEach(test); ghosts.forEach(test); afflictions.forEach(test); jailers.forEach(test); guards.forEach(test); beasts.forEach(test); bandits.forEach(test); caveFoes.forEach(test);
   return hit;
 }
 function doSwing(){
@@ -11640,6 +11904,7 @@ function hurtPlayer(fx, fy, dmg){
   if (player.hp <= 0){
     sfx.faint();
     toast('体力耗尽……回到福城休整，重新出发', 3200);
+    caveFoes = [];
     world = 'fucheng';
     player.x = 10 * TILE; player.y = 8 * TILE;
     player.hp = player.maxHp; renderHearts();
@@ -11685,7 +11950,7 @@ function update(dt){
     var fl = floaters[fi]; fl.t += dt; fl.y -= dt * 0.022;
     if (fl.t > fl.life) floaters.splice(fi, 1);
   }
-  [wisps, ghosts, afflictions, jailers, guards].forEach(function(arr){
+  [wisps, ghosts, afflictions, jailers, guards, caveFoes].forEach(function(arr){
     arr.forEach(function(e){ if (e.flash > 0) e.flash -= dt; });
   });
   if (deerHitCd > 0) deerHitCd -= dt;
@@ -12265,6 +12530,59 @@ function update(dt){
       var cdx = player.x + 8 - (BANDIT_SITE.x * TILE + 8), cdy = player.y + 8 - (BANDIT_SITE.y * TILE + 8);
       if (cdx * cdx + cdy * cdy < 52 * 52) banditClimax();
     }
+    /* 洞窟隧道里的拦路者：蛇群沿通道与石室游走巡行，近身噬咬；盗贼伏在石室暗处，
+       人近了才扑出来讨宝，扑中便退开喘一口气。两者都只可驱退、绕开，不可杀伤 */
+    var caveB = buildingById(world);
+    if (caveB && caveB.cave && !dlg){
+      var pcx8 = player.x + 8, pcy8 = player.y + 8;
+      caveFoes.forEach(function(e){
+        if (!e.alive) return;
+        if (!caveFoeCanStand(e.x, e.y)){ e.x = e.hx; e.y = e.hy; }   /* 被击退嵌进岩壁者，退回原位，不卡死 */
+        e.t += dt / 1000;
+        var dx8 = pcx8 - (e.x + 8), dy8 = pcy8 - (e.y + 8);
+        var d8 = Math.sqrt(dx8 * dx8 + dy8 * dy8) || 1;
+        if (e.type === 'snake'){
+          var mvx = 0, mvy = 0;
+          if (d8 < 52){ mvx = dx8 / d8 * e.speed * dt; mvy = dy8 / d8 * e.speed * dt; e.face = dx8 >= 0 ? 1 : -1; }
+          else {
+            var home = e.axis === 'x' ? e.hx : e.hy;
+            var cur = e.axis === 'x' ? e.x : e.y;
+            if (cur > home + e.range) e.dir = -1; else if (cur < home - e.range) e.dir = 1;
+            if (e.axis === 'x'){ mvx = e.dir * e.speed * dt; e.face = e.dir; } else mvy = e.dir * e.speed * dt;
+          }
+          if (mvx && caveFoeCanStand(e.x + mvx, e.y)) e.x += mvx; else if (mvx) e.dir = -e.dir;
+          if (mvy && caveFoeCanStand(e.x, e.y + mvy)) e.y += mvy; else if (mvy) e.dir = -e.dir;
+          if (Math.abs(e.x + 8 - pcx8) < 12 && Math.abs(e.y + 8 - pcy8) < 12) hurtPlayer(e.x + 8, e.y + 8, 1);
+        } else {
+          if (e.fleeing){
+            var fx8 = -dx8 / d8 * 0.085 * dt, fy8 = -dy8 / d8 * 0.085 * dt;
+            if (caveFoeCanStand(e.x + fx8, e.y)) e.x += fx8;
+            if (caveFoeCanStand(e.x, e.y + fy8)) e.y += fy8;
+            e.fleeT += dt;
+            if (e.fleeT > 2600 || d8 > 380) e.alive = false;
+            return;
+          }
+          if (e.state === 'hide'){
+            if (d8 < 74){ e.state = 'chase'; if (!e.shouted){ e.shouted = true; toast('石室暗处扑出一个盗贼，伸手讨宝！', 2400); } }
+            return;
+          }
+          if (e.coolT > 0){
+            e.coolT -= dt;
+            var bx8 = -dx8 / d8 * 0.03 * dt, by8 = -dy8 / d8 * 0.03 * dt;
+            if (caveFoeCanStand(e.x + bx8, e.y)) e.x += bx8;
+            if (caveFoeCanStand(e.x, e.y + by8)) e.y += by8;
+            return;
+          }
+          if (d8 < 190){
+            var cvx = dx8 / d8 * 0.034 * dt, cvy = dy8 / d8 * 0.034 * dt;
+            if (caveFoeCanStand(e.x + cvx, e.y)) e.x += cvx;
+            if (caveFoeCanStand(e.x, e.y + cvy)) e.y += cvy;
+            e.face = dx8 >= 0 ? 1 : -1;
+          }
+          if (Math.abs(e.x + 8 - pcx8) < 12 && Math.abs(e.y + 8 - pcy8) < 12){ hurtPlayer(e.x + 8, e.y + 8, 1); e.coolT = 1300; }
+        }
+      });
+    }
     /* 护送 */
     if (escort.active && !escort.done && !dlg){
       var ex2 = escort.x + 8, ey2 = escort.y + 8;
@@ -12325,8 +12643,11 @@ function update(dt){
     camY = Math.max(0, Math.min(Math.max(0, curH() * TILE - VIEW_H), player.y + 8 - VIEW_H / 2));
   } else {
     var int2 = interiorOf(world);
-    camX = (int2.w * TILE - VIEW_W) / 2;
-    camY = (int2.h * TILE - VIEW_H) / 2;
+    /* 小室居中；大过画面的室内（洞窟隧道）镜头随人走，钳在室内边缘内 */
+    if (int2.w * TILE <= VIEW_W) camX = (int2.w * TILE - VIEW_W) / 2;
+    else camX = Math.max(0, Math.min(int2.w * TILE - VIEW_W, player.x + 8 - VIEW_W / 2));
+    if (int2.h * TILE <= VIEW_H) camY = (int2.h * TILE - VIEW_H) / 2;
+    else camY = Math.max(0, Math.min(int2.h * TILE - VIEW_H, player.y + 8 - VIEW_H / 2));
   }
 }
 
@@ -13159,7 +13480,9 @@ function applyCaveGloom(now){
   if (!int) return;
   var dg = darkCanvas.getContext('2d');
   dg.clearRect(0, 0, VIEW_W, VIEW_H);
-  dg.fillStyle = 'rgba(6,6,10,0.52)';
+  /* 越深越暗：洞口一带 0.40，走到隧道尽头沉到 0.70，只剩火光与随身光圈 */
+  var depthG = int.doorY > 0 ? Math.max(0, Math.min(1, (int.doorY - Math.floor(player.y / TILE)) / int.doorY)) : 0;
+  dg.fillStyle = 'rgba(6,6,10,' + (0.40 + depthG * 0.30).toFixed(3) + ')';
   dg.fillRect(0, 0, VIEW_W, VIEW_H);
   dg.globalCompositeOperation = 'destination-out';
   function hole(hx, hy, r, a){
@@ -13175,7 +13498,7 @@ function applyCaveGloom(now){
     else if (d.k === 'lamp' || d.k === 'lampstand') hole(hx, hy, 48, 0.8);                                 /* 石灯／油灯 */
     else if (d.k === 'censer') hole(hx, hy, 26, 0.45);                                                     /* 香炉微光 */
   });
-  hole(player.x - camX + 8, player.y - camY + 8, 62, 0.75);                     /* 玩家身边 */
+  hole(player.x - camX + 8, player.y - camY + 8, 62 + (inv.pearl ? 55 : 0) + (inv.sharkCandle ? 24 : 0), 0.75);   /* 玩家身边：龙女明珠、鲛人烛在洞里格外显出用处，光圈大一圈 */
   dg.globalCompositeOperation = 'source-over';
   ctx.drawImage(darkCanvas, 0, 0);
   if (firePos){
@@ -13235,15 +13558,19 @@ function render(now){
     var curB = buildingById(world);
     var idts = interiorDoorTiles(curB);
     for (var ty = 0; ty < int.h; ty++) for (var tx = 0; tx < int.w; tx++){
-      var ch = world === 'longgong' ? 'p' : 'i';
-      if (ty === 0 || tx === 0 || tx === int.w - 1 || (ty === int.h - 1 && idts.indexOf(tx) < 0)) ch = world === 'longgong' ? 'q' : '#';
-      if (ty === int.h - 1 && idts.indexOf(tx) >= 0) ch = 'P';
+      var ch;
+      if (int.layout){ ch = int.layout[ty][tx] === '#' ? '#' : 'i'; if (ty === int.h - 1 && idts.indexOf(tx) >= 0) ch = 'P'; }
+      else {
+        ch = world === 'longgong' ? 'p' : 'i';
+        if (ty === 0 || tx === 0 || tx === int.w - 1 || (ty === int.h - 1 && idts.indexOf(tx) < 0)) ch = world === 'longgong' ? 'q' : '#';
+        if (ty === int.h - 1 && idts.indexOf(tx) >= 0) ch = 'P';
+      }
       ctx.drawImage(TILES[ch], tx * TILE - camX, ty * TILE - camY);
     }
     if (curB && curB.cave){
       /* 洞内岩相：墙是岩壁、地是碎石，顶上垂着钟乳，越往里越暗 */
       for (var cy2 = 0; cy2 < int.h; cy2++) for (var cx2 = 0; cx2 < int.w; cx2++){
-        var edge2 = (cy2 === 0 || cx2 === 0 || cx2 === int.w - 1 || (cy2 === int.h - 1 && idts.indexOf(cx2) < 0));
+        var edge2 = int.layout ? (int.layout[cy2][cx2] === '#') : (cy2 === 0 || cx2 === 0 || cx2 === int.w - 1 || (cy2 === int.h - 1 && idts.indexOf(cx2) < 0));
         var hh2 = ((cx2 * 73 + cy2 * 149) % 5);
         ctx.fillStyle = edge2 ? 'rgba(22,18,14,' + (0.62 + hh2 * 0.05) + ')' : 'rgba(28,24,18,' + (0.10 + hh2 * 0.03) + ')';
         ctx.fillRect(cx2 * TILE - camX, cy2 * TILE - camY, TILE, TILE);
@@ -13253,6 +13580,11 @@ function render(now){
           ctx.moveTo(sx3 - 4, sy3); ctx.lineTo(sx3 + 4, sy3); ctx.lineTo(sx3, sy3 + 9 + (cx2 % 4)); ctx.closePath(); ctx.fill();
         }
         if (!edge2 && (cx2 * 31 + cy2 * 57) % 7 === 0){ ctx.fillStyle = 'rgba(200,190,170,.18)'; ctx.fillRect(cx2 * TILE - camX + 4, cy2 * TILE - camY + 9, 3, 2); }
+        if (int.layout && edge2 && cy2 + 1 < int.h && int.layout[cy2 + 1][cx2] !== '#' && (cx2 * 37 + cy2 * 91) % 4 === 0){
+          ctx.fillStyle = '#4a443c'; ctx.beginPath();
+          var sx4 = cx2 * TILE - camX + 8, sy4 = (cy2 + 1) * TILE - camY;
+          ctx.moveTo(sx4 - 3, sy4); ctx.lineTo(sx4 + 3, sy4); ctx.lineTo(sx4, sy4 + 6 + (cx2 % 3)); ctx.closePath(); ctx.fill();
+        }
       }
     }
     /* 梁枋：顶墙之下压一道深梁金线，屋里有了檐下结构，不再是一圈光板墙 */
@@ -13291,9 +13623,10 @@ function render(now){
     }
     var drawablesI = [];
     allNPCs().forEach(function(n){ drawablesI.push({ y: n.y * TILE, n: n }); });
+    if (curB && curB.cave) caveFoes.forEach(function(e){ if (e.alive) drawablesI.push({ y: e.y, f: e }); });
     drawablesI.push({ y: player.y, p: true });
     drawablesI.sort(function(a, b){ return a.y - b.y; });
-    drawablesI.forEach(function(d){ if (d.n) drawNPC(d.n, now); else drawPlayer(now); });
+    drawablesI.forEach(function(d){ if (d.n) drawNPC(d.n, now); else if (d.f) drawCaveFoe(d.f, now); else drawPlayer(now); });
     drawSparksLotuses();
     drawAmb(false);
     applyNight(0.3);
