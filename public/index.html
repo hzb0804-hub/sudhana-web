@@ -3301,15 +3301,22 @@ var BUILDINGS = [
         lines:[ L('宫中侍卫','（侍卫按刀而立，目不斜视）宫门之内，止语止步。小师父是客，王上吩咐过，以礼相待。') ] },
       { name:'宫中侍卫', x:10, y:7, kind:'villager', robe:'#5c4a6e', trim:'#382c46', questRole:'none',
         lines:[ L('宫中侍卫','（侍卫压低声音）听说山里的白鹿会说话……真的假的？我们当差的，只盼着别真有开猎那一天。') ] } ], items:[ {kind:'page', x:3, y:8} ] } },
-  /* 南山石窟：山贼据点之侧的洞窟，洞中住着几位外道修行者（人物画廊，只对话，不可击杀） */
-  { id:'shandong', x:30, y:108, w:4, h:3, roof:'#6e675c', label:'南山石窟', hut:true, interior:{ name:'南山石窟', w:16, h:12, doorX:8, npcs:[
-      { name:'苦行外道', x:3, y:3, kind:'sage', robe:'#8a8172', trim:'#5c564a', questRole:'none', lines:null },
-      { name:'断见外道', x:7, y:3, kind:'sage', robe:'#4a5e6e', trim:'#2c3a46', questRole:'none', lines:null },
-      { name:'乐行外道', x:11, y:3, kind:'villager', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', lines:null },
-      { name:'占星外道', x:5, y:7, kind:'sage', robe:'#5c4a6e', trim:'#382c46', questRole:'none', lines:null },
-      { name:'拜火外道', x:9, y:7, kind:'villager', robe:'#a03a24', trim:'#5c1f12', questRole:'none', lines:null },
-      { name:'指鬘外道', x:13, y:8, kind:'sage', robe:'#6e3b2a', trim:'#3a1f14', questRole:'none', vigNpc:true, vigId:'anguli', lines:null },
-      { name:'雪山童子', x:1, y:9, kind:'child', robe:'#e8e3f2', trim:'#8a8172', questRole:'none', vigNpc:true, vigId:'xueshan', lines:null } ], items:[ {kind:'herbItem', x:13, y:9, herb:'lingzhi'} ] } }
+  /* 南山石窟：山贼据点之侧的洞窟，如今只住指鬘外道一人（其故事原样保留，只对话，不可击杀） */
+  { id:'shandong', x:30, y:108, w:4, h:3, roof:'#6e675c', label:'南山石窟', hut:true, cave:true, interior:{ name:'南山石窟', w:16, h:12, doorX:8, npcs:[
+      { name:'指鬘外道', x:13, y:8, kind:'sage', robe:'#6e3b2a', trim:'#3a1f14', questRole:'none', vigNpc:true, vigId:'anguli', lines:null } ], items:[ {kind:'herbItem', x:13, y:9, herb:'lingzhi'} ] } },
+  /* 外道分窟：一窟一人，分散在各片山区，各守其洞、各修其行（只对话，不可击杀） */
+  { id:'kuxingdong', x:8, y:22, w:4, h:3, roof:'#6e675c', label:'修罗山苦行窟', hut:true, cave:true, interior:{ name:'修罗山苦行窟', w:13, h:10, doorX:6, npcs:[
+      { name:'苦行外道', x:5, y:3, kind:'sage', robe:'#8a8172', trim:'#5c564a', questRole:'none', lines:null } ], items:[] } },
+  { id:'duanjiandong', x:40, y:10, w:4, h:3, roof:'#6e675c', label:'北山断见窟', hut:true, cave:true, interior:{ name:'北山断见窟', w:13, h:10, doorX:6, npcs:[
+      { name:'断见外道', x:6, y:3, kind:'sage', robe:'#4a5e6e', trim:'#2c3a46', questRole:'none', lines:null } ], items:[] } },
+  { id:'xueshandong', x:134, y:4, w:4, h:3, roof:'#6e675c', label:'妙峰雪窟', hut:true, cave:true, interior:{ name:'妙峰雪窟', w:13, h:10, doorX:6, npcs:[
+      { name:'雪山童子', x:6, y:3, kind:'child', robe:'#e8e3f2', trim:'#8a8172', questRole:'none', vigNpc:true, vigId:'xueshan', lines:null } ], items:[] } },
+  { id:'zhanxingdong', x:166, y:6, w:4, h:3, roof:'#6e675c', label:'东山占星窟', hut:true, cave:true, interior:{ name:'东山占星窟', w:13, h:10, doorX:6, npcs:[
+      { name:'占星外道', x:6, y:3, kind:'sage', robe:'#5c4a6e', trim:'#382c46', questRole:'none', lines:null } ], items:[] } },
+  { id:'lexingdong', x:8, y:70, w:4, h:3, roof:'#6e675c', label:'西林乐行窟', hut:true, cave:true, interior:{ name:'西林乐行窟', w:13, h:10, doorX:6, npcs:[
+      { name:'乐行外道', x:6, y:3, kind:'villager', robe:'#a8842c', trim:'#7a5c1a', questRole:'none', lines:null } ], items:[] } },
+  { id:'baihuodong', x:122, y:102, w:4, h:3, roof:'#6e675c', label:'熔岩拜火窟', hut:true, cave:true, interior:{ name:'熔岩拜火窟', w:13, h:10, doorX:6, npcs:[
+      { name:'拜火外道', x:6, y:3, kind:'villager', robe:'#a03a24', trim:'#5c1f12', questRole:'none', lines:null } ], items:[] } }
 ];
 /* ---------- 室内陈设：民居有家具与佛龛，殿内有佛像格局（皆避开门道与对话站位） ---------- */
 var ARHAT = [
@@ -3560,18 +3567,74 @@ DECOR.wangong = [
   { k:'cushion', x:7, y:6, solid:false }
 ];
 DECOR.shandong = [
-  { k:'stove', x:7, y:5, name:'火塘', text:'洞中一塘火，终年不熄。拜火外道守着它，说火里住着一位老神，看了人间一万年。' },
-  { k:'bed', x:2, y:1, h:2, name:'石床', text:'石床上只铺一层干草。苦行外道说，身子受的苦，是替来世赎的债。' },
-  { k:'bed', x:12, y:1, h:2, name:'石床', text:'这张石床空着，草铺得整齐。洞里的人说，那是留给过路人的，山里夜凉，洞里暖和。' },
+  { k:'lamp', x:7, y:5, name:'石灯', text:'洞里一盏石灯，灯芯细细的，亮得不高。指鬘说，灯不用亮，看得清手里的指头，就够了。' },
+  { k:'bed', x:2, y:1, h:2, name:'石床', text:'石床上只铺一层干草，是指鬘睡的。他夜里睡得少，大半时候坐在灯下数指头。' },
+  { k:'bed', x:12, y:1, h:2, name:'石床', text:'这张石床空着，草铺得整齐。指鬘说，那是留给过路人的，山里夜凉，洞里暖和。' },
   { k:'cushion', x:4, y:9, solid:false },
   { k:'cushion', x:7, y:9, solid:false },
   { k:'cushion', x:10, y:9, solid:false },
-  { k:'jar', x:1, y:9, name:'水缸', text:'缸里的水是洞顶滴下来的，一滴一滴，接了半缸。占星外道说，听滴水，能数出自己的心跳乱不乱。' },
-  { k:'shelf', x:13, y:5, name:'石龛', text:'龛里供着些奇奇怪怪的东西：一块像兽的石头、一截雷击木、一把不知谁留下的旧扇。洞里的人各拜各的，互不相扰。' },
-  { k:'plant', x:13, y:9, name:'洞口草', text:'洞口一丛草，见着一点天光，长得格外精神。乐行外道说，你看，做草也不必往深山里钻，有光就长。' },
-  { k:'rock', x:4, y:4, name:'石笋', text:'石笋从地里长出来，一寸一寸，是洞顶的水一滴一滴喂大的。洞里被石柱隔成几间小室，各修各的，互不相扰。' },
+  { k:'jar', x:1, y:9, name:'水缸', text:'缸里的水是洞顶滴下来的，一滴一滴，接了半缸。指鬘数指头数得口干，就喝一口，接着数。' },
+  { k:'shelf', x:13, y:5, name:'石龛', text:'龛里横着一把锈刀，是指鬘当年弃下的那把。他说，留着它，看见它，就想起那个「停」字。' },
+  { k:'plant', x:13, y:9, name:'洞口草', text:'洞口一丛草，见着一点天光，长得格外精神。指鬘有时对着它坐一会儿，说草不知道从前，也挺好。' },
+  { k:'rock', x:4, y:4, name:'石笋', text:'石笋从地里长出来，一寸一寸，是洞顶的水一滴一滴喂大的。洞里静得很，只听得见滴水和数指头的声音。' },
   { k:'rock', x:12, y:4 },
   { k:'rock', x:6, y:8 }
+];
+/* 苦行窟：石床、蒲团、豆灯——断食枯坐，一物不多 */
+DECOR.kuxingdong = [
+  { k:'bed', x:2, y:1, h:2, name:'石床', text:'石床上只铺一层干草，薄得硌人。苦行外道说，睡得太舒服，心就忘了债还没还清。' },
+  { k:'cushion', x:5, y:3, solid:false },
+  { k:'cushion', x:5, y:6, solid:false },
+  { k:'rock', x:10, y:2, name:'石笋', text:'石笋立在洞角，一寸一寸地长。苦行外道说，他与这石笋比赛：看谁熬得久。' },
+  { k:'jar', x:1, y:8, name:'水缸', text:'缸里大半缸清水，是他一天的份额：断食不断水，水喝完了，今天就不再添。' },
+  { k:'lamp', x:9, y:7, name:'豆灯', text:'一盏豆灯，油只有小半盏。他说，灯也断食，亮一分，是一分。' }
+];
+/* 断见窟：茶桌、卧榻、盆花——日子过得松快，处处是现成的好时光 */
+DECOR.duanjiandong = [
+  { k:'table', x:5, y:5, w:2, name:'茶桌', text:'桌上一壶粗茶、两只碗。断见外道说，一只自己喝，一只留给偶然来的人：偶然，才有意思。' },
+  { k:'chair', x:5, y:6 },
+  { k:'bed', x:10, y:1, h:2, name:'卧榻', text:'榻上被褥松软，枕边一本翻烂的闲书。他午后必睡一觉，说来世管不着，先把今生的觉睡足。' },
+  { k:'plant', x:2, y:2, name:'盆花', text:'一盆野花，开得正好。他说花开三日就谢，谢了也好，他看了三日，不亏。' },
+  { k:'plant', x:10, y:7, name:'盆花', text:'这盆是新移的，还没开。他说，开不开随它，他不替花发愁。' },
+  { k:'jar', x:1, y:8, name:'茶缸', text:'缸里存的是山泉水，沏茶专使它。他说，水没有来世，水只有这一缸，喝一口少一口，更要喝得高兴。' }
+];
+/* 雪窟：偈壁、经函、蒲团——童子刻偈守洞，冷而明净 */
+DECOR.xueshandong = [
+  { k:'rock', x:9, y:2, name:'偈壁', text:'壁上刻着两行字，刻痕还新：「诸行无常，是生灭法；生灭灭已，寂灭为乐。」下半句旁边，留着补刻的浅痕。' },
+  { k:'shelf', x:2, y:1, name:'经函', text:'石台上放着几函旧经，是童子一路背上山的。他说，经在，偈就不孤单。' },
+  { k:'cushion', x:6, y:3, solid:false },
+  { k:'cushion', x:6, y:6, solid:false },
+  { k:'bed', x:10, y:6, h:2, name:'石床', text:'石床上铺着一件旧衣当被。妙峰山上夜里冷，童子说，冷得清醒，正好背偈。' },
+  { k:'lamp', x:3, y:6, name:'油灯', text:'灯下放着一把小凿子，是刻偈用的。童子说，字刻进石里，风就吹不走了。' }
+];
+/* 占星窟：星图经架、天窗、浑象桌——夜里观星，白日补图 */
+DECOR.zhanxingdong = [
+  { k:'shelf', x:2, y:1, name:'星图架', text:'架上卷着一轴轴星图，边角都磨毛了。占星外道说，一颗星一张图，五十年，才画满这一架。' },
+  { k:'shelf', x:10, y:1, name:'星图架', text:'这一架是历书与推步的稿子，字小得像蚂蚁。他说，星不等人，稿子得趁眼睛还好时写完。' },
+  { k:'cushion', x:6, y:3, solid:false },
+  { k:'table', x:8, y:6, w:2, name:'观星桌', text:'桌上摊着今晚的星盘，朱点标着客星的位置。他每晚坐洞口看，看完回来补一笔。' },
+  { k:'chair', x:8, y:7 },
+  { k:'lamp', x:3, y:6, name:'油灯', text:'灯罩着红纸：观星的人怕白光晃眼，红光下，眼睛能守得久些。' },
+  { k:'rock', x:2, y:4, name:'天窗石', text:'洞顶裂开一线，正对着这块石头。夜里星光从裂缝里漏下来，落在石上，像一封没写完的信。' }
+];
+/* 乐行窟：果灶、饭桌、盆栽——烤果待客，修行先修一张笑脸 */
+DECOR.lexingdong = [
+  { k:'stove', x:8, y:3, name:'果灶', text:'灶上烤着一串野果，甜香满洞。乐行外道说，果子熟了先敬客，客不来，就敬自己，一样是敬。' },
+  { k:'table', x:3, y:5, w:2, name:'饭桌', text:'桌上摆着干果、野菜和一壶果酒，杯子却有四只。他说，多备的杯子，是给还没进门的人留的。' },
+  { k:'chair', x:3, y:6 },
+  { k:'cushion', x:6, y:6, solid:false },
+  { k:'plant', x:10, y:7, name:'盆栽', text:'盆里种的是一棵小果树，刚挂了两个青果。他天天看，说看着果子红起来，就是修行。' },
+  { k:'jar', x:1, y:8, name:'酒缸', text:'缸里是自酿的果酒，封口压着石头。他说酒不催人，人也别催酒，时候到了，自然香。' }
+];
+/* 拜火窟：火塘居中，蒲团环列——守火如守心，一夜添柴三回 */
+DECOR.baihuodong = [
+  { k:'stove', x:6, y:5, name:'火塘', text:'洞中一塘火，终年不熄。拜火外道守着它，说火里住着一位老神，看了人间一万年。' },
+  { k:'cushion', x:4, y:5, solid:false },
+  { k:'cushion', x:8, y:5, solid:false },
+  { k:'cushion', x:6, y:7, solid:false },
+  { k:'censer', x:3, y:2, name:'香炉', text:'炉里燃的是松枝与乳香，是敬火的供品。他说，火吃香，人闻香，各得其所。' },
+  { k:'rock', x:10, y:2, name:'火纹石', text:'石头被百年的烟火熏出一层红纹。他说，这是火签的名，签了一百年了。' },
+  { k:'jar', x:10, y:7, name:'柴棚角', text:'角落里码着劈好的干柴，按粗细排着。他夜里起来添三回柴，风雨无阻：火塘的夜，比人的夜长。' }
 ];
 
 BUILDINGS.forEach(function(b){
@@ -4056,7 +4119,7 @@ function drawBuilding(g, b, camX, camY){
   var px = b.x * TILE - camX, py = b.y * TILE - camY;
   var w = b.w * TILE, h = b.h * TILE;
   if (b.gate && b.id === 'longgong'){ drawDragonGate(g, px, py, w, h); return; }
-  if (b.id === 'shandong'){ drawCaveMouth(g, b, px, py, w, h); return; }
+  if (b.cave){ drawCaveMouth(g, b, px, py, w, h); return; }
   var wallTop = py + h * 0.42, wallH = py + h - 2 - wallTop;
   var roofDark = shadeHex(b.roof, 0.7), roofLite = shadeHex(b.roof, 1.15);
   /* 檐：带瓦垄与翘角的一层檐（寺、民居、楼阁共用） */
@@ -5661,7 +5724,7 @@ function townResidentLines(name){
     return qu;
   }
   if (name === '苦行外道'){
-    return [ L(name,'（苦行外道瘦得只剩一把骨头，盘坐在石床上，眼睛却亮）我断食三年了。身子是债主，饿它一分，债就少一分。等债还清了，我就解脱了。'),
+    return [ L(name,'（苦行外道瘦得只剩一把骨头，盘坐在石床前的蒲团上，眼睛却亮）我断食三年了。身子是债主，饿它一分，债就少一分。等债还清了，我就解脱了。'),
              L(name,'你们佛家讲中道？哼，苦都不肯吃，要什么解脱。……不过，你这娃娃眼神干净，我不讨厌。坐，听听洞里的水声，它比我的道理好听。') ];
   }
   if (name === '断见外道'){
@@ -5670,7 +5733,7 @@ function townResidentLines(name){
   }
   if (name === '乐行外道'){
     return [ L(name,'（乐行外道正烤着一串野果，笑呵呵地递你一颗）修行修行，把脸修苦了，那是修错了。我这一门，讲的是顺天应命、乐在其中。'),
-             L(name,'苦行那老哥断食，我烤果子，我俩吵了一辈子，谁也没说服谁。可这洞里，少了谁都不行，你说怪不怪？') ];
+             L(name,'苦行那老哥住在西边修罗山里断食，我住这西林窟里烤果子，隔着大老远，见一面还要吵一架，谁也没说服谁。可这世上的修行，少了哪一种，都不齐全，你说怪不怪？') ];
   }
   if (name === '占星外道'){
     return [ L(name,'（占星外道仰着头，洞顶只有一线天光）我看星五十年了。人的命，七分在星，三分在己。那三分，够你走很远了。'),
@@ -5708,6 +5771,13 @@ var LAMPS = [];
   addLamp(82, 33, 'out', 80, 'stone');      /* 精舍门前 */
   addLamp(42, 27, 'out', 85, 'stone');      /* 王城旧地 */
   addLamp(171, 43, 'out', 165, 'light');    /* 海边灯塔 */
+  addLamp(10, 25, 'out', 80, 'stone');      /* 修罗山苦行窟口 */
+  addLamp(42, 13, 'out', 80, 'stone');      /* 北山断见窟口 */
+  addLamp(136, 7, 'out', 80, 'stone');      /* 妙峰雪窟口 */
+  addLamp(168, 9, 'out', 80, 'stone');      /* 东山占星窟口 */
+  addLamp(10, 73, 'out', 80, 'stone');      /* 西林乐行窟口 */
+  addLamp(124, 105, 'out', 80, 'stone');    /* 熔岩拜火窟口 */
+  addLamp(32, 111, 'out', 80, 'stone');     /* 南山石窟口 */
   TOWERS.forEach(function(t){ addLamp(t.x + 1, t.y + 1, 'out', 78, 'stone'); });   /* 诸塔之侧 */
   Object.keys(TOWNS).forEach(function(tid){ TOWNS[tid].lamps.forEach(function(l){ addLamp(l.x, l.y, tid, l.r, 'stone'); }); });
 })();
@@ -5863,7 +5933,7 @@ var VIGNETTES = [
             L('雪山童子','那罗刹在崖上念：「诸行无常，是生灭法。」只半偈，下半句，他要拿我的身子换。我把后半句记在石上、树上、路上——「生灭灭已，寂灭为乐」——然后纵身跳了下去。'),
             L('雪山童子','半空里，罗刹现了帝释的真身，把我稳稳接住。他说：我试的不是你的胆，是你求法的真心。法这东西，轻飘飘半张纸，沉甸甸一条命，端的看人怎么捧。') ],
     post:[ L('雪山童子','（童子摩挲着洞壁上刻的偈子）偈子我刻在这儿了。来的人看得见，就不算白跳那一回。') ],
-    diary:'南山石窟遇雪山童子：自述为罗刹半偈舍身、帝释现身接住的本事。出《大般涅槃经》雪山童子事。' },
+    diary:'妙峰雪窟遇雪山童子：自述为罗刹半偈舍身、帝释现身接住的本事。出《大般涅槃经》雪山童子事。' },
   { id:'guizimu', npc:true, name:'鬼子母', title:'鬼子母失子知痛', page:1,
     lines:[ L('鬼子母','（佛殿侧廊，一位妇人抱着一个孩子，神色慈和。殿里的人说，她就是鬼子母）小师父，你可知道，我从前是吃孩子的？'),
             L('鬼子母','我有一千个孩子，最疼的是最小的一个。佛把他收进钵里，我找遍天地，急得发狂。佛问我：你失一个就痛成这样，那些被你吃掉孩子的母亲，痛不痛？'),
@@ -13083,8 +13153,10 @@ function drawLampPoint(now){
 }
 /* 暗室明亮：点灯前大慈寺大殿偏暗（只留玩家身边与长明灯的微光）；点灯时暖光自灯点扩散、暗幕渐退，点亮后暖亮长留 */
 
-/* 洞内幽暗：满洞沉暗，只留洞口天光、火塘火光与玩家身边一圈 */
+/* 洞内幽暗：满洞沉暗，只留洞口天光、洞中光源（火塘／灯）与玩家身边一圈；各窟按自身陈设取光 */
 function applyCaveGloom(now){
+  var int = interiorOf(world);
+  if (!int) return;
   var dg = darkCanvas.getContext('2d');
   dg.clearRect(0, 0, VIEW_W, VIEW_H);
   dg.fillStyle = 'rgba(6,6,10,0.52)';
@@ -13095,15 +13167,22 @@ function applyCaveGloom(now){
     gr.addColorStop(0, 'rgba(0,0,0,' + a + ')'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     dg.fillStyle = gr; dg.beginPath(); dg.arc(hx, hy, r, 0, Math.PI * 2); dg.fill();
   }
-  hole(8.5 * TILE - camX, 11.4 * TILE - camY, 120, 0.95);                       /* 洞口天光 */
-  hole(7.5 * TILE - camX, 5.5 * TILE - camY, 74 + Math.sin(now / 160) * 6, 0.9); /* 火塘 */
+  hole((int.doorX + 0.5) * TILE - camX, (int.doorY + 0.4) * TILE - camY, 120, 0.95);   /* 洞口天光 */
+  var firePos = null;
+  (int.decor || []).forEach(function(d){
+    var hx = (d.x + (d.w || 1) / 2) * TILE - camX, hy = (d.y + 0.5) * TILE - camY;
+    if (d.k === 'stove'){ firePos = { x: hx, y: hy }; hole(hx, hy, 74 + Math.sin(now / 160) * 6, 0.9); }   /* 火塘／果灶 */
+    else if (d.k === 'lamp' || d.k === 'lampstand') hole(hx, hy, 48, 0.8);                                 /* 石灯／油灯 */
+    else if (d.k === 'censer') hole(hx, hy, 26, 0.45);                                                     /* 香炉微光 */
+  });
   hole(player.x - camX + 8, player.y - camY + 8, 62, 0.75);                     /* 玩家身边 */
   dg.globalCompositeOperation = 'source-over';
   ctx.drawImage(darkCanvas, 0, 0);
-  var fx = 7.5 * TILE - camX, fy = 5.5 * TILE - camY;
-  var fg = ctx.createRadialGradient(fx, fy, 4, fx, fy, 60);
-  fg.addColorStop(0, 'rgba(255,170,70,.30)'); fg.addColorStop(1, 'rgba(255,170,70,0)');
-  ctx.fillStyle = fg; ctx.fillRect(fx - 60, fy - 60, 120, 120);
+  if (firePos){
+    var fg = ctx.createRadialGradient(firePos.x, firePos.y, 4, firePos.x, firePos.y, 60);
+    fg.addColorStop(0, 'rgba(255,170,70,.30)'); fg.addColorStop(1, 'rgba(255,170,70,0)');
+    ctx.fillStyle = fg; ctx.fillRect(firePos.x - 60, firePos.y - 60, 120, 120);
+  }
 }
 
 function applyLampLight(now){
@@ -13161,7 +13240,7 @@ function render(now){
       if (ty === int.h - 1 && idts.indexOf(tx) >= 0) ch = 'P';
       ctx.drawImage(TILES[ch], tx * TILE - camX, ty * TILE - camY);
     }
-    if (world === 'shandong'){
+    if (curB && curB.cave){
       /* 洞内岩相：墙是岩壁、地是碎石，顶上垂着钟乳，越往里越暗 */
       for (var cy2 = 0; cy2 < int.h; cy2++) for (var cx2 = 0; cx2 < int.w; cx2++){
         var edge2 = (cy2 === 0 || cx2 === 0 || cx2 === int.w - 1 || (cy2 === int.h - 1 && idts.indexOf(cx2) < 0));
@@ -13219,7 +13298,7 @@ function render(now){
     drawAmb(false);
     applyNight(0.3);
     if (world === 'fosi') applyLampLight(now);
-    if (world === 'shandong') applyCaveGloom(now);
+    if (curB && curB.cave) applyCaveGloom(now);
     drawFloaters();
     drawInteractHint();
     drawRedFlash();
