@@ -1,0 +1,48 @@
+素材出处与授权记录
+====================
+
+一、Ninja Adventure - Asset Pack（主素材，本轮已整合部分）
+  作者：Pixel-Boy 与 AAA
+  来源：原作者 itch.io 页面 https://pixel-boy.itch.io/ninja-adventure-asset-pack
+        本轮实际取自原作者官方 GitHub 仓库 pixel-boy/NinjaAdventure（该仓库地址由 itch.io 原页面公示）
+  授权：Creative Commons Zero（CC0），可商用，可修改，无需署名（原页面与仓库 README 均有明示）
+  本轮取用件：
+    assets/na_tree1.png  自原包 tileset_village_abandoned.png 裁出的整棵圆冠大树（宽冠型）
+    assets/na_tree2.png  自同图裁出的整棵圆冠大树（高冠带根型）
+    assets/na_tuft.png   原包 destroyable/grass.png 草丛单图（16×16），接入地面草簇细节层
+    assets/na_flower.png 自原包 tileset_animated.png 裁出的花簇单图（16×16），接入花带细节层
+  用法：接入本作树冠分层绘制（脚底锚点、按 y 排序），与自绘树冠按坐标混用；
+        和风题材与本作相近，未做内容描摹，仅取原包图块本体按 CC0 条款使用。
+  地形与水系说明：原包在该仓库中的地形件为 autotile 团块式（草地、水面以团块
+        边缘过渡、非方格整砖），无法直接铺入本作方格瓦片体系，故地形基底与
+        水面、水岸过渡仍用自绘瓦片，只取用上列草丛、花簇单图作地面细节；
+        若后续取得原包完整 tileset 的方格水面件，再按同一记录替换接入。
+
+二、未整合的候选（仅作渲染手法参考，未取用任何图块）
+  pixlab24 tileset 15333：聚合站收集上传，授权不清，按结论不整合。
+  Jadewood Meadow Village FREE、Kenney 两包、Bensri Nature & Cliff：
+    授权已核（可商用），用户已定主用 Ninja Adventure，本轮未取用，留待后续如需再议。
+
+三、用户本人提供的图版（2027-01-01 本轮接入，权利归用户）
+  以下图版由用户本人提供并指定接入，均为用户自有素材：
+    assets/spr_shancai.png   善财童子行走图（四方向×三帧，48×64 规格），
+                             切片、白底抠图成透明后接入人物管线。
+    assets/spr_wenshu.png    文殊菩萨行走图（四方向×三帧，48×64 规格），
+                             游戏内按善财 1.45 倍体量渲染。
+    assets/veg_sheet.png     植被十六种图版（松、垂柳、菩提、樱、银杏、竹、
+                             红枫、玉兰、杜鹃、蕨与石、桂花、小松、芒草、
+                             雏菊、彼岸花、莲花），切片抠图后作植被层，
+                             按物种与地理配植；接入前作轻度降饱和处理。
+    assets/animals_sheet.png 动物图版（绿鹦鹉栖息四向与飞行四姿、小鹿四姿、
+                             牡鹿四向），作林间生灵与鹿群接入，一律友好。
+    assets/deerking_sheet.png 九色鹿王图版（九姿：站立三向、行走、奔跃、
+                             饮水、卧息、背向），鹿王本体专用。
+    assets/ghost_water.png   女鬼四向图（浅紫衣、水雾飘尾）：沉渊水鬼 Boss
+                             本体兼水边游魂。
+    assets/ghost_male.png    男鬼四向图（浅紫衣、紫绦、发簪、须）：野外游魂，
+                             与女鬼按个体分派。
+    assets/preta.png         饿鬼四向图（针颈、大腹、破裙）：饿鬼道诸饿鬼本体。
+
+四、自绘与改绘
+  除上述各件外，本作全部瓦片、人物、建筑（含王城宫殿的中国风改绘方向、
+  龙宫水晶门、楞伽岛宫城）均为程序自绘像素，未使用其他外部素材。
