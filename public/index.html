@@ -8626,24 +8626,68 @@ var sfx = {
   faint:function(){ [392,330,262,196].forEach(function(f,i){ beep(f,.14,'triangle',.05,i*.1); }); }
 };
 
-/* ---------- 禅意氛围乐：磬 · 木鱼 · 风铃，随场景与昼夜自动变换 ----------
-   全部现场合成，无音频文件；音量压得很低，只作底子。
-   场景：殿内（木鱼定速轻敲＋磬）／池边（风铃成串＋疏磬）／野外白日（偶风铃）
-        ／野外夜（疏磬、稀风铃）／民居内（极静，偶一磬）／地狱·饿鬼道（低磬独鸣） */
+/* ---------- 氛围乐《参访》：D 宫五声慢板，一曲成篇，无缝循环 ----------
+   全部现场合成，无音频文件。谱面照定版试听 v4：D 宫调式五声（宫D 商E
+   角F# 徵A 羽B），92 BPM，四段各 28 拍、全曲 112 拍约 73 秒，末段长音
+   落宫，与首段相接成环。
+   分段配器：首段（起）、次段（承）、末段（合）由古琴式拨弦主奏，另有低
+   八度拨弦轻轻垫底；第三段（转）改由笛子主奏，合成笛声带气声与颤音
+   （4.2Hz、入音后渐入），拨弦退为轻垫。低音木鱼在每小节一、三拍轻敲作
+   节拍底；磬在第 0、32、64、96 拍以 D 与 A 双音点缀；全曲之下有一层极
+   低的 D／A 持续音（drone），只作气息。
+   气质：静、空的底子不变，速度与气色提起来，明快轻盈，是少年善财上路
+   的样子，不暮气、不闹腾。拨弦延音拉长、音头放柔，音与音交叠相续；笛
+   音每句拖长与下一音相接，连贯不断气，长音前点一个轻巧的上邻装饰音；
+   整体过两层轻回响（0.34 秒与 0.71 秒的回声）添空旷，低音垫（D3／A3／
+   D4）以十六拍为周期缓缓起伏，托住乐句；木鱼改为每拍轻敲、强弱相间，
+   明朗地托住步子。
+   场景三档：野外（白日／池边）全曲；入夜旋律放疏，只留长音骨干，木鱼四
+   拍一敲，整体音量收低；寺内更静，只留旋律骨干加磬（民居内、地狱与饿鬼
+   道同取其静，音量更低）。
+   氛围乐开关只管这一首曲子，与音效开关各行其道。开始画面未交互前不出
+   声，点「启程参访」进游戏后才起乐（浏览器自动播放策略）。 */
 var musicOn = true, musicGain = null, musicTimer = null, noiseBuf = null;
-var nextQingAt = 0, nextMuyuAt = 0, nextChimeAt = 0;
-var CHIME_SCALE = [1567.98, 1760.00, 2093.00, 2349.32, 2637.02, 3135.96]; /* 高音五声，铃音清亮 */
-var MUSIC_SCENES = {
-  temple: { qing:[11,19], muyu:2.2, chime:[10,22], qingFreq:523.25, vol:1.0 },
-  pond:   { qing:[17,29], muyu:0,   chime:[2.5,7],  qingFreq:587.33, vol:0.9 },
-  day:    { qing:[22,36], muyu:0,   chime:[6,15],   qingFreq:523.25, vol:0.85 },
-  night:  { qing:[15,27], muyu:0,   chime:[11,26],  qingFreq:440.00, vol:0.8 },
-  indoor: { qing:[19,32], muyu:0,   chime:[15,30],  qingFreq:523.25, vol:0.55 },
-  dark:   { qing:[17,29], muyu:0,   chime:null,     qingFreq:329.63, vol:0.7 }
-};
+var SONG_BEAT = 60 / 92, SONG_BEATS = 112;
+/* 旋律：[音高（MIDI）, 时值（拍）]；0 为休止。四段：起 · 承 · 转（笛）· 合 */
+var SONG_PHRASES = [
+  [ [74,2],[71,1],[69,1],[66,2],[69,2],[71,2],[69,1],[66,1],[64,4],[74,2],[71,1],[69,1],[66,2],[64,2],[62,3],[0,1] ],   /* 起：拨弦 */
+  [ [74,2],[71,1],[69,1],[66,2],[69,2],[71,2],[74,1],[71,1],[69,4],[71,2],[69,1],[66,1],[64,2],[66,2],[69,3],[0,1] ],   /* 承：拨弦 */
+  [ [76,2],[74,1],[71,1],[69,2],[71,2],[74,2],[76,1],[74,1],[71,4],[76,2],[74,1],[71,1],[69,2],[66,2],[64,3],[0,1] ],   /* 转：笛子主奏 */
+  [ [74,2],[71,1],[69,1],[66,2],[69,2],[71,2],[69,1],[66,1],[64,2],[66,2],[62,2],[64,1],[66,1],[57,2],[59,2],[62,4] ]    /* 合：拨弦，低行归宫 */
+];
+var SONG_FLUTE_SEG = 2;   /* 第三段（转）为笛子主奏段 */
+var SONG_QING = [ 0, 32, 64, 96 ];   /* 磬点缀的拍位：D4 主音＋A3 副音 */
+var SONG_EV = (function(){
+  var evs = [], beat = 0;
+  SONG_PHRASES.forEach(function(ph, seg){
+    ph.forEach(function(n){
+      if (n[0] > 0) evs.push({ beat:beat, kind:'note', midi:n[0], dur:n[1], skel:n[1] >= 2, seg:seg });
+      beat += n[1];
+    });
+  });
+  SONG_QING.forEach(function(b){
+    evs.push({ beat:b, kind:'qing', freq:293.66, vol:1.0 });
+    evs.push({ beat:b, kind:'qing', freq:220.00, vol:0.5 });
+  });
+  for (var b = 0; b < SONG_BEATS; b++) evs.push({ beat:b, kind:'muyu', accent:(b % 2 === 0) });
+  evs.sort(function(x, y){ return x.beat - y.beat; });
+  return evs;
+})();
+var songIdx = 0, songStart = 0;
+function midiHz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
 function musicOut(){
   var a = ac(); if (!a) return null;
-  if (!musicGain){ musicGain = a.createGain(); musicGain.gain.value = 0.9; musicGain.connect(a.destination); }
+  if (!musicGain){
+    musicGain = a.createGain(); musicGain.gain.value = 0.9;
+    musicGain.connect(a.destination);
+    /* 两层轻回响：干声之外另送 0.34 秒（×0.16）与 0.71 秒（×0.09）两拍回声，过低通收暗，只添空旷不添闹 */
+    [ [0.34, 0.16], [0.71, 0.09] ].forEach(function(tap){
+      var dl = a.createDelay(1.5); dl.delayTime.value = tap[0];
+      var lp = a.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1300;
+      var dg = a.createGain(); dg.gain.value = tap[1];
+      musicGain.connect(dl); dl.connect(lp); lp.connect(dg); dg.connect(a.destination);
+    });
+  }
   return musicGain;
 }
 function playQing(when, baseFreq, volScale){
@@ -8664,37 +8708,123 @@ function playMuyu(when, volScale){
   var a = ac(), out = musicOut(); if (!a || !out) return;
   var o = a.createOscillator(), g = a.createGain();
   o.type = 'sine';
-  o.frequency.setValueAtTime(840, when);
-  o.frequency.exponentialRampToValueAtTime(310, when + 0.075);
-  g.gain.setValueAtTime(0.13 * volScale, when);
-  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.095);
+  o.frequency.setValueAtTime(620, when);
+  o.frequency.exponentialRampToValueAtTime(225, when + 0.08);
+  g.gain.setValueAtTime(0.11 * volScale, when);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.1);
   o.connect(g); g.connect(out);
-  o.start(when); o.stop(when + 0.12);
+  o.start(when); o.stop(when + 0.13);
   if (!noiseBuf){
     noiseBuf = a.createBuffer(1, a.sampleRate * 0.05, a.sampleRate);
     var d = noiseBuf.getChannelData(0);
     for (var i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
   }
   var src = a.createBufferSource(); src.buffer = noiseBuf;
-  var bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1900; bp.Q.value = 1.1;
+  var bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 1.1;
   var ng = a.createGain();
-  ng.gain.setValueAtTime(0.05 * volScale, when);
+  ng.gain.setValueAtTime(0.04 * volScale, when);
   ng.gain.exponentialRampToValueAtTime(0.0001, when + 0.04);
   src.connect(bp); bp.connect(ng); ng.connect(out);
   src.start(when); src.stop(when + 0.06);
 }
-function playChime(when, freq, volScale){
+/* 古琴式拨弦：基音三角波＋二、三次泛音，低通由亮转暗；音头放柔、延音
+   拉长（主奏拖尾约 2 秒、垫音约 1 秒），与下一音交叠相续，不逐音断开 */
+function playPluck(when, midi, volScale, durBeats, tailSec){
   var a = ac(), out = musicOut(); if (!a || !out) return;
-  [ [1, 1, 2.8], [2.71, 0.22, 1.1] ].forEach(function(p){
-    var o = a.createOscillator(), g = a.createGain();
-    o.type = 'sine'; o.frequency.value = freq * p[0];
-    var peak = 0.03 * volScale * p[1];
-    g.gain.setValueAtTime(0.0001, when);
-    g.gain.exponentialRampToValueAtTime(Math.max(peak, 0.0002), when + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, when + p[2]);
-    o.connect(g); g.connect(out);
-    o.start(when); o.stop(when + p[2] + 0.05);
+  var f = midiHz(midi);
+  var flt = a.createBiquadFilter(); flt.type = 'lowpass'; flt.Q.value = 0.4;
+  flt.frequency.setValueAtTime(2800, when);
+  flt.frequency.exponentialRampToValueAtTime(700, when + 1.2);
+  var g = a.createGain();
+  var dec = Math.min(4.6, durBeats * SONG_BEAT + (tailSec == null ? 2.0 : tailSec));
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(0.15 * volScale, when + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dec);
+  flt.connect(g); g.connect(out);
+  [ [1, 'triangle', 1], [2, 'sine', 0.38], [3.005, 'sine', 0.12] ].forEach(function(p){
+    var o = a.createOscillator(), og = a.createGain();
+    o.type = p[1]; o.frequency.value = f * p[0];
+    og.gain.value = p[2];
+    o.connect(og); og.connect(flt);
+    o.start(when); o.stop(when + dec + 0.05);
   });
+}
+/* 合成笛声：基音正弦＋弱二、三次谐波；颤音 5.2Hz、入音 0.25 秒后渐入；
+   气声为噪声过带通（中心随音高），与笛音同起伏；起音稍缓，尾音收气 */
+var fluteNoiseBuf = null;
+function playFlute(when, midi, volScale, durBeats, grace){
+  var a = ac(), out = musicOut(); if (!a || !out) return;
+  var f = midiHz(midi);
+  var dur = grace ? 0.16 : Math.max(0.4, durBeats * SONG_BEAT + 0.45);   /* 正音拖长 0.45 秒与下一音相接，不断气 */
+  var peak = 0.13 * volScale;
+  var g = a.createGain();
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.linearRampToValueAtTime(peak, when + (grace ? 0.03 : 0.16));
+  g.gain.setValueAtTime(peak, when + Math.max(0.12, dur - 0.18));
+  g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  g.connect(out);
+  var lfo = a.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 5.2;
+  var lfoIn = a.createGain();
+  lfoIn.gain.setValueAtTime(0, when);
+  lfoIn.gain.setValueAtTime(0, when + 0.25);
+  lfoIn.gain.linearRampToValueAtTime(1, when + 0.75);
+  lfoIn.gain.setValueAtTime(1, when + dur);
+  lfo.connect(lfoIn);
+  [ [1, 1], [2, 0.18], [3, 0.05] ].forEach(function(p){
+    var o = a.createOscillator(), og = a.createGain();
+    o.type = 'sine'; o.frequency.value = f * p[0];
+    og.gain.value = p[1];
+    var lg = a.createGain(); lg.gain.value = f * p[0] * 0.0045;   /* 颤音深度，轻巧不滞 */
+    lfoIn.connect(lg); lg.connect(o.frequency);
+    o.connect(og); og.connect(g);
+    o.start(when); o.stop(when + dur + 0.05);
+  });
+  lfo.start(when); lfo.stop(when + dur + 0.05);
+  if (!fluteNoiseBuf){
+    fluteNoiseBuf = a.createBuffer(1, a.sampleRate, a.sampleRate);
+    var nd = fluteNoiseBuf.getChannelData(0);
+    for (var i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1;
+  }
+  var ns = a.createBufferSource(); ns.buffer = fluteNoiseBuf; ns.loop = true;
+  ns.playbackRate.value = 0.9 + Math.random() * 0.2;
+  var bp = a.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 2; bp.Q.value = 0.7;
+  var ng = a.createGain();
+  ng.gain.setValueAtTime(0.0001, when);
+  ng.gain.linearRampToValueAtTime(0.016 * volScale, when + 0.1);
+  ng.gain.setValueAtTime(0.016 * volScale, when + Math.max(0.14, dur - 0.18));
+  ng.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+  ns.connect(bp); bp.connect(ng); ng.connect(out);
+  ns.start(when); ns.stop(when + dur + 0.05);
+}
+/* 全曲之下的持续音：D2＋A2 正弦极低作气息；其上再铺一层低音垫
+   （D3／A3／D4），以十六拍为周期缓缓起伏，托住乐句。随场景与开关淡入淡出 */
+var droneGain = null, droneOn = false;
+function ensureDrone(){
+  var a = ac(), out = musicOut(); if (!a || !out || droneOn) return;
+  droneOn = true;
+  droneGain = a.createGain(); droneGain.gain.value = 0;
+  droneGain.connect(out);
+  [ [73.42, 1], [110.00, 0.6] ].forEach(function(p){
+    var o = a.createOscillator(), og = a.createGain();
+    o.type = 'sine'; o.frequency.value = p[0];
+    og.gain.value = p[1];
+    o.connect(og); og.connect(droneGain);
+    o.start();
+  });
+  var padGain = a.createGain(); padGain.gain.value = 0.42;
+  padGain.connect(droneGain);
+  [ [146.83, 0.5], [220.00, 0.35], [293.66, 0.18] ].forEach(function(p){
+    var o = a.createOscillator(), og = a.createGain();
+    o.type = 'sine'; o.frequency.value = p[0];
+    og.gain.value = p[1];
+    o.connect(og); og.connect(padGain);
+    o.start();
+  });
+  var lfo = a.createOscillator(); lfo.type = 'sine';
+  lfo.frequency.value = 1 / (16 * SONG_BEAT);
+  var lfoDepth = a.createGain(); lfoDepth.gain.value = 0.11;
+  lfo.connect(lfoDepth); lfoDepth.connect(padGain.gain);
+  lfo.start();
 }
 function musicScene(){
   if (world !== 'out'){
@@ -8708,48 +8838,72 @@ function musicScene(){
   if (z === 'hell' || z === 'hungry') return 'dark';
   return isNight() ? 'night' : 'day';
 }
-function musicTick(){
-  if (!musicOn || !AC || !gameStarted || gameEnded) return;
-  if (document.hidden) return;
-  var now = AC.currentTime, cfg = MUSIC_SCENES[musicScene()];
-  if (!cfg) return;
-  function due(t){ return t <= now; }
-  function stale(t){ return now - t > 1.5; }
-  if (due(nextQingAt)){
-    if (!stale(nextQingAt)) playQing(now + 0.03, cfg.qingFreq, cfg.vol);
-    nextQingAt = now + cfg.qing[0] + Math.random() * (cfg.qing[1] - cfg.qing[0]);
-  }
-  if (cfg.muyu){
-    if (due(nextMuyuAt)){
-      if (!stale(nextMuyuAt)) playMuyu(now + 0.03, cfg.vol);
-      nextMuyuAt = now + cfg.muyu + Math.random() * 0.18;
-    }
-  } else if (nextMuyuAt < now) nextMuyuAt = now + 0.4; /* 离开殿内再回来，木鱼随即跟上 */
-  if (cfg.chime){
-    if (due(nextChimeAt)){
-      if (!stale(nextChimeAt)){
-        playChime(now + 0.03, CHIME_SCALE[Math.floor(Math.random() * CHIME_SCALE.length)], cfg.vol);
-        if (Math.random() < 0.45){ /* 一阵风过，铃声成串 */
-          var extra = 1 + Math.floor(Math.random() * 3), tt = 0.1;
-          for (var k = 0; k < extra; k++){
-            tt += 0.09 + Math.random() * 0.22;
-            playChime(now + tt, CHIME_SCALE[Math.floor(Math.random() * CHIME_SCALE.length)], cfg.vol * (0.6 + Math.random() * 0.4));
-          }
+/* 场景三档：full 全曲 / sparse 入夜放疏 / bone 只留骨干加磬 */
+function songMode(){
+  var s = musicScene();
+  if (s === 'night') return { mode:'sparse', gain:0.5, drone:0.02 };
+  if (s === 'temple') return { mode:'bone', gain:0.5, drone:0.012 };
+  if (s === 'indoor') return { mode:'bone', gain:0.38, drone:0.01 };
+  if (s === 'dark') return { mode:'bone', gain:0.42, drone:0.012 };
+  return { mode:'full', gain:0.9, drone:0.03 };
+}
+/* 笛段装饰音：取五声音阶的上邻音 */
+var FLUTE_NEIGHBOR = { 62:64, 64:66, 66:69, 69:71, 71:74, 74:76, 76:78, 78:81 };
+function scheduleSongEvent(ev, t, md){
+  if (ev.kind === 'note'){
+    var fluteLead = ev.seg === SONG_FLUTE_SEG;
+    if (md.mode === 'full'){
+      if (fluteLead){
+        if (ev.dur >= 2 && FLUTE_NEIGHBOR[ev.midi]){
+          playFlute(t, FLUTE_NEIGHBOR[ev.midi], 0.5, 0.2, true);   /* 长音前一个轻巧的上邻装饰音 */
+          playFlute(t + 0.1, ev.midi, 1, ev.dur);
+        } else {
+          playFlute(t, ev.midi, 1, ev.dur);
         }
+        playPluck(t, ev.midi, 0.22, ev.dur, 1.0);          /* 拨弦退为轻垫 */
+      } else {
+        playPluck(t, ev.midi, 1, ev.dur, 2.0);
+        playPluck(t, ev.midi - 12, 0.22, ev.dur, 1.0);     /* 低八度拨弦垫底 */
       }
-      nextChimeAt = now + cfg.chime[0] + Math.random() * (cfg.chime[1] - cfg.chime[0]);
+    } else if (ev.skel){
+      if (fluteLead) playFlute(t, ev.midi, 0.9, ev.dur);
+      else playPluck(t, ev.midi, 0.9, ev.dur, 2.0);
     }
-  } else if (nextChimeAt < now) nextChimeAt = now + 0.4;
+  } else if (ev.kind === 'muyu'){
+    if (md.mode === 'full') playMuyu(t, ev.accent ? 0.62 : 0.36);   /* 每拍轻敲，强弱相间，托住步子 */
+    else if (md.mode === 'sparse' && ev.beat % 4 === 0) playMuyu(t, 0.4);
+  } else if (ev.kind === 'qing'){
+    playQing(t, ev.freq, ev.vol * (md.mode === 'full' ? 1 : 0.8));
+  }
+}
+function musicTick(){
+  if (!AC) return;
+  if (!musicOn || !gameStarted || gameEnded){
+    if (droneGain) droneGain.gain.setTargetAtTime(0, AC.currentTime, 0.3);
+    return;
+  }
+  if (document.hidden) return;
+  ensureDrone();
+  var now = AC.currentTime, md = songMode();
+  if (musicGain) musicGain.gain.setTargetAtTime(md.gain, now, 0.5);
+  if (droneGain) droneGain.gain.setTargetAtTime(md.drone, now, 0.8);
+  if (!songStart){ songStart = now + 0.2; songIdx = 0; }
+  /* 切后台回来等情形落了拍：不起追赶，从头再起一轮 */
+  if (songStart + SONG_EV[songIdx].beat * SONG_BEAT < now - 1.2){ songStart = now + 0.2; songIdx = 0; }
+  var horizon = now + 0.7, guard = 0;
+  while (guard++ < 400){
+    var ev = SONG_EV[songIdx], t = songStart + ev.beat * SONG_BEAT;
+    if (t > horizon) break;
+    if (t >= now - 0.15) scheduleSongEvent(ev, t, md);
+    songIdx++;
+    if (songIdx >= SONG_EV.length){ songIdx = 0; songStart += SONG_BEATS * SONG_BEAT; }
+  }
 }
 function startMusic(){
   var a = ac(); if (!a) return;
-  var now = a.currentTime;
-  if (!nextQingAt) nextQingAt = now + 2.2;
-  if (!nextChimeAt) nextChimeAt = now + 1.1;
-  if (!nextMuyuAt) nextMuyuAt = now + 0.8;
+  ensureDrone();
   if (!musicTimer) musicTimer = setInterval(musicTick, 200);
 }
-
 /* ---------- DOM ---------- */
 var heartsEl = document.getElementById('hearts');
 var objEl = document.getElementById('objective');
