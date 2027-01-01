@@ -7101,7 +7101,7 @@ var EXTRA_NPCS = [
   { name:'面然鬼王', x:82, y:90, hungry:true, cond:'night' },
   { name:'目连尊者', x:63, y:98, kind:'monk', robe:'#6e3b2a', trim:'#3a1f14' },
   { name:'婆罗门女', x:118, y:100, kind:'woman', robe:'#e8e3f2', trim:'#8a8172' },
-  { name:'光目女', x:124, y:103, kind:'woman', robe:'#b9d9e8', trim:'#3d7ea6' },
+  { name:'光目女', x:124, y:105, kind:'woman', robe:'#b9d9e8', trim:'#3d7ea6' },   /* 原位 (124,103) 落在拜火窟窟体碰撞格内，人被屋体盖住；南移两格至窟门前空地，仍在水光之侧 */
   { name:'披狮皮的大力士', x:3, y:64, kind:'villager', robe:'#a8842c', trim:'#5c3a1a', cond:'night' },
   { name:'游方僧', x:7, y:68, kind:'monk', robe:'#8a8172', trim:'#5c564a', cond:'hera3' },
   { name:'捞金人', x:130, y:48, kind:'villager', robe:'#7a6a58', trim:'#4a3f30' },
@@ -9241,6 +9241,19 @@ function drawCanopies(){}
     [ L('村民','（村民笑着让出路来）参访的童子？善知识前几日还念叨，说该有人来了。你看，这不就来了。') ]
   ];
   var vilCount = 0;
+  /* 落位自检：民居不得压住任何人物的立足点（老师、六道/故事/池塘/额外人物、
+     闲逛居民），也不得压住苹果树、火塘与采集点——旧版只避建筑，白鹿王的
+     林间空地与一位天女正因此被民居盖住，鹿被屋体困死、人物被屋体遮没。 */
+  var vilBlocked = {};
+  function vilProtect(x, y){ if (x !== undefined && y !== undefined) vilBlocked[x + ',' + y] = 1; }
+  TEACHERS.forEach(function(t2){ if (!t2.inside && !t2.town) vilProtect(t2.x, t2.y); });
+  [REALM_NPCS, STORY_NPCS, POND_NPCS, EXTRA_NPCS].forEach(function(arr){
+    if (arr) arr.forEach(function(n2){ vilProtect(n2.x, n2.y); });
+  });
+  if (typeof AMBIENT !== 'undefined') AMBIENT.forEach(function(n2){ vilProtect(n2.x, n2.y); });
+  APPLE_TREES.forEach(function(a2){ vilProtect(a2.tx, a2.ty); });
+  FIREPITS.forEach(function(a2){ if (a2.world === 'out') vilProtect(a2.tx, a2.ty); });
+  FOOD_SPOTS.forEach(function(a2){ if (a2.world === 'out') vilProtect(a2.tx, a2.ty); });
   TEACHERS.forEach(function(t){
     if (t.inside || t.town) return;
     var done = false;
@@ -9253,6 +9266,8 @@ function drawCanopies(){}
         var c = map[j][i];
         if (c !== '.' && c !== ',' && c !== 'G' && c !== 'F') ok = false;
       }
+      for (var pj = hy - 1; pj <= hy + 3 && ok; pj++) for (var pi = hx - 1; pi <= hx + 4 && ok; pi++)
+        if (vilBlocked[pi + ',' + pj]) ok = false;
       var fc = map[hy + 3] && map[hy + 3][hx + 2];
       if (fc !== '.' && fc !== ',' && fc !== 'G' && fc !== 'F') ok = false;
       BUILDINGS.forEach(function(b){ if (hx < b.x + b.w + 1 && hx + 4 > b.x - 1 && hy < b.y + b.h + 1 && hy + 3 > b.y - 1) ok = false; });
@@ -9848,8 +9863,13 @@ drawGroundFx = function(tx, ty, sx, sy){
   if (zone){
     if (n + boost < 0.86 - zone.d) return;                    /* 花带也成团，不铺满 */
     ctx.drawImage(TUFT_SPR[h < 0.5 ? 0 : 1], sx + (h * 6 | 0) - 2, sy + 5);
-    var fi = zone.t === 'fest' ? (h < 0.5 ? 0 : 3) : zone.t === 'chrys' ? (h < 0.5 ? 2 : 3) : zone.t === 'orchid' ? 1 : (h * 4 | 0);
-    if (h > 0.35) ctx.drawImage(FLOWER_SPR[fi % 4], sx + 8, sy + 7);
+    /* FLOWER_SPR 是按花带类型分键的对象（orchid/chrys/wild/fest，各三帧），
+       不是扁平数组：旧写法 FLOWER_SPR[fi % 4] 取到 undefined，drawImage 当场
+       抛错、render 在地面层断掉，出城落点正落在野菊花带里，故一出城整屏
+       只剩草地底色、人物未及绘制（绿屏根因）。按类型取帧，并加空守。 */
+    var fi = zone.t === 'fest' ? (h < 0.5 ? 0 : 2) : zone.t === 'chrys' ? (h < 0.5 ? 1 : 2) : zone.t === 'orchid' ? 1 : (h * 3 | 0);
+    var fspr = FLOWER_SPR[zone.t];
+    if (h > 0.35 && fspr) ctx.drawImage(fspr[fi % fspr.length], sx + 8, sy + 7);
     return;
   }
   var deco = VEG_DECO[tx + ',' + ty];
@@ -9916,8 +9936,16 @@ var deerkingImg = new Image();
 deerkingImg.onload = function(){
   var f = sliceGrid(deerkingImg, 96, 96, 3, 3);
   var stand = f[0][0], leap = f[1][2];
-  [stand, leap, f[0][1], f[2][0], f[2][1]].forEach(function(cv){ cv._dispW = 30; });
-  DEERKING_FRAMES = { stand: stand, leap: leap, front: f[0][1], drink: f[2][0], rest: f[2][1] };
+  [stand, leap, f[0][1], f[0][2], f[1][0], f[1][1], f[2][0], f[2][1]].forEach(function(cv){ cv._dispW = 30; });
+  function flipCv(cv){
+    var c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+    var g = c.getContext('2d'); g.translate(cv.width, 0); g.scale(-1, 1); g.drawImage(cv, 0, 0);
+    c._dispW = cv._dispW;
+    return c;
+  }
+  /* 行走帧原图只有左向两帧；右向由镜像生成，站立右向用图集右列原帧 */
+  DEERKING_FRAMES = { stand: stand, leap: leap, front: f[0][1], drink: f[2][0], rest: f[2][1],
+                      standR: f[0][2], walkL: [f[1][0], f[1][1]], walkR: [flipCv(f[1][0]), flipCv(f[1][1])] };
   SPR_WDEER = stand;
   REALM_NPCS.forEach(function(a){ if (a.wdeer) a.sprite = stand; });
 };
@@ -9925,7 +9953,9 @@ deerkingImg.src = 'assets/deerking_sheet.png';
 var __drawNPCOrig2 = drawNPC;
 drawNPC = function(n, now){
   if (n && n.questRole === 'deerKing' && DEERKING_FRAMES){
-    n.sprite = (typeof deerStagger !== 'undefined' && deerStagger > 0) ? DEERKING_FRAMES.leap : DEERKING_FRAMES.stand;
+    if (typeof deerStagger !== 'undefined' && deerStagger > 0) n.sprite = DEERKING_FRAMES.leap;
+    else if (typeof deerMove !== 'undefined' && deerMove.sprite) n.sprite = deerMove.sprite;   /* 闲逛中的当前帧（走／吃草／卧息／站立） */
+    else n.sprite = DEERKING_FRAMES.stand;
   }
   return __drawNPCOrig2(n, now);
 };
@@ -10007,7 +10037,7 @@ var FLYERS = [
 ];
 function drawAmbientAnimals(now){
   if (world !== 'out' || !ANIM_CELLS) return;
-  var cam = camera();
+  var cam = { x: camX, y: camY };   /* 旧写法误用了不存在的 camera() 函数，动物图集加载完后世界图每帧在此抛错、其后渲染全被跳过 */
   AMBIENT_ANIMALS.forEach(function(a, ai){
     var px = a.tx * TILE, py = a.ty * TILE;
     if (px < cam.x - 60 || px > cam.x + VIEW_W + 60 || py < cam.y - 80 || py > cam.y + VIEW_H + 40) return;
@@ -10743,6 +10773,63 @@ var asuraDispel = 0, asuraEnvoy = false;
 var guardsFled = 0, guardsSpawned = false;
 /* 鹿王体力（护卫阶段专用）：满值五点，被扑中五次判该阶段失败；平时不受伤、不被锁定 */
 var deerHp = 5, DEER_MAX_HP = 5, deerHitCd = 0, deerFlash = 0, deerStagger = 0, deerFailed = false;
+/* 鹿王闲逛：它不是摆设。在自家林间空地（巢穴 (32,82) 周边约三格）里缓步
+   游走、低头吃草、卧地歇息、立着四望；用图集行走帧（左向原帧、右向镜像）。
+   护卫阶段、对话中、受惊踉跄时、玩家走到跟前时都停步站定——护卫的扑击
+   判定走 deerPosPx()（本就读 px/py），五点体力与失败重来规则一概不变。 */
+var deerMove = { mode:'idle', t: 2400, tx: 0, ty: 0, face: -1, anim: 0, sprite: null };
+function updateDeerKing(dt){
+  var n = (typeof deerKingNPC === 'function') ? deerKingNPC() : null;
+  if (!n || !DEERKING_FRAMES) return;
+  var homeX = n.ox * TILE, homeY = n.oy * TILE;
+  if (n.px === undefined){ n.px = homeX; n.py = homeY; }
+  var F = DEERKING_FRAMES;
+  var standSpr = deerMove.face < 0 ? F.stand : F.standR;
+  var nearPlayer = Math.abs((player.x + 8) - (n.px + 8)) < 42 && Math.abs((player.y + 8) - (n.py + 8)) < 42;
+  if (world !== 'out' || deerGuardActive() || dlg || deerStagger > 0 || nearPlayer){
+    deerMove.mode = 'idle'; deerMove.t = Math.max(deerMove.t, 900); deerMove.sprite = standSpr;
+    return;
+  }
+  deerMove.t -= dt;
+  if (deerMove.mode === 'walk'){
+    deerMove.anim += dt;
+    var dx = deerMove.tx - n.px, dy = deerMove.ty - n.py;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    if (d < 3){
+      deerMove.mode = 'idle'; deerMove.t = 1600 + Math.random() * 3000; deerMove.sprite = standSpr;
+    } else {
+      var sp = 0.026 * dt, mx = dx / d * sp, my = dy / d * sp;
+      var moved = false;
+      if (!solidAt(n.px + mx + 8, n.py + 14)){ n.px += mx; moved = true; }
+      if (!solidAt(n.px + 8, n.py + my + 14)){ n.py += my; moved = true; }
+      if (!moved){ deerMove.mode = 'idle'; deerMove.t = 1200 + Math.random() * 2000; deerMove.sprite = standSpr; }
+      else {
+        deerMove.face = dx < 0 ? -1 : 1;
+        var wf = deerMove.face < 0 ? F.walkL : F.walkR;
+        deerMove.sprite = wf[Math.floor(deerMove.anim / 250) % 2];
+      }
+    }
+    return;
+  }
+  /* idle / graze / rest：计时到了便换一个去处或姿态 */
+  deerMove.sprite = deerMove.mode === 'graze' ? F.drink : deerMove.mode === 'rest' ? F.rest : standSpr;
+  if (deerMove.t > 0) return;
+  var roll = Math.random();
+  if (roll < 0.45){
+    for (var tries = 0; tries < 8; tries++){
+      var gx = n.ox + Math.floor(Math.random() * 7) - 3, gy = n.oy + Math.floor(Math.random() * 7) - 3;
+      var gch = map[gy] && map[gy][gx];
+      if ((gch === '.' || gch === ',') && !solidAt(gx * TILE + 8, gy * TILE + 14)){
+        deerMove.tx = gx * TILE; deerMove.ty = gy * TILE; deerMove.mode = 'walk'; deerMove.anim = 0;
+        return;
+      }
+    }
+    deerMove.t = 1500;
+  }
+  else if (roll < 0.68){ deerMove.mode = 'graze'; deerMove.t = 2600 + Math.random() * 2600; }
+  else if (roll < 0.82){ deerMove.mode = 'rest'; deerMove.t = 3200 + Math.random() * 3000; }
+  else { deerMove.mode = 'idle'; deerMove.face = Math.random() < 0.5 ? -1 : 1; deerMove.t = 1800 + Math.random() * 2400; }
+}
 var feedStage = 0, feedWater = false, feedMeal = false, fedGhosts = {}, fedCount = 0;
 var hellJailers = 0, chantHell = 0;
 var pondView = 'human', pondTrans = 0;
@@ -11522,7 +11609,7 @@ function renderQuestPage(){
   var h1 = document.createElement('div');
   h1.className = 'sec-title'; h1.textContent = '主 线 · 五十三参';
   el.appendChild(h1);
-  questBlock('active', '参访善知识（已参 ' + visitedCount() + ' / 53）', objEl.textContent || '自福城出发，依文殊师利的指点，一一参访五十三位善知识。跟着画面边缘的金色箭头走。');
+  questBlock('active', '参访善知识（已参 ' + TEACHERS.filter(function(x){ return x.visited; }).length + ' / 53）', objEl.textContent || '自福城出发，依文殊师利的指点，一一参访五十三位善知识。跟着画面边缘的金色箭头走。');
   var h2 = document.createElement('div');
   h2.className = 'sec-title'; h2.textContent = '支 线 · 进行中';
   el.appendChild(h2);
@@ -14714,6 +14801,8 @@ function update(dt){
       a.px = a.ox * TILE + Math.sin(a.t * 0.4) * 10;
       a.py = a.oy * TILE + Math.cos(a.t * 0.3) * 7;
     });
+    /* 鹿王闲逛：林间缓步、吃草、卧息（护卫阶段与规则不变，见 updateDeerKing） */
+    updateDeerKing(dt);
     /* 彩蛋「池心夜莲」：绕池计圈（北→东→南→西依次经过池畔四至点，满三圈后回池心） */
     if (eggState === 'active' && !eggDoneFlag && !dlg){
       var EGG_PTS = [[58,26],[67,33],[58,40],[49,33]];
