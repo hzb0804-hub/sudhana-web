@@ -9242,7 +9242,7 @@ function drawCanopies(){}
   ];
   var vilCount = 0;
   /* 落位自检：民居不得压住任何人物的立足点（老师、六道/故事/池塘/额外人物、
-     闲逛居民），也不得压住苹果树、火塘与采集点——旧版只避建筑，白鹿王的
+     闲逛居民），也不得压住苹果树、火塘与采集点。旧版只避建筑，白鹿王的
      林间空地与一位天女正因此被民居盖住，鹿被屋体困死、人物被屋体遮没。 */
   var vilBlocked = {};
   function vilProtect(x, y){ if (x !== undefined && y !== undefined) vilBlocked[x + ',' + y] = 1; }
@@ -10775,7 +10775,7 @@ var guardsFled = 0, guardsSpawned = false;
 var deerHp = 5, DEER_MAX_HP = 5, deerHitCd = 0, deerFlash = 0, deerStagger = 0, deerFailed = false;
 /* 鹿王闲逛：它不是摆设。在自家林间空地（巢穴 (32,82) 周边约三格）里缓步
    游走、低头吃草、卧地歇息、立着四望；用图集行走帧（左向原帧、右向镜像）。
-   护卫阶段、对话中、受惊踉跄时、玩家走到跟前时都停步站定——护卫的扑击
+   护卫阶段、对话中、受惊踉跄时、玩家走到跟前时都停步站定。护卫的扑击
    判定走 deerPosPx()（本就读 px/py），五点体力与失败重来规则一概不变。 */
 var deerMove = { mode:'idle', t: 2400, tx: 0, ty: 0, face: -1, anim: 0, sprite: null };
 function updateDeerKing(dt){
@@ -13448,7 +13448,7 @@ function ensureStandable(){
 function enterBuilding(b){
   if (!b) return;
   if (b.town){ enterTown(b); return; }
-  if (b.townExit){ exitTown(); return; }
+  if (b.townExit){ exitTown(b); return; }
   if (!b.interior) return;
   returnPos = { world: world, x: b.doorX * TILE, y: (b.doorY + 1) * TILE };
   if (b.id === 'longgong') returnPos = { world:'out', x: 126 * TILE, y: 147 * TILE };   /* 出龙宫：龙女送回南海渡口岸边 */
@@ -13481,9 +13481,10 @@ function enterTown(gate){
   toast(tw.name, 1600);
   diary('进了' + tw.name + '。镇里人声灯火，与野外是两个世界。');
 }
-function exitTown(){
+function exitTown(gateB){
   var townId = world;
   var rp = (returnPos && returnPos.world === 'out') ? returnPos : null;
+  if (gateB && gateB.exitTo) rp = { world:'out', x: gateB.exitTo[0] * TILE, y: gateB.exitTo[1] * TILE };
   if (!rp){
     /* 开局即在镇内、从未由镇口入镇，或旧档没记下出镇落点时：按本镇镇口推定落点。
        旧版此处直接沿用镇内坐标落到大地图上，人嵌进山石里，四边都迈不开步，出城冻结即此。 */
@@ -14220,7 +14221,7 @@ function update(dt){
     if (keys.down){ descendTree(); for (var ckk in keys) keys[ckk] = false; }
   }
   if (gameStarted && !gameEnded && !dlg && !uiOpen && !lampAnim && !sail && !player.climb){
-    var sp = 0.105 * dt;
+    var sp = 0.105 * dt * terrainSpeedFactor();
     var dx = 0, dy = 0;
     if (keys.left){ dx -= sp; player.dir = 'left'; }
     if (keys.right){ dx += sp; player.dir = 'right'; }
@@ -16223,6 +16224,550 @@ renderHearts();
 renderMana();
 renderObjective();
 requestAnimationFrame(loop);
+
+/* ================================================================
+   V2.0 第一期：九区地形 · 六条路线 · 十六锚点迁位 · 全内容平移
+   本节为最后一层施工：在既有全部内容生成之后重排地形与锚点。
+   参访次序、id、法门、践行任务、洞窟、商铺、Boss、支线的数据
+   一律不动，只迁其位、通其路。存档键 shancai-save-v1 不变，
+   玩家落点若陷于新地形，由既有 ensureStandable 兜底安置。
+   ================================================================ */
+function terrainSpeedFactor(){
+  if (typeof world === 'undefined' || world !== 'out') return 1;
+  var pt = tileAt(player.x + 8, player.y + 8);
+  var ch = (map[pt.ty] && map[pt.ty][pt.tx]) || '.';
+  if (ch === 'F') return 1.20;   /* 石板路 +20% */
+  if (ch === 'P') return 1.15;   /* 泥土路 +15% */
+  if (ch === 'B') return 1.10;   /* 桥面 */
+  if (ch === ',') return 0.80;   /* 高草减速 */
+  if (ch === 'S'){               /* 临水沙地为浅水涉水，减速 40% */
+    var adj = false;
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+      var c2 = map[pt.ty + d[1]] && map[pt.ty + d[1]][pt.tx + d[0]];
+      if (c2 === 'W') adj = true;
+    });
+    return adj ? 0.60 : 1;
+  }
+  return 1;
+}
+(function(){
+  var T = window.__mapTools; if (!T) return;
+  var rng = mulberry32(20270103);
+  function tile(x, y){ return (map[y] && map[y][x]) || 'T'; }
+  function set(x, y, ch){ T.set(x, y, ch); }
+  function nearCh(tx, ty, ch, r){
+    for (var j = ty - r; j <= ty + r; j++) for (var i = tx - r; i <= tx + r; i++)
+      if (map[j] && map[j][i] === ch) return true;
+    return false;
+  }
+
+  /* ---------- 新锚点建筑（基底随后纳入保护） ---------- */
+  function newBld(o){ try { return setupNewBuilding(o); } catch (e){ return null; } }
+  newBld({ id:'beishansi', x:92, y:10, w:4, h:3, roof:'#7a3a2e', label:'北山寺院', temple:true, interior:{ name:'北山寺院 · 大殿', hall:true, w:14, h:11, doorX:7, npcs:[
+    { name:'守寺僧', x:5, y:6, kind:'monk', robe:'#8a6d4f', trim:'#5a4028', questRole:'none', lines:[ L('守寺僧','（守寺僧扫着殿前落叶）北山路险，客少，寺也静。德云比丘在妙峰山经行，登山的人，多从这条路过。') ] } ], items:[ {kind:'page', x:10, y:8} ] } });
+  newBld({ id:'dongshanjs', x:143, y:8, w:4, h:3, roof:'#5c6e46', label:'东山精舍', hut:true, interior:{ name:'东山精舍', npcs:[
+    { name:'精舍主', x:3, y:3, kind:'sage', robe:'#5c6e46', trim:'#3a4a2c', questRole:'none', lines:[ L('精舍主','（精舍主在檐下晒经）东山高，望得见大河，也望得见海。客从山下来，先喝碗水，再说赶路的话。') ] } ], items:[] } });
+  newBld({ id:'zhulinbg', x:198, y:29, w:4, h:3, roof:'#b8862e', label:'竹林宝阁', tower:true, temple:true, interior:{ name:'竹林宝阁', npcs:[
+    { name:'守阁僧', x:3, y:3, kind:'monk', robe:'#6e5a7a', trim:'#463a50', questRole:'none', lines:[ L('守阁僧','（守阁僧凭栏听竹）这阁立在竹林里，风过时，满阁都是叶子的声音。经在阁里，阁在竹里，竹在风里。') ] } ], items:[ {kind:'page', x:9, y:3} ] } });
+  newBld({ id:'nanshanjs', x:44, y:96, w:4, h:3, roof:'#5c6e46', label:'南山精舍', hut:true, interior:{ name:'南山精舍', npcs:[
+    { name:'精舍主', x:3, y:3, kind:'sage', robe:'#6a5a8e', trim:'#443a5e', questRole:'none', lines:[ L('精舍主','（精舍主指着山下）南行古道从这儿过。往北回福城，往南去花林村、海门城。山里有窟，窟里有人，进山的人，脚步放轻些。') ] } ], items:[] } });
+  newBld({ id:'haimen', x:66, y:141, w:4, h:3, roof:'#3d7ea6', label:'海门城', interior:{ name:'海门城 · 港务驿舍', npcs:[
+    { name:'港务人', x:3, y:3, kind:'villager', robe:'#4a6a7a', trim:'#2c4450', questRole:'none', lines:[ L('港务人','（港务人望着海）海门是南海的门。往楞伽、往龙宫的船，都从这片水出去。城在，港在，路就不断。') ] } ], items:[] } });
+  /* 村落锚点：民居三户、村井、田畦，与既有村落同例 */
+  function village(cx, cy, place, key, offs){
+    offs = offs || [[-5,-2],[3,-2],[-1,3]];
+    offs.forEach(function(o, i){
+      newBld({ id:'v2vil_' + key + '_' + i, x:cx + o[0], y:cy + o[1], w:4, h:3, roof:['#8a6f4d','#5c7a3a','#3d6ea5'][i % 3], label:place + ' · 民居', interior:{ name:place + '民居', npcs:[
+        { name:'村民', x:3, y:3, kind: i % 2 ? 'villagerf' : 'villager', robe:'#7a8e4c', trim:'#4f5e30', questRole:'none', lines:[ L('村民','（村民让出门来）这村子不大，井是全村的，田是各家的，路是过客的。赶路乏了，就在村里歇歇。') ] } ], items:[],
+        decor:[ { k:'table', x:4, y:5, w:2, name:'饭桌', text:'桌上扣着粗碗，是给晚归的人留的饭。' }, { k:'lamp', x:1, y:7, name:'油灯', text:'灯芯剪得短，省油，也防风。' } ] } });
+    });
+    LANDMARKS.push({ id:'v2well_' + key, kind:'well', x:cx, y:cy + 1, w:1, h:1, name:'村井' });
+    var fspots = [[cx + 4, cy + 3],[cx - 8, cy + 3],[cx + 4, cy - 6],[cx - 8, cy - 6],[cx + 5, cy - 1]];
+    for (var fsi = 0; fsi < fspots.length; fsi++){
+      var fsx = fspots[fsi][0], fsy = fspots[fsi][1], fok = true;
+      for (var fj = 0; fj < 2 && fok; fj++) for (var fi = 0; fi < 3 && fok; fi++){
+        var fc = map[fsy + fj] && map[fsy + fj][fsx + fi];
+        if (fc !== '.' && fc !== ',') fok = false;
+      }
+      if (fok){ for (var fj2 = 0; fj2 < 2; fj2++) for (var fi2 = 0; fi2 < 3; fi2++) set(fsx + fi2, fsy + fj2, 'F'); break; }
+    }
+    clearing(cx, cy, 1);
+  }
+  village(119, 22, '北部山村', 'beicun');
+  village(91, 53, '中央湖畔村', 'hupancun', [[-6,-3],[2,-4],[-5,2]]);
+  village(195, 103, '东南竹林村', 'zhulincun');
+  village(77, 125, '花林村', 'hualincun');
+
+  /* ---------- 十六锚点迁位：既有建筑移位，室内与任务 id 不动 ---------- */
+  function moveB(id, nx, ny){
+    var b = buildingById(id); if (!b) return null;
+    b.x = nx; b.y = ny; b.doorX = nx + (b.w >> 1); b.doorY = ny + b.h - 1;
+    for (var j = ny; j < ny + b.h; j++) for (var i = nx; i < nx + b.w; i++) set(i, j, '.');
+    clearing(b.doorX, b.doorY + 1, 1);
+    return b;
+  }
+  moveB('gate_fucheng', 28, 49);      /* 福城：门 (30,51) */
+  moveB('gate_miaoguang', 62, 31);    /* 妙光城：门 (64,33) */
+  moveB('gate_shiji', 152, 50);       /* 东部市集：门 (154,52) */
+  moveB('longgong', 188, 156);        /* 龙宫：门 (190,158)，东南海域 */
+  moveB('lankagong', 58, 156);        /* 楞伽宫城：门 (60,158) */
+  moveB('baihuodong', 147, 97);       /* 拜火窟：门 (149,99)，嵌入火岩山 */
+  moveB('zhanxingdong', 178, 8);      /* 占星窟：大河东岸山地 */
+
+  /* ---------- 保护表：内容落点与建筑基底，地形重排不覆盖 ---------- */
+  var PROT = {};
+  function prot(x, y){ if (x !== undefined && y !== undefined) PROT[x + ',' + y] = 1; }
+  BUILDINGS.forEach(function(b){
+    for (var j = b.y; j < b.y + b.h; j++) for (var i = b.x; i < b.x + b.w; i++) prot(i, j);
+    prot(b.doorX, b.doorY + 1);
+  });
+  TEACHERS.forEach(function(t){
+    if (!t.inside && !t.town){ prot(t.x, t.y); prot(t.x + 1, t.y); prot(t.x - 1, t.y); prot(t.x, t.y + 1); prot(t.x, t.y - 1); }
+  });
+  [REALM_NPCS, STORY_NPCS, POND_NPCS, EXTRA_NPCS].forEach(function(arr){ if (arr) arr.forEach(function(n){ if (typeof n.x === 'number') prot(n.x, n.y); }); });
+  if (typeof AMBIENT !== 'undefined') AMBIENT.forEach(function(n){ if (typeof n.x === 'number') prot(n.x, n.y); });
+  LANDMARKS.forEach(function(l){ for (var j = l.y; j < l.y + l.h; j++) for (var i = l.x; i < l.x + l.w; i++) prot(i, j); });
+  APPLE_TREES.forEach(function(a){ if (a.world === 'out') prot(a.tx, a.ty); });
+  FIREPITS.forEach(function(f){ if (f.world === 'out') prot(f.tx, f.ty); });
+  FOOD_SPOTS.forEach(function(s){ if (s.world === 'out') prot(s.tx, s.ty); });
+  VIEWSPOTS.forEach(function(v){ if (v.world === 'out') prot(v.tx, v.ty); });
+  patches.forEach(function(p){ prot(p.tx, p.ty); });
+  pickups.forEach(function(p){ if ((p.world || 'out') === 'out') prot(Math.floor(p.x / TILE), Math.floor(p.y / TILE)); });
+  [[17,50],[30,52],[126,147],[128,149],[128,150],[45,150],[52,164],[53,163],[117,70],[91,53],[68,144],[167,159],[18,51]].forEach(function(p){ prot(p[0], p[1]); });
+  function free(x, y){ return !PROT[x + ',' + y] && tile(x, y) !== 'B'; }
+  function paint(x, y, ch){ if (x > 0 && y > 0 && x < MAP_W - 1 && y < MAP_H - 1 && free(x, y)) set(x, y, ch); }
+  function ell(cx, cy, rx, ry, ch){
+    for (var j = cy - ry - 1; j <= cy + ry + 1; j++) for (var i = cx - rx - 1; i <= cx + rx + 1; i++){
+      var d = ((i - cx) * (i - cx)) / (rx * rx) + ((j - cy) * (j - cy)) / (ry * ry);
+      if (d <= 1) paint(i, j, ch);
+    }
+  }
+  function ellRim(cx, cy, rx, ry, ch){
+    for (var j = cy - ry - 2; j <= cy + ry + 2; j++) for (var i = cx - rx - 2; i <= cx + rx + 2; i++){
+      if (!map[j] || map[j][i] === undefined) continue;
+      var d = ((i - cx) * (i - cx)) / (rx * rx) + ((j - cy) * (j - cy)) / (ry * ry);
+      if (d > 0.82 && d <= 1.28) paint(i, j, ch);
+    }
+  }
+
+  /* ---------- 九区地形 ---------- */
+  var x, y, r;
+  for (y = 1; y <= 15; y++) for (x = 1; x < MAP_W - 1; x++){          /* 北方连续山脉 */
+    r = rng();
+    if (y <= 7){ if (r < 0.52) paint(x, y, 'M'); else if (r < 0.68) paint(x, y, 'H'); }
+    else if (y <= 11){ if (r < 0.30) paint(x, y, 'M'); else if (r < 0.52) paint(x, y, 'H'); }
+    else { if (r < 0.10) paint(x, y, 'M'); else if (r < 0.34) paint(x, y, 'H'); }
+  }
+  for (y = 17; y <= 44; y++) for (x = 26; x <= 92; x++)                /* 西北丘陵 */
+    if (rng() < 0.20) paint(x, y, 'H');
+  for (y = 86; y <= 120; y++) for (x = 2; x <= 62; x++){               /* 西南山地 */
+    r = rng();
+    if (r < 0.13) paint(x, y, 'M'); else if (r < 0.33) paint(x, y, 'H');
+  }
+  ell(107, 63, 19, 12, 'W');                                           /* 中央湖 */
+  ellRim(107, 63, 19, 12, 'S');
+  ell(117, 70, 5, 4, '.');                                             /* 湖心莲花岛 (117,70) */
+  ellRim(117, 70, 5, 4, 'S');
+  set(117, 70, 'S');
+  VIEWSPOTS.push({ world:'out', tx:116, ty:70, name:'莲花岛', lines:[
+    L('莲花岛','（湖心岛上，一朵巨莲亭亭立着，花瓣比人还高。湖水绕岛而行，风过处，满湖都是莲叶的响声。）'),
+    L('旁白','（你站在莲前站了很久。这朵莲，你还会再回来看它的。）') ] });
+  function riverCx(yy){ return 166 + Math.round(2.5 * Math.sin(yy * 0.11)); }
+  for (y = 2; y <= 140; y++){                                          /* 东部大河 */
+    var cx = riverCx(y);
+    paint(cx - 1, y, 'W'); paint(cx, y, 'W'); paint(cx + 1, y, 'W');
+    paint(cx - 2, y, 'S'); paint(cx + 2, y, 'S');
+  }
+  [31, 52].forEach(function(by){                                       /* 北木桥、中石桥初期开放；南段不架桥，保留渡口 */
+    var bcx = riverCx(by);
+    for (var bx = bcx - 3; bx <= bcx + 3; bx++) set(bx, by, 'B');
+  });
+  for (y = 134; y < MAP_H - 1; y++) for (x = 174; x < MAP_W - 1; x++)   /* 东南海域 */
+    paint(x, y, 'W');
+  ell(190, 159, 8, 6, '.');                                            /* 龙宫岛礁 */
+  ellRim(190, 159, 8, 6, 'S');
+  /* 龙宫不设步行长桥：龙女引船直抵宫门前 (190,159)，见 startSail 覆写 */
+  ell(63, 162, 15, 8, '.');                                            /* 楞伽岛扩岛 */
+  ellRim(63, 162, 15, 8, 'S');
+  ell(64, 160, 6, 3, 'H');
+  set(63, 158, 'M'); set(65, 158, 'M');
+  for (y = 87; y <= 113; y++) for (x = 133; x <= 169; x++){            /* 火岩山：赤岩焦土 */
+    r = rng();
+    if (r < 0.34) paint(x, y, 'D'); else if (r < 0.48) paint(x, y, 'M');
+  }
+  for (var li = 0; li < 26; li++)
+    paint(136 + Math.floor(rng() * 30), 90 + Math.floor(rng() * 20), 'L');
+  for (y = 112; y <= 136; y++) for (x = 55; x <= 130; x++){            /* 南部平原 */
+    r = rng();
+    if (r < 0.05) paint(x, y, 'F'); else if (r < 0.13) paint(x, y, ',');
+  }
+  /* 洞窟嵌山：七外道窟、罗刹窟与南山石窟，基底外圈以岩壁环抱，只留门前 */
+  ['kuxingdong','duanjiandong','xueshandong','zhanxingdong','lexingdong','baihuodong','shandong','luochadong'].forEach(function(id){
+    var b = buildingById(id); if (!b) return;
+    for (var j = b.y - 1; j <= b.y + b.h; j++) for (var i = b.x - 1; i <= b.x + b.w; i++){
+      if (i >= b.x && i < b.x + b.w && j >= b.y && j < b.y + b.h) continue;
+      if (j === b.doorY + 1 && Math.abs(i - b.doorX) <= 1) continue;
+      if (!PROT[i + ',' + j]) set(i, j, 'M');
+    }
+    clearing(b.doorX, b.doorY + 1, 1);
+  });
+
+  /* ---------- 树木：自绘素材，同步生成，单件验收后才种植 ----------
+     本期树种一律自绘（canvas 程序化绘制，同步生成）：不切片外部
+     图集、无异步加载、无透明抠图边缘问题。此前下线的植被图集与
+     NA 树图经逐件核查与本图画风不合，本期弃用（详见完成报告）。 */
+  function blob(g, cx, cy, rad, col){ g.fillStyle = col; g.beginPath(); g.arc(cx, cy, rad, 0, 7); g.fill(); }
+  function canopySpr(kind){
+    var c = document.createElement('canvas'); c.width = 48; c.height = 48;
+    var g = c.getContext('2d');
+    var R = mulberry32(kind.length * 977 + kind.charCodeAt(0) * 131);
+    function rb(cx, cy, rad, col){ blob(g, cx + (R() - 0.5) * 3, cy + (R() - 0.5) * 3, rad, col); }
+    if (kind === 'pine'){
+      g.fillStyle = '#24471f';
+      g.beginPath(); g.moveTo(24, 2); g.lineTo(38, 20); g.lineTo(10, 20); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(24, 12); g.lineTo(42, 32); g.lineTo(6, 32); g.closePath(); g.fill();
+      g.fillStyle = '#2f5d27';
+      g.beginPath(); g.moveTo(24, 8); g.lineTo(34, 20); g.lineTo(14, 20); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(24, 19); g.lineTo(37, 32); g.lineTo(11, 32); g.closePath(); g.fill();
+      g.fillStyle = '#3e7031'; g.fillRect(20, 14, 3, 2); g.fillRect(26, 24, 3, 2);
+    } else if (kind === 'willow'){
+      rb(24, 13, 11, '#3e7031'); rb(16, 16, 8, '#4c8a3d'); rb(32, 16, 8, '#4c8a3d');
+      g.strokeStyle = '#5da34c'; g.lineWidth = 2;
+      for (var wi = 0; wi < 9; wi++){
+        var wx = 10 + wi * 3.5;
+        g.beginPath(); g.moveTo(wx, 14); g.quadraticCurveTo(wx + 2, 28, wx + (R() - 0.5) * 4, 40 + R() * 5); g.stroke();
+      }
+      g.strokeStyle = '#79a04b';
+      for (var wi2 = 0; wi2 < 6; wi2++){
+        var wx2 = 12 + wi2 * 4.5;
+        g.beginPath(); g.moveTo(wx2, 16); g.quadraticCurveTo(wx2 + 1, 27, wx2, 36 + R() * 4); g.stroke();
+      }
+    } else if (kind === 'bamboo'){
+      for (var bi = 0; bi < 4; bi++){
+        var bx3 = 8 + bi * 10 + R() * 3;
+        g.fillStyle = '#3e7031'; g.fillRect(bx3, 4, 3, 40);
+        g.fillStyle = '#2f5d27'; g.fillRect(bx3, 12, 3, 1); g.fillRect(bx3, 22, 3, 1); g.fillRect(bx3, 32, 3, 1);
+        g.strokeStyle = '#5da34c'; g.lineWidth = 2;
+        for (var bl = 0; bl < 4; bl++){
+          var by3 = 6 + bl * 9 + R() * 3;
+          g.beginPath(); g.moveTo(bx3 + 1, by3); g.lineTo(bx3 + 7, by3 - 3); g.stroke();
+          g.beginPath(); g.moveTo(bx3 + 1, by3 + 3); g.lineTo(bx3 - 5, by3); g.stroke();
+        }
+      }
+    } else if (kind === 'peach'){
+      rb(24, 18, 13, '#4c8a3d'); rb(15, 14, 9, '#e8a8c0'); rb(33, 14, 9, '#e8a8c0'); rb(24, 10, 9, '#f2c4d8'); rb(19, 22, 8, '#e88bb0'); rb(30, 23, 7, '#f2c4d8');
+      g.fillStyle = '#fdf0f5'; g.fillRect(14, 10, 2, 2); g.fillRect(30, 18, 2, 2); g.fillRect(22, 26, 2, 2);
+    } else if (kind === 'ginkgo'){
+      rb(24, 17, 12, '#d9a92e'); rb(15, 13, 8, '#e8c93e'); rb(33, 13, 8, '#e8c93e'); rb(24, 9, 8, '#f2d774'); rb(20, 24, 7, '#e8c93e');
+    } else if (kind === 'osmanthus'){
+      rb(24, 17, 12, '#2f5d27'); rb(15, 13, 8, '#3e7031'); rb(33, 14, 8, '#3e7031'); rb(24, 10, 8, '#4c8a3d');
+      g.fillStyle = '#e8862e';
+      for (var oi = 0; oi < 14; oi++) g.fillRect(10 + R() * 28, 8 + R() * 18, 2, 2);
+    } else if (kind === 'bodhi'){
+      rb(24, 17, 13, '#5da34c'); rb(14, 13, 8, '#6aa84f'); rb(34, 13, 8, '#6aa84f'); rb(24, 9, 9, '#8ab25e'); rb(19, 25, 8, '#4c8a3d'); rb(30, 25, 7, '#5da34c');
+      g.fillStyle = '#cfe3a8'; g.fillRect(18, 12, 2, 2); g.fillRect(29, 16, 2, 2);
+    } else { /* leaf：寻常阔叶 */
+      rb(24, 17, 13, '#2f5d27'); rb(14, 14, 9, '#3e7031'); rb(34, 14, 9, '#3e7031'); rb(24, 9, 9, '#4c8a3d'); rb(18, 25, 8, '#3e7031'); rb(31, 25, 8, '#2f5d27');
+      g.fillStyle = '#5da34c'; g.fillRect(16, 10, 3, 2); g.fillRect(28, 18, 3, 2);
+    }
+    return c;
+  }
+  var CANOPY = {};
+  ['leaf','pine','willow','bamboo','peach','ginkgo','osmanthus','bodhi'].forEach(function(kind){ CANOPY[kind] = canopySpr(kind); });
+  /* 素材单件验收：逐种查四角透明与不透明占比，不过者弃用并以阔叶替之 */
+  window.__treeCheck = { material:'自绘程序化素材（canvas 同步生成，无外部图、无切片、无异步加载）', species:{}, allPass:true };
+  Object.keys(CANOPY).forEach(function(kind){
+    var cv = CANOPY[kind];
+    var d = cv.getContext('2d').getImageData(0, 0, 48, 48).data, opaque = 0;
+    for (var i = 3; i < d.length; i += 4) if (d[i] > 10) opaque++;
+    var corners = d[3] + d[47 * 4 + 3] + d[47 * 48 * 4 + 3] + d[(47 * 48 + 47) * 4 + 3];
+    var ratio = opaque / (48 * 48);
+    var pass = corners === 0 && ratio > 0.08 && ratio < 0.85;
+    window.__treeCheck.species[kind] = { cornerTransparent: corners === 0, opaqueRatio: Math.round(ratio * 100) / 100, pass: pass };
+    if (!pass){ window.__treeCheck.allPass = false; CANOPY[kind] = CANOPY.leaf; }
+  });
+  window.__treeCheck.loadGate = '同步生成，绘制前必已就绪，不存在未加载占位块';
+  window.__treeCheck.noPlayerSkip = '逐格按地图坐标绘制，不按玩家坐标跳过任何一棵';
+  window.__treeCheck.night = '树冠层在夜间覆膜之前绘制，与全图一同入夜，不成黑块';
+  window.__treeCheck.occlusion = '树冠以 0.94 / 0.55 两档透明度覆于人物之上，只遮轮廓，人物下半身与名牌层不受影响';
+  /* 物种分区：松在北岭、柳临水、竹成林、桃在南野、菩提银杏桂花在寺门村口 */
+  function speciesAt(tx, ty){
+    if (tx >= 172 && ty >= 4 && ty <= 72) return 'bamboo';
+    if (ty <= 20) return 'pine';
+    if (nearCh(tx, ty, 'W', 2)) return 'willow';
+    if (ty >= 112) return hash2(tx * 7 + 2, ty * 3 + 4) < 0.35 ? 'peach' : 'leaf';
+    return hash2(tx * 3 + 5, ty * 5 + 9) < 0.3 ? 'pine' : 'leaf';
+  }
+  var TREE_SP = {};
+  function plantAt(tx, ty, sp){ set(tx, ty, 'T'); TREE_SP[tx + ',' + ty] = sp; }
+  for (y = 4; y <= 72; y++) for (x = 172; x <= 213; x++){              /* 竹林成簇 */
+    if (tile(x, y) !== '.' && tile(x, y) !== ',') continue;
+    if (PROT[x + ',' + y]) continue;
+    if (grassNoise(x, y) > 0.45 && hash2(x + 3, y + 7) < 0.34) plantAt(x, y, 'bamboo');
+  }
+  for (y = 2; y < MAP_H - 2; y++) for (x = 2; x < MAP_W - 2; x++){
+    var ch0 = tile(x, y);
+    if (ch0 === 'T'){ if (!TREE_SP[x + ',' + y]) TREE_SP[x + ',' + y] = speciesAt(x, y); continue; }
+    if (ch0 !== '.' && ch0 !== ',') continue;
+    if (PROT[x + ',' + y]) continue;
+    var h0 = hash2(x * 7 + 1, y * 11 + 3);
+    if (nearCh(x, y, 'W', 2) && h0 < 0.16) plantAt(x, y, 'willow');
+    else if (y <= 22 && h0 < 0.10 && nearCh(x, y, 'M', 2)) plantAt(x, y, 'pine');
+    else if (y >= 112 && y <= 136 && x >= 55 && x <= 130 && h0 < 0.07) plantAt(x, y, 'peach');
+  }
+  var ornSpots = [];
+  ['beishansi','dongshanjs','zhulinbg','nanshanjs','jingshe','chaoyin','puxian'].forEach(function(id){
+    var b = buildingById(id); if (b) ornSpots.push([b.x - 2, b.y + 1]);
+  });
+  [[119,22],[88,50],[195,103],[77,125],[30,51]].forEach(function(p){ ornSpots.push([p[0] - 3, p[1] - 2]); });
+  ornSpots.forEach(function(p, i){
+    var sp = ['bodhi','ginkgo','osmanthus'][i % 3];
+    if ((tile(p[0], p[1]) === '.' || tile(p[0], p[1]) === ',') && !PROT[p[0] + ',' + p[1]]) plantAt(p[0], p[1], sp);
+  });
+  /* 冠影格 'k'：可穿行，人物被树冠部分遮挡（通行表） */
+  Object.keys(TREE_SP).forEach(function(k){
+    var parts = k.split(','), tx = +parts[0], ty = +parts[1];
+    if (hash2(tx * 13, ty * 17) < 0.4){
+      var kx = tx + (hash2(tx, ty * 3) < 0.5 ? 1 : -1), ky = ty;
+      if ((tile(kx, ky) === '.' || tile(kx, ky) === ',') && !PROT[kx + ',' + ky] && !TREE_SP[kx + ',' + ky]){
+        set(kx, ky, 'k'); TREE_SP[kx + ',' + ky] = TREE_SP[k];
+      }
+    }
+  });
+  window.__treeSpecies = TREE_SP;
+  /* 树干格与树冠层绘制：'T' 为树干（阻挡），冠在实体之后覆画 */
+  SOLID['T'] = true;
+  var TRUNK_TILE = (function(){
+    var c = document.createElement('canvas'); c.width = 16; c.height = 16;
+    var g = c.getContext('2d');
+    g.drawImage(TILES['.'], 0, 0);
+    g.fillStyle = 'rgba(30,50,20,.25)'; g.fillRect(3, 13, 10, 2);
+    g.fillStyle = '#6b4a2f'; g.fillRect(7, 7, 3, 9);
+    g.fillStyle = '#54391e'; g.fillRect(7, 7, 1, 9);
+    g.fillStyle = '#7d5c38'; g.fillRect(9, 9, 1, 7);
+    return c;
+  })();
+  var __tileImgV2prev = tileImg;
+  tileImg = function(ch, tx, ty){
+    if (world === 'out' && ch === 'T') return TRUNK_TILE;
+    if (world === 'out' && ch === 'k') return TILES['.'];
+    return __tileImgV2prev(ch, tx, ty);
+  };
+  var LOTUS_SPR = (function(){
+    var c = document.createElement('canvas'); c.width = 48; c.height = 36;
+    var g = c.getContext('2d');
+    g.fillStyle = '#3f7d33';
+    g.beginPath(); g.ellipse(12, 30, 10, 4, 0, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(36, 30, 10, 4, 0, 0, 7); g.fill();
+    g.fillStyle = '#e88bb0';
+    g.beginPath(); g.ellipse(14, 22, 7, 10, -0.5, 0, 7); g.fill();
+    g.beginPath(); g.ellipse(34, 22, 7, 10, 0.5, 0, 7); g.fill();
+    g.fillStyle = '#f2a8c8';
+    g.beginPath(); g.ellipse(24, 16, 7, 13, 0, 0, 7); g.fill();
+    g.fillStyle = '#f7cfe0';
+    g.beginPath(); g.ellipse(24, 14, 3.5, 8, 0, 0, 7); g.fill();
+    g.fillStyle = '#e8b93e'; g.fillRect(22, 20, 4, 4);
+    return c;
+  })();
+  drawCanopies = function(camX, camY, x0, x1, y0, y1){
+    if (world !== 'out') return;
+    for (var ty = y0; ty <= y1; ty++) for (var tx = x0; tx <= x1; tx++){
+      if (!map[ty] || map[ty][tx] === undefined) continue;
+      var ch = map[ty][tx];
+      if (ch !== 'T' && ch !== 'k') continue;
+      var spr = CANOPY[TREE_SP[tx + ',' + ty] || speciesAt(tx, ty)] || CANOPY.leaf;
+      if (!spr) continue;
+      var sx = tx * TILE - camX, sy = ty * TILE - camY;
+      ctx.save();
+      if (ch === 'k'){ ctx.globalAlpha = 0.55; ctx.drawImage(spr, sx - 8, sy - 26, 32, 32); }
+      else { ctx.globalAlpha = 0.94; ctx.drawImage(spr, sx - 16, sy - 34, 48, 48); }
+      ctx.restore();
+    }
+    var lx = 117 * TILE - camX, ly = 70 * TILE - camY;
+    if (lx > -60 && ly > -60 && lx < VIEW_W + 60 && ly < VIEW_H + 60){
+      ctx.save(); ctx.globalAlpha = 0.96;
+      ctx.drawImage(LOTUS_SPR, lx - 16, ly - 22, 48, 36);
+      ctx.restore();
+    }
+  };
+
+  /* ---------- 六条路线：随地势蜿蜒，宽度按蓝图各路段 ---------- */
+  function bFoot(x, y){
+    for (var i = 0; i < BUILDINGS.length; i++){
+      var b = BUILDINGS[i];
+      if (x >= b.x && x < b.x + b.w && y >= b.y && y < b.y + b.h) return true;
+    }
+    return false;
+  }
+  function stamp(cx, cy, rad, mat){
+    for (var j = Math.floor(cy - rad); j <= Math.ceil(cy + rad); j++)
+      for (var i = Math.floor(cx - rad); i <= Math.ceil(cx + rad); i++){
+        if (Math.abs(i - cx) + Math.abs(j - cy) > rad + 0.5) continue;
+        if (i <= 0 || j <= 0 || i >= MAP_W - 1 || j >= MAP_H - 1) continue;
+        if (tile(i, j) === 'W') set(i, j, 'B');
+        else if (!bFoot(i, j)) set(i, j, mat);
+      }
+  }
+  function road(pts, widths, mat){
+    for (var s = 0; s < pts.length - 1; s++){
+      var a = pts[s], b = pts[s + 1], wdt = widths[Math.min(s, widths.length - 1)] || 2;
+      var steps = Math.max(Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1])) * 2;
+      var dxn = b[0] - a[0], dyn = b[1] - a[1], len = Math.sqrt(dxn * dxn + dyn * dyn) || 1;
+      for (var i = 0; i <= steps; i++){
+        var t = steps ? i / steps : 0;
+        var wig = Math.sin(t * Math.PI * 2 + s * 1.7) * 1.2;
+        var cx = Math.round(a[0] + dxn * t + (-dyn / len) * wig);
+        var cy = Math.round(a[1] + dyn * t + (dxn / len) * wig);
+        stamp(cx, cy, wdt / 2, mat);
+      }
+    }
+  }
+  function rimRoad(cx, cy, rx, ry, mat){
+    for (var a = 0; a < Math.PI * 2; a += 0.045){
+      var px = Math.round(cx + Math.cos(a) * rx), py = Math.round(cy + Math.sin(a) * ry);
+      stamp(px, py, 1, mat);
+    }
+  }
+  road([[30,54],[28,72],[36,88],[46,99],[58,114],[77,128],[72,138],[68,144]], [4,2,2,3,4,4,4], 'P');        /* 1 西部南行古道 */
+  road([[30,47],[48,38],[64,30],[82,17],[94,13],[108,19],[119,25],[133,15],[145,11]], [2,2,2,2,2,2,2,2], 'P'); /* 2 北部山岳古道 */
+  road([[34,51],[50,44],[64,37],[80,46],[93,49],[118,47],[140,50],[154,55],[166,52],[185,40],[200,34]], [5,5,4,4,4,5,5,4,3,3], 'F'); /* 3 中央平原商道（石板） */
+  rimRoad(107, 63, 21, 14, 'P');                                                                            /* 4 环湖步道 */
+  road([[90,70],[115,70]], [2], 'P');                                                                       /* 4 湖西木桥入莲花岛（压水成桥） */
+  road([[170,54],[178,66],[190,84],[195,98],[195,103]], [3,3,3,3], 'P');                            /* 5 东岸：石桥东端南下竹林村 */
+  road([[195,103],[188,118],[180,132],[174,144],[150,147],[126,147],[100,140],[84,132],[77,128]], [3,3,3,3,3,3,3,3], 'P'); /* 5 东岸南下，绕河口沿海岸西接花林村 */
+  road([[154,58],[148,76],[142,92],[138,100],[146,110],[140,124],[120,132],[100,130],[77,128]], [3,3,3,3,3,3,3,3], 'P'); /* 5 西岸：市集南下火岩山西口，再入南部平原 */
+  rimRoad(150, 100, 12, 11, 'P');                                                                           /* 5 火岩山外绕行路（不触大河） */
+  road([[138,100],[146,97],[152,103],[158,100]], [1,1,1], 'P');                                             /* 5 火岩山内机关路（窄，止于山内） */
+  road([[30,52],[24,51],[18,51]], [2,2], 'P');                                                              /* 福城西门外：文殊说法处 */
+  for (var dy2 = 146; dy2 <= 152; dy2++){ set(67, dy2, 'B'); set(68, dy2, 'B'); }                           /* 6 海门城栈桥（南海航线起点） */
+  /* 龙宫航路改泊东南栈桥头：龙女引船自南海渡口直抵 (167,159) */
+  startSail = function(){
+    player.x = 128 * TILE; player.y = 149 * TILE; player.dir = 'down';
+    sail = { t: 0, tx: 190, ty: 159 }; boatAt = 'sail';
+    sfx.door();
+    toast('龙女引路，乘船出海，往东南龙宫去', 2600);
+  };
+
+  /* ---------- 连通复验：门前格、锚点、善知识立足点，漫行不到者连路接回 ---------- */
+  function reachSet(){
+    var seen = {}, q = [[30, 52]];
+    if (SOLID[tile(30, 52)]){ q = [[17, 50]]; if (SOLID[tile(17, 50)]) return seen; seen['17,50'] = 1; }
+    else seen['30,52'] = 1;
+    while (q.length){
+      var c = q.pop();
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+        var nx = c[0] + d[0], ny = c[1] + d[1], k = nx + ',' + ny;
+        if (nx < 1 || ny < 1 || nx >= MAP_W - 1 || ny >= MAP_H - 1 || seen[k]) return;
+        if (SOLID[tile(nx, ny)]) return;
+        seen[k] = 1; q.push([nx, ny]);
+      });
+    }
+    return seen;
+  }
+  var targets = [];
+  BUILDINGS.forEach(function(b){
+    if (b.id === 'longgong' || b.id === 'lankagong') return;   /* 海路所在，不以陆路漫行计 */
+    targets.push([b.doorX, Math.min(MAP_H - 1, b.doorY + 1)]);
+  });
+  TEACHERS.forEach(function(t){ if (!t.inside && !t.town) targets.push([t.x, t.y]); });
+  targets.push([117, 70], [91, 53], [68, 144], [18, 51], [45, 150], [94, 12], [119, 22], [145, 10], [200, 31], [195, 103], [149, 99], [46, 98], [77, 125]);
+  for (var round = 0; round < 3; round++){
+    var seen = reachSet(), carved = false;
+    targets.forEach(function(t){
+      if (!seen[t[0] + ',' + t[1]]){ carvePath(30, 52, t[0], t[1]); carved = true; }
+    });
+    if (!carved) break;
+  }
+  /* 孤岛民居迁地保留：门前格被新湖围住的自动民居，先就近迁到本村
+     可达的空地（室内与 NPC 随屋保留），实在无处可迁才撤除 */
+  (function(){
+    var seenR = reachSet();
+    function frontOk(b){ var fy = Math.min(MAP_H - 1, b.doorY + 1); return !!seenR[b.doorX + ',' + fy]; }
+    function fitsAt(b, hx, hy){
+      if (hx < 2 || hy < 2 || hx + b.w >= MAP_W - 1 || hy + b.h >= MAP_H - 1) return false;
+      for (var j = hy; j < hy + b.h; j++) for (var i = hx; i < hx + b.w; i++){
+        var c = tile(i, j);
+        if (c !== '.' && c !== ',' && c !== 'G' && c !== 'F' && c !== 'S' && c !== 'T') return false;
+      }
+      var fc = tile(hx + (b.w >> 1), hy + b.h);
+      if (fc !== '.' && fc !== ',' && fc !== 'G' && fc !== 'F' && fc !== 'P' && fc !== 'S') return false;
+      var hit = false;
+      BUILDINGS.forEach(function(ob){
+        if (ob !== b && hx < ob.x + ob.w + 1 && hx + b.w > ob.x - 1 && hy < ob.y + ob.h + 1 && hy + b.h > ob.y - 1) hit = true;
+      });
+      return !hit;
+    }
+    BUILDINGS.slice().forEach(function(b){
+      if (b.id.indexOf('vil_') !== 0 && b.id.indexOf('vil2_') !== 0 && b.id.indexOf('v2vil_') !== 0) return;
+      if (frontOk(b)) return;
+      var tid = b.id.replace(/^vil2?_/, '').replace(/_\d+$/, '');
+      var tt = teacherById(tid);
+      var ax = tt ? tt.x : b.doorX, ay = tt ? tt.y : b.doorY;
+      var offs = [];
+      for (var ring = 3; ring <= 13; ring++)
+        for (var dx = -ring; dx <= ring; dx++)
+          for (var dy = -ring; dy <= ring; dy++)
+            if (Math.max(Math.abs(dx), Math.abs(dy)) === ring) offs.push([dx, dy]);
+      for (var oi = 0; oi < offs.length; oi++){
+        var hx = ax + offs[oi][0], hy = ay + offs[oi][1];
+        if (!fitsAt(b, hx, hy)) continue;
+        for (var cj = hy; cj < hy + b.h; cj++) for (var ci2 = hx; ci2 < hx + b.w; ci2++)
+          if (tile(ci2, cj) === 'T' || tile(ci2, cj) === 'S') set(ci2, cj, '.');
+        b.x = hx; b.y = hy; b.doorX = hx + (b.w >> 1); b.doorY = hy + b.h - 1;
+        doorTilesOf(b).forEach(function(tx){ set(tx, b.doorY, 'P'); });
+        seenR = reachSet();
+        if (frontOk(b)) break;
+      }
+    });
+  })();
+  /* 迁地后仍无处可达的，才撤除（本期实测为零户，见完成报告） */
+  (function(){
+    var seenC = reachSet();
+    for (var ci = BUILDINGS.length - 1; ci >= 0; ci--){
+      var cb = BUILDINGS[ci];
+      if (cb.id.indexOf('vil_') !== 0 && cb.id.indexOf('vil2_') !== 0 && cb.id.indexOf('v2vil_') !== 0) continue;
+      var cfy = Math.min(MAP_H - 1, cb.doorY + 1);
+      if (!seenC[cb.doorX + ',' + cfy]) BUILDINGS.splice(ci, 1);
+    }
+  })();
+  /* 复验后保底：善知识立足点与门前格若被地形压住，就地清场 */
+  TEACHERS.forEach(function(t){
+    if (t.inside || t.town) return;
+    var ch = tile(t.x, t.y);
+    if (SOLID[ch]) set(t.x, t.y, '.');
+  });
+  BUILDINGS.forEach(function(b){
+    var fy = Math.min(MAP_H - 1, b.doorY + 1);
+    if (SOLID[tile(b.doorX, fy)]) set(b.doorX, fy, 'P');
+  });
+
+  /* ---------- 福城四门：北门通妙光、南门接南行古道、东门出中央平原、西门往说法处 ---------- */
+  (function(){
+    var fc = TOWNS.fucheng; if (!fc) return;
+    function tset(x, y, ch){ if (fc.tiles[y] && fc.tiles[y][x] !== undefined) fc.tiles[y][x] = ch; }
+    var gx, gy;
+    for (gx = 25; gx <= 26; gx++) for (gy = 4; gy <= 23; gy++) tset(gx, gy, 'P');
+    for (gx = 36; gx <= 48; gx++) tset(gx, 18, 'P');
+    for (gx = 5; gx <= 8; gx++) tset(gx, 18, 'P');
+    function tgate(o){ o.doorX = o.x + (o.w >> 1); o.doorY = o.y + o.h - 1; fc.buildings.push(o); }
+    tgate({ id:'fc_gate_n', x:24, y:1, w:6, h:3, roof:'#8a6f4d', label:'福城北门', townExit:true, exitTo:[30,47] });
+    tgate({ id:'fc_gate_e', x:49, y:17, w:4, h:3, roof:'#8a6f4d', label:'福城东门', townExit:true, exitTo:[35,51] });
+    tgate({ id:'fc_gate_w', x:1, y:17, w:4, h:3, roof:'#8a6f4d', label:'福城西门', townExit:true, exitTo:[24,51] });
+    fc.buildings.forEach(function(b){ if (b.id === 'fc_gate') b.exitTo = [30,54]; });
+  })();
+  VIEWSPOTS.push({ world:'out', tx:18, ty:51, name:'文殊说法处', lines:[
+    L('文殊说法处','（城西林外，一方青石台，台边古柏参天。文殊菩萨曾在此为福城众人说法，石上苔痕，依稀是当年听法者坐过的印子。）'),
+    L('旁白','（你合掌站了一会儿。参访的路从这里开始，也将回到这里。）') ] });
+  clearing(18, 51, 2);
+
+  window.__v2 = {
+    anchors: { fucheng:[30,51], miaoguang:[64,33], beishansi:[94,12], beicun:[119,22], dongshan:[145,10],
+      hupancun:[91,53], lianhuadao:[117,70], shiji:[154,52], zhulinbaoge:[200,31], zhulincun:[195,103],
+      huoyanshan:[149,99], nanshan:[46,98], hualincun:[77,125], haimen:[68,143], lanka:[60,158], longgong:[190,158] },
+    zones: ['北方山脉','西北丘陵','中央湖','东部大河','大河东岸竹林','火岩山','西南山地','南部平原','南部海岸与海'],
+    routes: 6
+  };
+})();
 </script>
 </body>
 </html>
