@@ -3803,7 +3803,8 @@ function buildCaveFoes(b){
     if (hz.type === 'snake'){
       caveFoes.push({ type:'snake', cave: b.id, idx: idx, x: hz.tx * TILE, y: hz.ty * TILE + 3, hx: hz.tx * TILE, hy: hz.ty * TILE + 3,
         axis: hz.axis || 'x', range: (hz.range || 2) * TILE, dir: 1, speed: 0.014 + Math.random() * 0.008,
-        hp: 2, maxHp: 2, alive: true, t: Math.random() * 6, flash: 0, spark: '#a8c46a', name: '洞蛇', size: 1, face: 1 });
+        hp: 2, maxHp: 2, alive: true, t: Math.random() * 6, flash: 0, spark: '#a8c46a', name: '洞蛇', size: 1, face: 1,
+        state: 'patrol', stateT: 0, coolT: 0, lvx: 0, lvy: 0 });   /* 主动攻击状态机：巡游→示警→窜扑→冷却 */
     } else {
       caveFoes.push({ type:'cthief', cave: b.id, idx: idx, x: hz.tx * TILE, y: hz.ty * TILE, hx: hz.tx * TILE, hy: hz.ty * TILE,
         hp: 3, maxHp: 3, alive: true, t: Math.random() * 6, flash: 0, spark: '#d8c9a8', name: '洞中盗贼', size: 1,
@@ -3843,17 +3844,23 @@ function drawCaveFoe(e, now){
     ctx.beginPath(); ctx.ellipse(sx + 8, sy + 12, 10, 2.4, 0, 0, Math.PI * 2); ctx.fill();
     var body = flash ? '#ffffff' : '#5e7d33', belly = flash ? '#ffffff' : '#a8c46a', head = flash ? '#ffffff' : '#4c6628';
     var ph = now / 130 + e.t * 4;
+    var warning = e.state === 'warn', lunging = e.state === 'lunge';
+    var segGap = lunging ? 3.6 : 2.6;   /* 窜扑时身子拉长，扑势可读 */
     ctx.fillStyle = body;
     for (var si2 = 0; si2 < 6; si2++){
-      var bx2 = sx + 1 + si2 * 2.6, by2 = sy + 8 + Math.sin(ph + si2 * 0.9) * 1.8;
+      var bx2 = sx + 1 + si2 * segGap * (e.face >= 0 ? 1 : 1), by2 = sy + 8 + Math.sin(ph + si2 * 0.9) * (warning ? 0.7 : 1.8);
       ctx.fillRect(bx2, by2, 3, 3.4);
     }
     ctx.fillStyle = belly; ctx.fillRect(sx + 2, sy + 10.4 + Math.sin(ph) * 1.4, 13, 1.2);
     var hx9 = e.face >= 0 ? sx + 14 : sx - 1;
-    var hy9 = sy + 6.4 + Math.sin(ph + 5.4) * 1.8;
+    var hy9 = sy + 6.4 + Math.sin(ph + 5.4) * 1.8 - (warning ? 4.6 + Math.sin(now / 80) * 0.8 : 0);   /* 示警：头抬高四五像素，微微晃动 */
     ctx.fillStyle = head; ctx.fillRect(hx9, hy9, 4.6, 4.2);
     ctx.fillStyle = '#1c2408'; ctx.fillRect(e.face >= 0 ? hx9 + 3 : hx9 + 0.6, hy9 + 1, 1.3, 1.3);
     if (Math.floor(now / 700 + e.t) % 3 === 0){ ctx.fillStyle = '#c23b2a'; ctx.fillRect(e.face >= 0 ? hx9 + 4.6 : hx9 - 1.6, hy9 + 2.2, 1.8, 1); }
+    if (warning){   /* 示警标记：头顶黄叹号，扑击前的停顿里一直亮着 */
+      ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#e8b93e'; ctx.fillText('!', sx + 8, hy9 - 3);
+    }
     if (e.hp < e.maxHp) drawHpBar(e, sx, sy - 6);
     return;
   }
@@ -8982,7 +8989,8 @@ function setupNewBuilding(b){
   return b;
 }
 /* 罗刹窟：南山石窟之东的一座小窟，食月罗刹盘踞其中（Boss 所在） */
-setupNewBuilding({ id:'luochadong', x:38, y:107, w:4, h:3, roof:'#5e4630', label:'罗刹窟', hut:true, interior:{ name:'罗刹窟', w:16, h:12, doorX:8, npcs:[], items:[ {kind:'page', x:3, y:3} ],
+setupNewBuilding({ id:'luochadong', x:38, y:107, w:4, h:3, roof:'#5e4630', label:'罗刹窟', hut:true, cave:true, interior:{ name:'罗刹窟', w:16, h:12, doorX:8, npcs:[], items:[ {kind:'page', x:3, y:3} ],
+  hazards:[ { type:'snake', tx:4, ty:5, axis:'x', range:1 }, { type:'snake', tx:11, ty:7, axis:'y', range:1 } ],   /* 窟中洞蛇两条，与七外道窟同例：会示警、会窜扑，只可驱退 */
   decor:[
     { k:'rock', x:2, y:2, name:'爪痕石', text:'石壁上几道深深的爪痕。窟里住着的，不是寻常野兽。' },
     { k:'lamp', x:13, y:2, name:'残烛', text:'一截残烛，是从前过路人留下的，烛芯早冷了。' },
@@ -10015,8 +10023,21 @@ drawBoss = function(b, now){
 
 /* ---------- 动物：鹦鹉与鹿群（友好，不可攻击，不入任何敌对名单） ---------- */
 var ANIM_CELLS = null;
+var PARROT_SPR = null;   /* 任务鹦鹉与全图鹦鹉共用的新贴图栖止帧（图集第一行第一格） */
 var animalsImg = new Image();
-animalsImg.onload = function(){ ANIM_CELLS = sliceGrid(animalsImg, 96, 96, 4, 4); };
+animalsImg.onload = function(){
+  ANIM_CELLS = sliceGrid(animalsImg, 96, 96, 4, 4);
+  ANIM_CELLS[0][0]._dispW = 14;   /* 绿鹦鹉栖止帧 */
+  ANIM_CELLS[2][0]._dispW = 17;   /* 幼鹿站立帧 */
+  ANIM_CELLS[3][0]._dispW = 19;   /* 牡鹿站立帧 */
+  PARROT_SPR = ANIM_CELLS[0][0];
+  /* 支线「鹦鹉灭火」的那只鹦鹉与全图鹦鹉是同一只鸟、同一副模样：
+     任务鹦鹉在 allNPCs 里取 PARROT_SPR，此处图集一到便已就位 */
+  if (typeof AMBIENT !== 'undefined') AMBIENT.forEach(function(a){ if (a.deer && a.name === '鹿') a.sprite = ANIM_CELLS[2][0]; });
+  if (typeof WILD_ANIMALS !== 'undefined') WILD_ANIMALS.forEach(function(a){
+    a.sprite = a.kind === 'parrot' ? ANIM_CELLS[0][0] : ANIM_CELLS[a.cell[0]][a.cell[1]];
+  });
+};
 animalsImg.src = 'assets/animals_sheet.png';
 var AMBIENT_ANIMALS = [
   { kind:'stag',  cell:[3,0], tx:44, ty:66, h:34 },
@@ -10057,6 +10078,109 @@ function drawAmbientAnimals(now){
     ctx.fillStyle = 'rgba(30,50,20,0.16)';
     ctx.beginPath(); ctx.ellipse(px - cam.x, py + 30 - cam.y, 9, 2.4, 0, 0, 7); ctx.fill();
     ctx.drawImage(fr, px - 17 - cam.x, py - 12 - cam.y, 34, 34);
+  });
+}
+
+/* ---------- 可互动的野外动物：鹦鹉学舌、鹿亲人（皆友好，不可攻击） ----------
+   鹦鹉与「鹦鹉灭火」支线的是同一只鸟、同一种模样（新贴图绿鹦鹉），散布在
+   林缘、寺门、城外树下、湖畔与市集边，共十处；普通鹿七处，全换新贴图。
+   九色鹿王不在此列，仍用其专用九色贴图与守护机制。
+   互动走 openDialog，台词自动记入笔记本「对话」页（与居民对话同一机制）。 */
+var WILD_ANIMALS = [
+  { kind:'parrot', name:'鹦鹉', x:34,  y:55,  cell:[0,0] },   /* 福城门外树下 */
+  { kind:'parrot', name:'鹦鹉', x:22,  y:55,  cell:[0,0] },   /* 福城西门外，近文殊说法处 */
+  { kind:'parrot', name:'鹦鹉', x:36,  y:63,  cell:[0,0] },   /* 西南林缘，与灭火的鹦鹉同一片林子 */
+  { kind:'parrot', name:'鹦鹉', x:60,  y:26,  cell:[0,0] },   /* 池塘北岸 */
+  { kind:'parrot', name:'鹦鹉', x:87,  y:50,  cell:[0,0] },   /* 中央湖西岸，湖畔村西 */
+  { kind:'parrot', name:'鹦鹉', x:148, y:47,  cell:[0,0] },   /* 东部市集西郊 */
+  { kind:'parrot', name:'鹦鹉', x:65,  y:139, cell:[0,0] },   /* 海门城北郊 */
+  { kind:'parrot', name:'鹦鹉', x:201, y:36,  cell:[0,0] },   /* 竹林宝阁南 */
+  { kind:'parrot', name:'鹦鹉', x:100, y:73,  cell:[0,0] },   /* 湖西营地边 */
+  { kind:'parrot', name:'鹦鹉', x:43,  y:94,  cell:[0,0] },   /* 南山精舍北 */
+  { kind:'deer',   name:'鹿',   x:36,  y:88,  cell:[3,0] },   /* 白鹿森林（牡鹿） */
+  { kind:'deer',   name:'鹿',   x:28,  y:76,  cell:[2,0] },   /* 西南林（幼鹿） */
+  { kind:'deer',   name:'鹿',   x:48,  y:72,  cell:[2,0] },   /* 鹿苑东（幼鹿） */
+  { kind:'deer',   name:'鹿',   x:107, y:24,  cell:[3,0] },   /* 北部山村西（牡鹿） */
+  { kind:'deer',   name:'鹿',   x:193, y:42,  cell:[3,0] },   /* 东部竹林（牡鹿） */
+  { kind:'deer',   name:'鹿',   x:73,  y:121, cell:[2,0] },   /* 花林村北（幼鹿） */
+  { kind:'deer',   name:'鹿',   x:60,  y:60,  cell:[3,0] }    /* 中央平原（牡鹿） */
+];
+WILD_ANIMALS.forEach(function(a){
+  a.wildParrot = a.kind === 'parrot'; a.wildDeer = a.kind === 'deer';
+  a.followOk = a.kind === 'deer';
+  a.px = a.x * TILE; a.py = a.y * TILE; a.hx = a.px; a.hy = a.py;
+  a.talkN = 0; a.followT = 0; a.met = false;
+  a.sprite = a.kind === 'parrot' ? SPR_PARROT : SPR_DEER;   /* 图集载入后在 onload 里换新贴图 */
+});
+if (typeof AMBIENT !== 'undefined') AMBIENT.forEach(function(a){
+  if (a.deer && a.name === '鹿') a.wildDeer = true;
+  if (a.deer && a.name === '兔') a.sprite = SPR_RABBIT;   /* 这只本是兔子，早年误用了鹿的图，如今回正 */
+});
+var PARROT_LINES_DAY = [
+  '（它歪着头打量你，忽然学起人话）阿弥陀佛，阿弥陀佛。（一字一顿，是跟庙里的老婆婆学的。）',
+  '（它清清嗓子）色即是空，空即是色。（后半句忘了，只好拿翅膀挠挠头。）',
+  '（它学镇上人招呼客人的调子）进来坐，进来坐，茶马上就好。',
+  '（它蹦了两下）慢慢走，慢慢走。（这句学得最像，连叹气的声口都学来了。）',
+  '（它望着南边，叫声又清又亮）南边去，南边去。（倒像在替谁指路。）'
+];
+var PARROT_LINES_NIGHT = [
+  '（夜里它把头缩进翅膀，含含糊糊学了一句）归去来，归去来。',
+  '（它半睡半醒，学的是庙里的晚课声）南无，观世音菩萨。（念完，自己先睡着了。）',
+  '（月光下它小声学舌）不怕，不怕。（也不知是说给谁听的。）'
+];
+function parrotTalk(n){
+  var pool = isNight() ? PARROT_LINES_NIGHT : PARROT_LINES_DAY;
+  var line = pool[(n.talkN + dayCount) % pool.length];
+  n.talkN++;
+  openDialog([ L('鹦鹉', line) ], function(){
+    if (!n.met){ n.met = true; diary('路旁与一只绿鹦鹉说话，它学舌学得像模像样，连庙里的晚课都学得来。'); }
+  });
+}
+function deerTalk(n){
+  var done = function(msg){
+    if (!n.met){ n.met = true; diary('林间与一头鹿亲近了一会儿，它不怕人，肯挨着手站。'); }
+    if (msg) toast(msg, 2400);
+  };
+  if (inv.food && inv.food.apple > 0){
+    inv.food.apple--;
+    if (n.followOk) n.followT = 6000;
+    openDialog([ L('鹿','（你把苹果递过去，它低头一口一口吃完，抬起头望着你，眼睛湿润润的，又往你身边靠了靠，跟了你好几步。）') ], function(){ done('喂了它一颗苹果（苹果 -1）'); });
+    return;
+  }
+  if (inv.food && inv.food.cai > 0){
+    inv.food.cai--;
+    if (n.followOk) n.followT = 5000;
+    openDialog([ L('鹿','（你把青菜摊在掌心，它探头来吃，嚼得慢条斯理，吃完还舔了舔你的手指，跟了你几步。）') ], function(){ done('喂了它一把青菜（青菜 -1）'); });
+    return;
+  }
+  var lines = [
+    '（你伸手摸了摸它的脖子。它没有躲，耳朵轻轻抖了抖，往你手心里蹭了蹭，又跟了你几步。）',
+    '（它探过头来，嗅了嗅你的袖子，见没有吃的，便低下头，安心吃它的草去了。）',
+    '（它抬起头望着你，眼睛湿润润的。你走开两步，它便不紧不慢地跟上两步，像在送你。）'
+  ];
+  var li = n.talkN % lines.length; n.talkN++;
+  if (n.followOk && li !== 1) n.followT = 3500;
+  openDialog([ L('鹿', lines[li]) ], function(){ done(null); });
+}
+function updateWildAnimals(dt){
+  if (world !== 'out') return;
+  WILD_ANIMALS.forEach(function(n){
+    if (!n.followOk) return;
+    var tx, ty, spd;
+    if (n.followT > 0){
+      n.followT -= dt;
+      tx = player.x; ty = player.y; spd = 0.05;
+      var dx0 = tx - n.px, dy0 = ty - n.py, d0 = Math.sqrt(dx0 * dx0 + dy0 * dy0) || 1;
+      if (d0 < 22) return;
+    } else {
+      tx = n.hx; ty = n.hy; spd = 0.03;
+      var dx1 = tx - n.px, dy1 = ty - n.py, d1 = Math.sqrt(dx1 * dx1 + dy1 * dy1) || 1;
+      if (d1 < 5) return;
+    }
+    var dx = tx - n.px, dy = ty - n.py, d = Math.sqrt(dx * dx + dy * dy) || 1;
+    var mx = dx / d * spd * dt, my = dy / d * spd * dt;
+    if (!solidAt(n.px + mx + 8, n.py + 12) && !solidAt(n.px + mx + 8, n.py + 15)) n.px += mx;
+    if (!solidAt(n.px + 8, n.py + my + 12) && !solidAt(n.px + 8, n.py + my + 15)) n.py += my;
   });
 }
 
@@ -12340,7 +12464,8 @@ function allNPCs(){
     }
     list.push({ name:'猕猴', story:'mihouMonkey', x:100, y:71, sprite: SPR_MONKEY });
     if (isMorning() && !ST.gui) list.push({ name:'盲龟', story:'gui', x:174, y:54, sprite: SPR_TURTLE });
-    list.push({ name:'鹦鹉', story:'parrot', x:39, y:64, sprite: SPR_PARROT });
+    list.push({ name:'鹦鹉', story:'parrot', x:39, y:64, sprite: PARROT_SPR || SPR_PARROT });   /* 与全图鹦鹉同一只：新贴图绿鹦鹉栖止帧 */
+    if (typeof WILD_ANIMALS !== 'undefined') WILD_ANIMALS.forEach(function(a){ list.push(a); });   /* 可互动的鹦鹉与普通鹿 */
     if (questById('shibi').state !== 'done'){
       list.push({ name:'鹰', story:'shibiEagle', x:44, y:70, sprite: SPR_EAGLE });
       list.push({ name:'鸽', story:'shibiDove', x:57, y:74, sprite: SPR_DOVE });
@@ -13279,6 +13404,8 @@ function interact(){
   if (n.pid){ prisonerTalk(n); return; }
   if (questDialog(n)) return;
   if (residentTalk(n)) return;   /* 住户闲谈：屋内居民凭 inside、田间农夫与湖边浣纱女凭姓名，一律走 residentLines（无条目者返回 false，不挡后面的路） */
+  if (n.wildParrot){ parrotTalk(n); return; }
+  if (n.wildDeer){ deerTalk(n); return; }
   if (n.line){ openDialog([ L(n.name, n.line) ]); return; }
   if (n.lines){ openDialog(n.lines); return; }
   if (TEACHERS.indexOf(n) < 0) return;
@@ -14724,59 +14851,6 @@ function update(dt){
       var cdx = player.x + 8 - (BANDIT_SITE.x * TILE + 8), cdy = player.y + 8 - (BANDIT_SITE.y * TILE + 8);
       if (cdx * cdx + cdy * cdy < 52 * 52) banditClimax();
     }
-    /* 洞窟隧道里的拦路者：蛇群沿通道与石室游走巡行，近身噬咬；盗贼伏在石室暗处，
-       人近了才扑出来讨宝，扑中便退开喘一口气。两者都只可驱退、绕开，不可杀伤 */
-    var caveB = buildingById(world);
-    if (caveB && caveB.cave && !dlg){
-      var pcx8 = player.x + 8, pcy8 = player.y + 8;
-      caveFoes.forEach(function(e){
-        if (!e.alive) return;
-        if (!caveFoeCanStand(e.x, e.y)){ e.x = e.hx; e.y = e.hy; }   /* 被击退嵌进岩壁者，退回原位，不卡死 */
-        e.t += dt / 1000;
-        var dx8 = pcx8 - (e.x + 8), dy8 = pcy8 - (e.y + 8);
-        var d8 = Math.sqrt(dx8 * dx8 + dy8 * dy8) || 1;
-        if (e.type === 'snake'){
-          var mvx = 0, mvy = 0;
-          if (d8 < 52){ mvx = dx8 / d8 * e.speed * dt; mvy = dy8 / d8 * e.speed * dt; e.face = dx8 >= 0 ? 1 : -1; }
-          else {
-            var home = e.axis === 'x' ? e.hx : e.hy;
-            var cur = e.axis === 'x' ? e.x : e.y;
-            if (cur > home + e.range) e.dir = -1; else if (cur < home - e.range) e.dir = 1;
-            if (e.axis === 'x'){ mvx = e.dir * e.speed * dt; e.face = e.dir; } else mvy = e.dir * e.speed * dt;
-          }
-          if (mvx && caveFoeCanStand(e.x + mvx, e.y)) e.x += mvx; else if (mvx) e.dir = -e.dir;
-          if (mvy && caveFoeCanStand(e.x, e.y + mvy)) e.y += mvy; else if (mvy) e.dir = -e.dir;
-          if (Math.abs(e.x + 8 - pcx8) < 12 && Math.abs(e.y + 8 - pcy8) < 12) hurtPlayer(e.x + 8, e.y + 8, 1);
-        } else {
-          if (e.fleeing){
-            var fx8 = -dx8 / d8 * 0.085 * dt, fy8 = -dy8 / d8 * 0.085 * dt;
-            if (caveFoeCanStand(e.x + fx8, e.y)) e.x += fx8;
-            if (caveFoeCanStand(e.x, e.y + fy8)) e.y += fy8;
-            e.fleeT += dt;
-            if (e.fleeT > 2600 || d8 > 380) e.alive = false;
-            return;
-          }
-          if (e.state === 'hide'){
-            if (d8 < 74){ e.state = 'chase'; if (!e.shouted){ e.shouted = true; toast('石室暗处扑出一个盗贼，伸手讨宝！', 2400); } }
-            return;
-          }
-          if (e.coolT > 0){
-            e.coolT -= dt;
-            var bx8 = -dx8 / d8 * 0.03 * dt, by8 = -dy8 / d8 * 0.03 * dt;
-            if (caveFoeCanStand(e.x + bx8, e.y)) e.x += bx8;
-            if (caveFoeCanStand(e.x, e.y + by8)) e.y += by8;
-            return;
-          }
-          if (d8 < 190){
-            var cvx = dx8 / d8 * 0.034 * dt, cvy = dy8 / d8 * 0.034 * dt;
-            if (caveFoeCanStand(e.x + cvx, e.y)) e.x += cvx;
-            if (caveFoeCanStand(e.x, e.y + cvy)) e.y += cvy;
-            e.face = dx8 >= 0 ? 1 : -1;
-          }
-          if (Math.abs(e.x + 8 - pcx8) < 12 && Math.abs(e.y + 8 - pcy8) < 12){ hurtPlayer(e.x + 8, e.y + 8, 1); e.coolT = 1300; }
-        }
-      });
-    }
     /* 护送 */
     if (escort.active && !escort.done && !dlg){
       var ex2 = escort.x + 8, ey2 = escort.y + 8;
@@ -14804,6 +14878,7 @@ function update(dt){
     });
     /* 鹿王闲逛：林间缓步、吃草、卧息（护卫阶段与规则不变，见 updateDeerKing） */
     updateDeerKing(dt);
+    updateWildAnimals(dt);   /* 普通鹿喂食后的跟随与归位 */
     /* 彩蛋「池心夜莲」：绕池计圈（北→东→南→西依次经过池畔四至点，满三圈后回池心） */
     if (eggState === 'active' && !eggDoneFlag && !dlg){
       var EGG_PTS = [[58,26],[67,33],[58,40],[49,33]];
@@ -14833,6 +14908,90 @@ function update(dt){
     }
   }
 
+  /* 洞窟隧道里的拦路者（此段须在室内执行，故置于户外敌人段之外）：蛇群沿通道与石室游走巡行，会抬头示警、窜扑噬咬；盗贼伏在石室暗处，
+     人近了才扑出来讨宝，扑中便退开喘一口气。两者都只可驱退、绕开，不可杀伤 */
+  var caveB = buildingById(world);
+  if (caveB && caveB.cave && !dlg){
+    var pcx8 = player.x + 8, pcy8 = player.y + 8;
+    caveFoes.forEach(function(e){
+      if (!e.alive) return;
+      if (!caveFoeCanStand(e.x, e.y)){ e.x = e.hx; e.y = e.hy; }   /* 被击退嵌进岩壁者，退回原位，不卡死 */
+      e.t += dt / 1000;
+      var dx8 = pcx8 - (e.x + 8), dy8 = pcy8 - (e.y + 8);
+      var d8 = Math.sqrt(dx8 * dx8 + dy8 * dy8) || 1;
+      if (e.type === 'snake'){
+        /* 主动攻击：警戒范围 58px。巡游时玩家入范围，蛇先抬头示警 550ms（头抬高、
+           头顶黄叹号，姿态可读），随即朝玩家当下位置窜扑（0.34px/ms，最长 210ms，
+           方向在扑出瞬间锁定，侧步即可闪开）；扑击命中造成 1 点伤害（与旧接触咬伤
+           同口径），命中或落空后一律进入 1500ms 冷却，缩回原处附近继续巡游，
+           冷却内不再触发、不咬人。玩家退出 100px 外，示警取消。仍只可驱退。 */
+        var SNAKE_ALERT = 58, SNAKE_WARN_MS = 550, SNAKE_COOL_MS = 1500;
+        if (e.state === 'warn'){
+          e.face = dx8 >= 0 ? 1 : -1;
+          e.stateT -= dt;
+          if (d8 > 100){ e.state = 'patrol'; }
+          else if (e.stateT <= 0){
+            e.state = 'lunge'; e.stateT = 210;
+            var ld = d8 || 1;
+            e.lvx = dx8 / ld * 0.34; e.lvy = dy8 / ld * 0.34;
+          }
+        } else if (e.state === 'lunge'){
+          e.stateT -= dt;
+          var lx = e.lvx * dt, ly = e.lvy * dt, blocked = false;
+          if (lx && caveFoeCanStand(e.x + lx, e.y)) e.x += lx; else if (lx) blocked = true;
+          if (ly && caveFoeCanStand(e.x, e.y + ly)) e.y += ly; else if (ly) blocked = true;
+          var hitNow = Math.abs(e.x + 8 - pcx8) < 12 && Math.abs(e.y + 8 - pcy8) < 12;
+          if (hitNow) hurtPlayer(e.x + 8, e.y + 8, 1);
+          if (hitNow || blocked || e.stateT <= 0){ e.state = 'cool'; e.coolT = SNAKE_COOL_MS; }
+        } else if (e.state === 'cool'){
+          e.coolT -= dt;
+          var chx = e.hx - e.x, chy = e.hy - e.y, chd = Math.sqrt(chx * chx + chy * chy) || 1;
+          if (chd > 3){
+            var csx = chx / chd * e.speed * dt, csy = chy / chd * e.speed * dt;
+            if (caveFoeCanStand(e.x + csx, e.y)) e.x += csx;
+            if (caveFoeCanStand(e.x, e.y + csy)) e.y += csy;
+          }
+          if (e.coolT <= 0) e.state = 'patrol';
+        } else {   /* patrol：沿旧轨巡游，玩家踏入警戒范围便转入示警 */
+          var mvx = 0, mvy = 0;
+          var home = e.axis === 'x' ? e.hx : e.hy;
+          var cur = e.axis === 'x' ? e.x : e.y;
+          if (cur > home + e.range) e.dir = -1; else if (cur < home - e.range) e.dir = 1;
+          if (e.axis === 'x'){ mvx = e.dir * e.speed * dt; e.face = e.dir; } else mvy = e.dir * e.speed * dt;
+          if (mvx && caveFoeCanStand(e.x + mvx, e.y)) e.x += mvx; else if (mvx) e.dir = -e.dir;
+          if (mvy && caveFoeCanStand(e.x, e.y + mvy)) e.y += mvy; else if (mvy) e.dir = -e.dir;
+          if (d8 < SNAKE_ALERT){ e.state = 'warn'; e.stateT = SNAKE_WARN_MS; e.face = dx8 >= 0 ? 1 : -1; }
+        }
+      } else {
+        if (e.fleeing){
+          var fx8 = -dx8 / d8 * 0.085 * dt, fy8 = -dy8 / d8 * 0.085 * dt;
+          if (caveFoeCanStand(e.x + fx8, e.y)) e.x += fx8;
+          if (caveFoeCanStand(e.x, e.y + fy8)) e.y += fy8;
+          e.fleeT += dt;
+          if (e.fleeT > 2600 || d8 > 380) e.alive = false;
+          return;
+        }
+        if (e.state === 'hide'){
+          if (d8 < 74){ e.state = 'chase'; if (!e.shouted){ e.shouted = true; toast('石室暗处扑出一个盗贼，伸手讨宝！', 2400); } }
+          return;
+        }
+        if (e.coolT > 0){
+          e.coolT -= dt;
+          var bx8 = -dx8 / d8 * 0.03 * dt, by8 = -dy8 / d8 * 0.03 * dt;
+          if (caveFoeCanStand(e.x + bx8, e.y)) e.x += bx8;
+          if (caveFoeCanStand(e.x, e.y + by8)) e.y += by8;
+          return;
+        }
+        if (d8 < 190){
+          var cvx = dx8 / d8 * 0.034 * dt, cvy = dy8 / d8 * 0.034 * dt;
+          if (caveFoeCanStand(e.x + cvx, e.y)) e.x += cvx;
+          if (caveFoeCanStand(e.x, e.y + cvy)) e.y += cvy;
+          e.face = dx8 >= 0 ? 1 : -1;
+        }
+        if (Math.abs(e.x + 8 - pcx8) < 12 && Math.abs(e.y + 8 - pcy8) < 12){ hurtPlayer(e.x + 8, e.y + 8, 1); e.coolT = 1300; }
+      }
+    });
+  }
   /* camera */
   if (world === 'out' || isTownWorld()){
     camX = Math.max(0, Math.min(Math.max(0, curW() * TILE - VIEW_W), player.x + 8 - VIEW_W / 2));
@@ -16768,6 +16927,10 @@ function terrainSpeedFactor(){
     routes: 6
   };
 })();
+
+/* 可互动动物落位收尾：V2 地形重排之后，再为每处鹦鹉与普通鹿清出立足之地，
+   保证不堵路、不过门洞、玩家能走到近前（水域与建筑不清，避开关键节点） */
+if (typeof WILD_ANIMALS !== 'undefined') WILD_ANIMALS.forEach(function(a){ clearing(a.x, a.y, 1); });
 </script>
 </body>
 </html>
