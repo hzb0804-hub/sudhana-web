@@ -2751,7 +2751,8 @@ function patchSprite(main, sub){
 var SPR_PATCH = {
   gancao: patchSprite('#7fae4c', '#7a5a34'),
   lingzhi: patchSprite('#a03a24', '#e8dcc0'),
-  zhuguo: patchSprite('#3f9e4d', '#d8452e')
+  zhuguo: patchSprite('#3f9e4d', '#d8452e'),
+  huoluo: patchSprite('#4c9e7f', '#7a5a34')
 };
 
 /* ---------- tiles ---------- */
@@ -6621,7 +6622,7 @@ var VIGTASKS = {
     ask:[ L('兔王','今年草瘦。你替我采两株甘草来，存在洞边：荒年再来，来的客是谁，我都有一口供得出的食。') ],
     doing:'兔王等你：采甘草两株，再回来。',
     done:[ L('兔王','（兔王把甘草一根一根理好）有了这两株，下回再有客来，我不必跳火，也有东西供了。') ] },
-  chalao: { t:'meet', name:'点心婆', obj:'替茶摊老妪带句话给市集的点心婆',
+  chalao: { t:'meet', name:'卖点心婆子', obj:'替茶摊老妪带句话给市集的点心婆',
     ask:[ L('茶摊老妪','话捎到了，我再请你喝一碗。点心婆在市集里支着点心摊，你见了她，就说：我好着呢，摊子还支着。') ],
     doing:'老妪等你：去市集见点心婆，把话带到，再回来。',
     meetLines:[ L('点心婆','（点心婆听完，眼圈有点红，往你手里塞了块点心）她还支着摊呢？好，好。你回去告诉她，我这摊子也支着。点心你吃，甜的。') ],
@@ -8615,7 +8616,7 @@ addPickup('herb', 27, 82, 'h6');
 addPickup('herb', 40, 68, 'h7');
 addPickup('herb', 18, 78, 'h8');
 addPickup('bead', 46, 9, 'bead1');
-addPickup('pin', 106, 64, 'pin1');
+addPickup('pin', 94, 54, 'pin1');   /* 原落点 (106,64) 是中央湖湖心孤格，四面水围，永远采不到（2027-01-03 核查）；迁回任务文案所说的湖北岸沙滩 */
 /* 六道任务与池塘的采集物 */
 addPickup('tflower', 95, 14, 'tf1');
 addPickup('tflower', 120, 20, 'tf2');
@@ -8800,7 +8801,8 @@ spawnWisps();
 var HERB_TYPES = {
   gancao:  { name:'甘草', heal:2, icon:'🌿' },
   lingzhi: { name:'灵芝', heal:4, icon:'🍄' },
-  zhuguo:  { name:'朱果', heal:6, icon:'🍒' }
+  zhuguo:  { name:'朱果', heal:6, icon:'🍒' },
+  huoluo:  { name:'活络草', heal:3, icon:'🌱' }
 };
 var patches = [];
 (function(){
@@ -12053,6 +12055,7 @@ function renderItems(){
   row(SPR_PATCH.gancao, '甘草','寻常草药，服下回复 2 点血（一颗心）。', inv.herbs.gancao, '服食', 'gancao', inv.herbs.gancao <= 0 || player.hp >= player.maxHp);
   row(SPR_PATCH.lingzhi, '灵芝','天道金草所生，服下回复 4 点血（两颗心）。', inv.herbs.lingzhi, '服食', 'lingzhi', inv.herbs.lingzhi <= 0 || player.hp >= player.maxHp);
   row(SPR_PATCH.zhuguo, '朱果','性烈味甘，服下回复 6 点血（三颗心）。', inv.herbs.zhuguo, '服食', 'zhuguo', inv.herbs.zhuguo <= 0 || player.hp >= player.maxHp);
+  row(SPR_PATCH.huoluo, '活络草','叶宽筋韧，敷伤活络；服下回复 3 点血（一颗半心）。', inv.herbs.huoluo || 0, '服食', 'huoluo', (inv.herbs.huoluo || 0) <= 0 || player.hp >= player.maxHp);
   row(SPR_BEAD, '念珠','鬼怪烦恼散去、放下执念后留下的。集齐心安，暂无他用，留着是个念想。', inv.bead, null, null, true);
   row(SPR_PAGE, '经页','集满五张，回复 2 点血（一颗心）（已集 ' + pageBank + ' / 5）。', inv.page, null, null, true);
   if (inv.questHerbs > 0) row(SPR_HERB, '灵草（弥伽所需）','叶分五瓣、开金黄大花，会发光，弥伽大士配药要用。', inv.questHerbs, null, null, true);
@@ -17495,6 +17498,91 @@ for(let l of LANDMARKS){
   });
  });
  window.__pathsCarved={ channels:channels, tiles:tiles, widened:widen };
+})();
+/* 通则四（2027-01-03 全任务走通核查后补）：湖汊补栈＋草丛归位＋活络草补植。
+   通则三只凿岩穿林、不涉水，故湖中陆汀若四面环水，既走不到、又无船可达，便成死地。
+   核查实测三处：名闻国两间民居门前（遍友童子师村）被湖水围死、猕猴献蜜的花汀 (98,68) 同理。
+   在此把汀岸缺口以木栈（B）补齐——栈道格数皆经逐格求解取最少：
+   西屋 (97,57) 一格；东屋沿屋东墙 (107,53..56)＋(106,56) 五格；花汀南口 (98,69) 一格。
+   又：草药丛是分区随机撒点，撒点时地形未定版，个别丛落在水格或水围孤格上，永远采不到；
+   在此把这类丛迁到同分区内最近的可达地面（本格可站且步行可达才算合格，迁置落点取草地类）。
+   活络草补植亦在此：六牙象王、老兔两条故事任务要采活络草，而 HERB_TYPES 此前根本没有此草，
+   全图无来源，两任务永远无法完成。补植不能走撒点旧路——草丛位置牵连村落生成的避让表与
+   疏林清场，生成途中往 patches 里添一丛就会把整片世界排布洗牌（实测 253 格地形连锁变动、
+   药林两屋门相叠）；本块在全部生成落定之后才运行，在此定点植入六丛，不扰动任何既有排布。 */
+(function(){
+ [[97,57],[107,53],[107,54],[107,55],[107,56],[106,56],[98,69]].forEach(function(p){
+  if (map[p[1]] && map[p[1]][p[0]] === 'W') map[p[1]][p[0]] = 'B';
+ });
+ function overlaySolid(x,y){
+  for(var i=0;i<TOWERS.length;i++) if(TOWERS[i].x===x&&TOWERS[i].y===y) return true;
+  for(var j=0;j<LANDMARKS.length;j++){
+   var lm=LANDMARKS[j];
+   if(lm.solidTiles){ for(var s=0;s<lm.solidTiles.length;s++) if(lm.solidTiles[s][0]===x&&lm.solidTiles[s][1]===y) return true; }
+   else if(x>=lm.x&&x<lm.x+lm.w&&y>=lm.y&&y<lm.y+lm.h) return true;
+  }
+  for(var b=0;b<BUILDINGS.length;b++){
+   var bb=BUILDINGS[b];
+   if(y===bb.doorY&&doorTilesOf(bb).indexOf(x)>=0) continue;
+   if(x>=bb.x&&x<bb.x+bb.w&&y>=bb.y+1&&y<bb.y+bb.h) return true;
+  }
+  return false;
+ }
+ function passable(x,y){
+  if(x<0||y<0||x>=MAP_W||y>=MAP_H) return false;
+  return !SOLID[map[y][x]] && !overlaySolid(x,y);
+ }
+ var reach={},q=[],qi=0;
+ TOWNS.fucheng.buildings.forEach(function(b){
+  if(b.townExit&&b.exitTo){ var x=b.exitTo[0],y=b.exitTo[1],k=x+','+y;
+   if(passable(x,y)&&!reach[k]){ reach[k]=1; q.push([x,y]); } }
+ });
+ while(qi<q.length){
+  var c=q[qi++],x=c[0],y=c[1];
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+   var nx=x+d[0],ny=y+d[1],k=nx+','+ny;
+   if(!reach[k]&&passable(nx,ny)){ reach[k]=1; q.push([nx,ny]); }
+  });
+ }
+ function groundOk(x,y){
+  var ch=map[y]&&map[y][x];
+  return (ch==='.'||ch===','||ch==='G'||ch==='S') && passable(x,y) && !!reach[x+','+y];
+ }
+ function standOk(x,y){ return passable(x,y) && !!reach[x+','+y]; }
+ /* 活络草定点补植：畜生道内按行列序取可达草地、彼此及其余草丛相隔至少 8 格，先到先植，共六丛 */
+ var planted=0;
+ outer:
+ for (var py=2; py<MAP_H-2 && planted<6; py++) for (var px=2; px<MAP_W-2 && planted<6; px++){
+  if (zoneAt(px,py)!=='animal' || !groundOk(px,py)) continue;
+  for (var pi=0; pi<patches.length; pi++)
+   if (Math.max(Math.abs(patches[pi].tx-px), Math.abs(patches[pi].ty-py))<8) continue outer;
+  patches.push({ type:'huoluo', x:px*TILE+1, y:py*TILE+5, tx:px, ty:py, ready:true, timer:0, bob:(px*7+py*13)%6 });
+  planted++;
+ }
+ window.__huoluoPlanted=planted;
+ var taken={};
+ patches.forEach(function(p){ taken[p.tx+','+p.ty]=1; });
+ var moved=0;
+ patches.forEach(function(p){
+  if (standOk(p.tx,p.ty)) return;
+  var zone=zoneAt(p.tx,p.ty), found=null;
+  for (var r=1;r<=48&&!found;r++){
+   for (var oy=-r;oy<=r&&!found;oy++) for (var ox=-r;ox<=r&&!found;ox++){
+    if (Math.max(Math.abs(ox),Math.abs(oy))!==r) continue;
+    var nx=p.tx+ox, ny=p.ty+oy;
+    if (nx<1||ny<1||nx>=MAP_W-1||ny>=MAP_H-1) continue;
+    if (taken[nx+','+ny]) continue;
+    if (zoneAt(nx,ny)!==zone) continue;
+    if (groundOk(nx,ny)) found=[nx,ny];
+   }
+  }
+  if (found){
+   delete taken[p.tx+','+p.ty];
+   p.tx=found[0]; p.ty=found[1]; p.x=p.tx*TILE+1; p.y=p.ty*TILE+5;
+   taken[p.tx+','+p.ty]=1; moved++;
+  }
+ });
+ window.__patchRelocated=moved;
 })();
 var pin=null, mapHit=null,choices=[],arrivals=[];
 function inRoom(){return world!=='out'&&!isTownWorld()?interiorOf(world):null}
