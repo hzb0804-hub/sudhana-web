@@ -3739,34 +3739,37 @@ function genCave(b){
   }
   var gapX = ox + oldDoorX;
   grid[oldH - 1][gapX] = '.';
-  /* 主隧道：自房间底口蜿蜒向下，时宽时窄，沿途鼓出数间石室与岔口 */
+  /* 主隧道：自房间底口蜿蜒向下，全程至少 2 格宽（间或放宽到 3 格），不再设一格咽喉；
+     沿途鼓出放大的石室与岔口。主通道格逐格记入 laneSet，装饰与拦路者一律不得落在主通道格上，
+     且须通过「堵此格后洞口↔尽头房间仍连通」的校验才许落位（用户定，2027-01-03 通则）。 */
   var chambers = [], branches = [], pathPts = [];
+  var laneSet = {};
+  function lane(x2, y2){ laneSet[x2 + ',' + y2] = 1; }
   var doorX = 5 + Math.floor(rng() * (W - 10));
   var cx = gapX, yy = oldH - 1;
-  var sinceChamber = 0, nextChamber = 5 + Math.floor(rng() * 3), narrowLeft = 0, prevWdt = 0;
+  lane(gapX, oldH - 1);
+  var sinceChamber = 0, nextChamber = 5 + Math.floor(rng() * 3), wideLeft = 0, firstRow = 1;
   while (yy < H - 2){
     yy++; sinceChamber++;
-    var wdt;
-    if (narrowLeft > 0){ narrowLeft--; wdt = 1; }
-    else {
-      wdt = 2;
-      /* 横移只在前后皆宽道时发生：宽窄交界处若再斜移，便只剩对角相邻，人走不通 */
-      if (prevWdt === 2){
-        var drift = Math.floor(rng() * 3) - 1;
-        if (yy > H - 11 && cx !== doorX) drift = doorX > cx ? 1 : -1;
-        cx = Math.max(2, Math.min(W - 3, cx + drift));
-      }
-      if (rng() < 0.09) narrowLeft = 2 + Math.floor(rng() * 2);
-    }
-    for (var k = 0; k < wdt; k++) carve(cx + k, yy);
-    prevWdt = wdt;
+    var wdt = 2;
+    if (wideLeft > 0){ wideLeft--; wdt = 3; }
+    else if (rng() < 0.10){ wideLeft = 2 + Math.floor(rng() * 2); wdt = 3; }
+    /* 横移至多 1 格：前后两行皆 ≥2 宽，必有 ≥1 列重叠相接，不会出现对角独连；
+       首行不横移，须正对房间底口落下，否则房间会被错开的走廊甩脱 */
+    var drift = firstRow ? 0 : Math.floor(rng() * 3) - 1;
+    firstRow = 0;
+    if (yy > H - 11 && cx !== doorX) drift = doorX > cx ? 1 : -1;
+    cx = Math.max(2, Math.min(W - 2 - wdt, cx + drift));
+    for (var k = 0; k < wdt; k++){ carve(cx + k, yy); lane(cx + k, yy); }
     pathPts.push({ x: cx, y: yy });
-    if (sinceChamber >= nextChamber && yy < H - 9){
-      var cw = 5 + Math.floor(rng() * 3), chh = 3 + Math.floor(rng() * 2);
+    if (sinceChamber >= nextChamber && yy < H - 10){
+      var cw = 6 + Math.floor(rng() * 3), chh = 4 + Math.floor(rng() * 2);
       var x0 = Math.max(1, Math.min(W - 1 - cw, cx - Math.floor(cw / 2)));
       carveRect(x0, yy, cw, chh);
       var chm = { x0: x0, y0: yy, w: cw, h: chh, cx: x0 + (cw >> 1), cy: yy + (chh >> 1) };
       chambers.push(chm);
+      /* 石室内的主通道：进出两口之间的竖直一带，同样记入 laneSet */
+      for (var ly = yy; ly < yy + chh; ly++) for (var lx2 = cx; lx2 < cx + wdt; lx2++) lane(lx2, ly);
       if (chambers.length % 2 === 0){
         var bdir = (chm.x0 > W / 2) ? -1 : 1;
         var blen = 3 + Math.floor(rng() * 2), bx = bdir < 0 ? chm.x0 - 1 : chm.x0 + chm.w;
@@ -3778,36 +3781,107 @@ function genCave(b){
       yy += chh - 1; sinceChamber = 0; nextChamber = 6 + Math.floor(rng() * 3);
     }
   }
-  for (var hx2 = Math.min(cx, doorX); hx2 <= Math.max(cx, doorX); hx2++) carve(hx2, H - 2);
+  for (var hx2 = Math.min(cx, doorX); hx2 <= Math.max(cx, doorX); hx2++){ carve(hx2, H - 2); lane(hx2, H - 2); }
+  /* 石室进出两口的一带（入口行与底行出口列±1）也记入主通道，装饰与拦路者不得落入 */
+  chambers.forEach(function(chm){
+    pathPts.forEach(function(p){
+      if (p.y === chm.y0) for (var en2 = p.x - 1; en2 <= p.x + 3; en2++) lane(en2, chm.y0);
+      if (p.y === chm.y0 + chm.h) for (var ex2 = p.x - 1; ex2 <= p.x + 3; ex2++) lane(ex2, chm.y0 + chm.h - 1);
+    });
+  });
   grid[H - 1][doorX] = '.';
+  lane(doorX, H - 1);
   int.w = W; int.h = H; int.doorX = doorX; int.doorY = H - 1;
   int.layout = grid.map(function(r){ return r.join(''); });
+  /* 连通校验：给定一组额外堵格，洞口门格到尽头房间口、且每间石室中心仍可达，才算不堵路 */
+  function keepsRoute(blocked){
+    var seen = {}, q = [[doorX, H - 1]];
+    seen[doorX + ',' + (H - 1)] = 1;
+    while (q.length){
+      var c = q.shift();
+      for (var d = 0; d < 4; d++){
+        var nx = c[0] + [1, -1, 0, 0][d], ny = c[1] + [0, 0, 1, -1][d], kk = nx + ',' + ny;
+        if (nx < 0 || ny < 0 || nx >= W || ny >= H || seen[kk] || blocked[kk]) continue;
+        if (grid[ny][nx] !== '.') continue;
+        seen[kk] = 1; q.push([nx, ny]);
+      }
+    }
+    if (!seen[gapX + ',' + (oldH - 1)]) return false;
+    for (var ci2 = 0; ci2 < chambers.length; ci2++)
+      if (!seen[chambers[ci2].cx + ',' + chambers[ci2].cy]) return false;
+    return true;
+  }
   /* 人物、物品、陈设随房间平移到隧道尽头（相对位置一格不动） */
   int.npcs.forEach(function(n){ n.x += ox; });
   int.items.forEach(function(it){ it.x += ox; });
   (int.decor || []).forEach(function(d){ d.x += ox; });
-  /* 沿途石室添石灯（光源）与石笋，皆置于室角，不堵隧道 */
+  /* 沿途石室添石灯（光源）与石笋：只落在非主通道格上，且堵此格仍连通才落位 */
+  var decorBlocked = {};
   chambers.forEach(function(chm, ci){
-    if (ci % 2 === 0) int.decor.push({ k:'lamp', x: chm.x0, y: chm.y0, name:'石灯', text:'隧道石室角里的一盏石灯，是住洞的人留给过路人的。灯油不多，火苗却稳，照得见脚下三五步。' });
-    else int.decor.push({ k:'rock', x: chm.x0 + chm.w - 1, y: chm.y0 });
+    var cand = (ci % 2 === 0) ? { k:'lamp', x: chm.x0, y: chm.y0, name:'石灯', text:'隧道石室角里的一盏石灯，是住洞的人留给过路人的。灯油不多，火苗却稳，照得见脚下三五步。' }
+                              : { k:'rock', x: chm.x0 + chm.w - 1, y: chm.y0 };
+    var ck = cand.x + ',' + cand.y;
+    if (laneSet[ck] || decorBlocked[ck]) return;
+    var trial = {}; for (var dk in decorBlocked) trial[dk] = 1; trial[ck] = 1;
+    if (!keepsRoute(trial)) return;
+    decorBlocked[ck] = 1;
+    int.decor.push(cand);
   });
-  /* 拦路者分布：蛇群盘踞石室、通道与岔口窝，盗贼埋伏在中段石室 */
-  var hazards = [];
-  function free(tx, ty){ return ty >= oldH + 1 && ty < H - 3 && grid[ty] && grid[ty][tx] === '.'; }
-  function addSnake(tx, ty, axis, range){ if (free(tx, ty)) hazards.push({ type:'snake', tx: tx, ty: ty, axis: axis, range: range }); }
-  function addThief(tx, ty){ if (free(tx, ty)) hazards.push({ type:'thief', tx: tx, ty: ty }); }
+  /* 拦路者分布：只许落在石室与岔口窝里——不得落在主通道格上，蛇的巡逻扫掠范围同样不得压主通道格，
+     且堵住其落位格后路线仍须连通；同格不重复落位。数量以 CAVE_CFG 为目标，落不下宁可少放。 */
+  var hazards = [], hzTaken = {};
+  function hzFree(tx, ty){ return ty >= oldH + 1 && ty < H - 3 && grid[ty] && grid[ty][tx] === '.' && !laneSet[tx + ',' + ty] && !hzTaken[tx + ',' + ty] && !decorBlocked[tx + ',' + ty]; }
+  function hzOk(tx, ty, sweep){
+    var trial = {}; for (var dk2 in decorBlocked) trial[dk2] = 1;
+    trial[tx + ',' + ty] = 1;
+    for (var si = 0; si < sweep.length; si++) if (laneSet[sweep[si]]) return false;
+    return keepsRoute(trial);
+  }
+  function addSnake(tx, ty, axis, range){
+    if (!hzFree(tx, ty)) return false;
+    var sweep = [];
+    for (var s3 = -range; s3 <= range; s3++) sweep.push((axis === 'x' ? tx + s3 : tx) + ',' + (axis === 'y' ? ty + s3 : ty));
+    if (!hzOk(tx, ty, sweep)) return false;
+    hzTaken[tx + ',' + ty] = 1;
+    hazards.push({ type:'snake', tx: tx, ty: ty, axis: axis, range: range });
+    return true;
+  }
+  function addThief(tx, ty){
+    if (!hzFree(tx, ty)) return false;
+    if (!hzOk(tx, ty, [])) return false;
+    hzTaken[tx + ',' + ty] = 1;
+    hazards.push({ type:'thief', tx: tx, ty: ty });
+    return true;
+  }
+  /* 盗贼伏击点：先试石室中心，中心压在主通道上时改扫全室（离通道远者优先） */
+  function thiefInChamber(chm){
+    if (addThief(chm.cx, chm.cy)) return true;
+    var tiles = [];
+    for (var ty2 = chm.y0; ty2 < chm.y0 + chm.h; ty2++) for (var tx2 = chm.x0; tx2 < chm.x0 + chm.w; tx2++) tiles.push([tx2, ty2]);
+    tiles.sort(function(a, b2){ return (Math.abs(b2[0] - chm.cx) + Math.abs(b2[1] - chm.cy)) - (Math.abs(a[0] - chm.cx) + Math.abs(a[1] - chm.cy)); });
+    for (var ti = 0; ti < tiles.length; ti++) if (addThief(tiles[ti][0], tiles[ti][1])) return true;
+    return false;
+  }
   var sg = cfg.snakeGroups, th = cfg.thieves;
   chambers.forEach(function(chm, ci){
     if (sg > 0 && ci % 2 === 0){
-      var n = 2 + Math.floor(rng() * 2);
-      for (var s2 = 0; s2 < n; s2++) addSnake(chm.x0 + 1 + Math.floor(rng() * (chm.w - 2)), chm.y0 + Math.floor(rng() * chm.h), rng() < 0.5 ? 'x' : 'y', 1 + Math.floor(rng() * 2));
-      sg--;
-    } else if (th > 0 && ci >= 1){ addThief(chm.cx, chm.cy); th--; }
+      var n = 2 + Math.floor(rng() * 2), placed = 0, tries = 0;
+      while (placed < n && tries++ < 24){
+        var sx = chm.x0 + 1 + Math.floor(rng() * (chm.w - 2)), sy = chm.y0 + Math.floor(rng() * chm.h);
+        if (addSnake(sx, sy, rng() < 0.5 ? 'x' : 'y', 1 + Math.floor(rng() * 2))) placed++;
+      }
+      if (placed > 0) sg--;
+    } else if (th > 0 && ci >= 1){ if (thiefInChamber(chm)) th--; }
   });
   var guard = 0;
-  while (sg > 0 && guard++ < 40){ var p = pathPts[Math.floor(rng() * pathPts.length)]; if (p && p.y < H - 6){ addSnake(p.x, p.y, 'x', 2); sg--; } }
+  while (th > 0 && chambers.length > 1 && guard++ < 20){ var c2 = chambers[1 + Math.floor(rng() * (chambers.length - 1))]; if (c2 && thiefInChamber(c2)) th--; }
   guard = 0;
-  while (th > 0 && chambers.length > 1 && guard++ < 20){ var c2 = chambers[1 + Math.floor(rng() * (chambers.length - 1))]; if (c2){ addThief(c2.cx, c2.cy); th--; } }
+  while (sg > 0 && guard++ < 30){
+    var c3 = chambers[Math.floor(rng() * chambers.length)];
+    if (!c3) break;
+    var sx2 = c3.x0 + 1 + Math.floor(rng() * (c3.w - 2)), sy2 = c3.y0 + Math.floor(rng() * c3.h);
+    if (addSnake(sx2, sy2, rng() < 0.5 ? 'x' : 'y', 1 + Math.floor(rng() * 2))) sg--;
+  }
   branches.forEach(function(bp){ addSnake(bp.x, bp.y, 'x', 1); });
   int.hazards = hazards;
 }
@@ -17279,6 +17353,148 @@ for(let l of LANDMARKS){
   TEACHERS.forEach(function(t){ if(t.town===k&&!t.reuse) apron(tw.tiles,t.x,t.y,tw.w,tw.h); });
  });
  window.__npcRocksCleared=n;
+})();
+/* 通则三（用户定，2027-01-03）：把所有山都留下路径，密集山林亦然。
+   全图凡可站的地面，不得被岩石（M/H）或树干（T）整片围死：自福城出发不可达的可站地面，
+   逐片以 Dijkstra 凿出一条山径接回主路网——只凿岩与树干作路面，深水与建筑体不可凿，
+   故海上岛屿等乘船到达之地不在此列（其不可达属设计如此，审计时逐个说明）。
+   凿径后沿径再清一层贴径的岩/树牙齿，使径面稍宽，但不铲平山体。
+   本则在全部地图定版与通则一、二之后运行；地图逐次加载时重新生成，旧存档同享。 */
+(function(){
+ function overlaySolid(x,y){
+  for(var i=0;i<TOWERS.length;i++) if(TOWERS[i].x===x&&TOWERS[i].y===y) return true;
+  for(var j=0;j<LANDMARKS.length;j++){
+   var lm=LANDMARKS[j];
+   if(lm.solidTiles){ for(var s=0;s<lm.solidTiles.length;s++) if(lm.solidTiles[s][0]===x&&lm.solidTiles[s][1]===y) return true; }
+   else if(x>=lm.x&&x<lm.x+lm.w&&y>=lm.y&&y<lm.y+lm.h) return true;
+  }
+  for(var b=0;b<BUILDINGS.length;b++){
+   var bb=BUILDINGS[b];
+   if(y===bb.doorY&&doorTilesOf(bb).indexOf(x)>=0) continue;
+   if(x>=bb.x&&x<bb.x+bb.w&&y>=bb.y+1&&y<bb.y+bb.h) return true;
+  }
+  return false;
+ }
+ /* 静态格网只算一遍（每格的建筑/地标覆压只查一次），其后 BFS 与 Dijkstra 都读格网 */
+ var passGrid=[],carveGrid=[];
+ for(var gy=0;gy<MAP_H;gy++){
+  passGrid.push([]); carveGrid.push([]);
+  for(var gx=0;gx<MAP_W;gx++){
+   var ov=overlaySolid(gx,gy),ch=map[gy][gx];
+   passGrid[gy].push(!SOLID[ch]&&!ov?1:0);
+   carveGrid[gy].push((ch==='M'||ch==='H'||ch==='T')&&!ov&&gx>=1&&gy>=1&&gx<MAP_W-1&&gy<MAP_H-1?1:0);
+  }
+ }
+ function passable(x,y){
+  if(x<0||y<0||x>=MAP_W||y>=MAP_H) return false;
+  return !!passGrid[y][x];
+ }
+ function carvable(x,y){
+  if(x<0||y<0||x>=MAP_W||y>=MAP_H) return false;
+  return !!carveGrid[y][x];
+ }
+ function bfsReach(){
+  var seen={},q=[],qi=0;
+  TOWNS.fucheng.buildings.forEach(function(b){
+   if(b.townExit&&b.exitTo){ var x=b.exitTo[0],y=b.exitTo[1],k=x+','+y;
+    if(passable(x,y)&&!seen[k]){ seen[k]=1; q.push([x,y]); } }
+  });
+  while(qi<q.length){
+   var c=q[qi++],x=c[0],y=c[1];
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    var nx=x+d[0],ny=y+d[1],k=nx+','+ny;
+    if(!seen[k]&&passable(nx,ny)){ seen[k]=1; q.push([nx,ny]); }
+   });
+  }
+  return seen;
+ }
+ var reach=bfsReach();
+ /* 收集不可达可站地面，按连通片分组 */
+ function collectPockets(){
+  var rest={};
+  for(var y=0;y<MAP_H;y++)for(var x=0;x<MAP_W;x++)
+   if(passable(x,y)&&!reach[x+','+y]) rest[x+','+y]=[x,y];
+  var pockets=[];
+  Object.keys(rest).forEach(function(k0){
+   if(!rest[k0]) return;
+   var comp=[],q=[rest[k0]]; delete rest[k0];
+   while(q.length){
+    var c=q.shift(); comp.push(c);
+    [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+     var nk=(c[0]+d[0])+','+(c[1]+d[1]);
+     if(rest[nk]){ q.push(rest[nk]); delete rest[nk]; }
+    });
+   }
+   pockets.push(comp);
+  });
+  return pockets;
+ }
+ /* Dijkstra：自一片不可达地面出发，凿岩/穿林（代价 9）或走可站地面（代价 1），接回主路网 */
+ function carveTo(comp){
+  var dist={},prev={},done={},heap=[];
+  function push(node,cost){
+   heap.push([cost,node]);
+   var i=heap.length-1;
+   while(i>0){ var par=(i-1)>>1; if(heap[par][0]<=heap[i][0]) break; var t=heap[par]; heap[par]=heap[i]; heap[i]=t; i=par; }
+  }
+  function pop(){
+   var top=heap[0],last=heap.pop();
+   if(heap.length){
+    heap[0]=last;
+    var i=0;
+    for(;;){
+     var l=2*i+1,r=l+1,m=i;
+     if(l<heap.length&&heap[l][0]<heap[m][0]) m=l;
+     if(r<heap.length&&heap[r][0]<heap[m][0]) m=r;
+     if(m===i) break;
+     var t=heap[m]; heap[m]=heap[i]; heap[i]=t; i=m;
+    }
+   }
+   return top;
+  }
+  comp.forEach(function(p){ var k=p[0]+','+p[1]; dist[k]=0; push(p,0); });
+  var goal=null;
+  while(heap.length){
+   var top=pop(),cost=top[0],node=top[1],k=node[0]+','+node[1];
+   if(done[k]) continue; done[k]=1;
+   if(reach[k]){ goal=node; break; }
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    var nx=node[0]+d[0],ny=node[1]+d[1],nk=nx+','+ny;
+    if(nx<0||ny<0||nx>=MAP_W||ny>=MAP_H||done[nk]) return;
+    var step=passable(nx,ny)?1:(carvable(nx,ny)?9:-1);
+    if(step<0) return;
+    var nd=cost+step;
+    if(dist[nk]===undefined||nd<dist[nk]){ dist[nk]=nd; prev[nk]=node; push([nx,ny],nd); }
+   });
+  }
+  if(!goal) return 0;
+  var n=0,cur=goal,guard=0;
+  while(cur&&guard++<20000){
+   if(carvable(cur[0],cur[1])){ map[cur[1]][cur[0]]='P'; passGrid[cur[1]][cur[0]]=1; carveGrid[cur[1]][cur[0]]=0; carvedNew.push([cur[0],cur[1]]); n++; }
+   cur=prev[cur[0]+','+cur[1]];
+  }
+  return n;
+ }
+ var carvedNew=[];
+ var channels=0,tiles=0;
+ collectPockets().forEach(function(comp){
+  var n=carveTo(comp);
+  if(n>0){ channels++; tiles+=n; reach=bfsReach(); }
+ });
+ /* 沿径拓宽：新凿格的四邻里，凡岩/树且其余方向也不通地面者（贴径的牙齿）一并清成路面，只清一层 */
+ var widen=0;
+ carvedNew.forEach(function(p){
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+   var nx=p[0]+d[0],ny=p[1]+d[1];
+   if(!carvable(nx,ny)) return;
+   var openN=0;
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d2){
+    if(passable(nx+d2[0],ny+d2[1])) openN++;
+   });
+   if(openN<=1){ map[ny][nx]='P'; passGrid[ny][nx]=1; carveGrid[ny][nx]=0; widen++; }
+  });
+ });
+ window.__pathsCarved={ channels:channels, tiles:tiles, widened:widen };
 })();
 var pin=null, mapHit=null,choices=[],arrivals=[];
 function inRoom(){return world!=='out'&&!isTownWorld()?interiorOf(world):null}
