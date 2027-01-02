@@ -650,7 +650,7 @@
             </div>
             <div class="npage" id="page-map">
               <div style="display:flex;align-items:center;justify-content:space-between;margin:0 0 6px;gap:4px"><strong id="walkTitle" style="font-size:14px"></strong><button type="button" id="walkToggle" style="background:#63452c;color:#ffedba;border:1px solid #9f7645;border-radius:5px;padding:7px 10px;white-space:nowrap;cursor:pointer">收起引路</button></div>
-<div style="display:flex;gap:6px;margin-bottom:7px"><select aria-label="择地引路" id="destinations" style="min-width:0;flex:1;background:#fff2d4;color:#51361f;border:1px solid #ad905f;border-radius:5px;padding:6px"></select><button id="resumeVisit" style="background:#864329;color:#fff3d6;border:0;border-radius:5px;padding:7px">返回主线</button></div><canvas id="noteMap" width="880" height="624"></canvas><div class="maplegend" id="walkInfo"></div><details style="text-align:center;margin:8px auto"><summary style="cursor:pointer;color:inherit">展开南行全景图</summary><img style="width:100%;margin-top:8px" alt="南行山川形势图" src="assets/panorama-nanxing.webp"><small>山川与城邑示意，实际路线见上方地图。</small></details>
+<div style="display:flex;gap:6px;margin-bottom:7px"><select aria-label="择地引路" id="destinations" style="min-width:0;flex:1;background:#fff2d4;color:#51361f;border:1px solid #ad905f;border-radius:5px;padding:6px"></select><button id="resumeVisit" style="background:#864329;color:#fff3d6;border:0;border-radius:5px;padding:7px">返回主线</button></div><canvas id="noteMap" width="880" height="624"></canvas><div class="maplegend" id="walkInfo"></div><details style="text-align:center;margin:8px auto"><summary style="cursor:pointer;color:inherit">展开南行全景图</summary><img style="width:100%;margin-top:8px" alt="南行山川形势图" src="assets/panorama-nanxing.webp"><small>山川与城邑示意，上北下南、左西右东，实际路线见上方地图。</small></details>
             </div>
             <div class="npage" id="page-visit"><div id="viewKinds"><button type="button">五十三参</button><button type="button">魔影</button><button type="button">洞窟人物</button><button type="button">鸟兽</button><button type="button">器物</button><button type="button">支线</button></div><div id="fieldCards" hidden></div><section id="folio"></section><ul class="journal-list" id="journalList"></ul></div>
             <div class="npage" id="page-quest"><div id="questPage"></div></div>
@@ -4508,13 +4508,14 @@ function drawBuilding(g, b, camX, camY){
     g.fillStyle = '#ffd75e';
     g.fillRect(dpx - 2, py + h - 16, 1, 2); g.fillRect(dpx + dwd + 1, py + h - 16, 1, 2);
   }
-  /* 匾额：门楣之上黑底金字一方 */
-  var pw = Math.min(w - 8, Math.max(36, b.label.length * 12 + 14));
+  /* 匾额：门楣之上黑底金字一方（通称「民居」有室内名时用室内名，如渔翁家） */
+  var plabel = b.label.includes('民居') && b.interior && b.interior.name ? b.interior.name : b.label;
+  var pw = Math.min(w - 8, Math.max(36, plabel.length * 12 + 14));
   var plx = px + w / 2 - pw / 2, ply = wallTop + 3;
   g.fillStyle = '#2e1c0e'; g.fillRect(plx, ply, pw, 10);
   g.fillStyle = '#e8b93e'; g.fillRect(plx, ply, pw, 1); g.fillRect(plx, ply + 9, pw, 1); g.fillRect(plx, ply, 1, 10); g.fillRect(plx + pw - 1, ply, 1, 10);
   g.font = 'bold 8px sans-serif'; g.textAlign = 'center';
-  g.fillStyle = '#ffd75e'; g.fillText(b.label, px + w / 2, ply + 8);
+  g.fillStyle = '#ffd75e'; g.fillText(plabel, px + w / 2, ply + 8);
   /* 直棂格窗：深框、纸面、竖棂横档；入夜透出暖光，屋里有人，灯还亮着 */
   var winNight = nightFactor() > 0.45, winY = wallTop + 16;
   (b.temple ? [px + 5, px + w - 13] : [px + 8, px + w - 16]).forEach(function(wx){
@@ -11790,9 +11791,14 @@ function renderJournal(){
   bestiary(0);
   var ul = document.getElementById('journalList');
   ul.innerHTML = '';
-  TEACHERS.forEach(function(t, i){
+  folio(Math.min(stage, TEACHERS.length - 1));
+  /* 五十三参图鉴卡一律按主线参访次序（TEACHERS／stage 既定顺序，即玩家实际参访的先后）渲染，
+   * 卡面序号即主线序号；已参访／未参访状态只决定标记，绝不影响排序。 */
+  var visitOrder = TEACHERS.map(function(t, i){ return i; });
+  visitOrder.forEach(function(i){
+    var t = TEACHERS[i];
     var li = document.createElement('li');
-    if(i===0)folio(Math.min(stage,TEACHERS.length-1));li.className = t.visited ? '' : (i === stage ? 'now' : 'todo');
+    li.className = t.visited ? '' : (i === stage ? 'now' : 'todo');
     var note = '';
     var sg = SPELL_FROM[t.id];
     if (sg) note = t.visited ? ' · 领受「' + SPELLS[sg].name + '」' : ' · 可领受咒语';
@@ -17331,6 +17337,8 @@ function placePin(p){
  if(p&&!walkingPath().length){pin=before;fieldKey='';document.getElementById('walkInfo').textContent='此处没有可走的路，试试附近的空地。';return}
  walkGuide=true;journeyMap()
 }
+/* 引路显示名：建筑有室内名（interior.name）时用室内名（如「渔翁家」），否则用通称 label */
+function guideName(b){return b.interior&&b.interior.name||b.label}
 function mapTools(w,h,ox,oy,scale,seen,people){
  let room=inRoom(),sel=document.getElementById('destinations');
  choices=[];sel.replaceChildren(new Option('择地引路…',''));
@@ -17341,8 +17349,8 @@ function mapTools(w,h,ox,oy,scale,seen,people){
  if(room)add('出口 · '+locationOf(returnPos?.world||'out'),room.doorX,room.doorY);
  else {
  for(let l of curLandmarks())if(seen(l.x,l.y))add(l.name,l.x,l.y);
- for(let b of curBuildings())if((b.town||b.interior||b.townExit)&&seen(b.doorX,b.doorY))add(b.label,b.doorX,b.doorY);
- if(world==='out')for(let b of posts())if(seen(b.doorX,b.doorY))add(b.label,b.doorX,b.doorY);
+ for(let b of curBuildings())if((b.town||b.interior||b.townExit)&&seen(b.doorX,b.doorY))add(guideName(b),b.doorX,b.doorY);
+ if(world==='out')for(let b of posts())if(seen(b.doorX,b.doorY))add(guideName(b),b.doorX,b.doorY);
  }
  for(let n of people)if(seen(n.x,n.y)&&n.px===undefined)add(n.name,n.x,n.y);
  for(let k of Object.keys(TOWNS))if(k!==world){let t=TOWNS[k];add('前往'+t.name,t.spawn.x,t.spawn.y,k)}
@@ -17351,7 +17359,7 @@ function mapTools(w,h,ox,oy,scale,seen,people){
  if(x<0||x>=w||y<0||y>=h||!seen(x,y)){document.getElementById('walkInfo').textContent='请点选已探索的区域。';return}
  let b=!room&&curBuildings().find(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h);
  let p=choices.find(c=>c.place===world&&c.x===x&&c.y===y);
- placePin(b?{x:b.doorX,y:b.doorY,place:world,name:b.label}:p||{x,y,name:'自定路标',place:world})
+ placePin(b?{x:b.doorX,y:b.doorY,place:world,name:guideName(b)}:p||{x,y,name:'自定路标',place:world})
  }
  let info=document.getElementById('walkInfo'),path=walkingPath();
  info.textContent=(pin?'已标记「'+pin.name+'」 · ':'')+(path.length?'本段剩 '+(path.length-1)+' 格。':'')+'白点是你，朱点是目标，青点是人物。点地图可设路标。';
@@ -17366,22 +17374,65 @@ function clearCorner(x,y){
  return !solidAt(x*16+8,b*16+10)||!solidAt(a*16+8,y*16+10)
 }
 
-function mainStop(){
- let t=currentTarget();if(!t)return null;
- if(t.reuse)t=teacherById(t.reuse);
- let b=t.inside&&buildingById(t.inside),town=t.town||Object.keys(TOWNS).find(k=>TOWNS[k].buildings.includes(b));
- let spot=(x,y,name)=>({x,y,name}),door=d=>spot(d.doorX,d.doorY,d.label);
- if(world===t.inside||world===t.town||world==='out'&&!town&&!b)return spot(t.x,t.y,t.name);
+/* 按名找人物的所在（践行小任务指引用）：查城镇室内、城镇户外、野外建筑室内、野外人物名单。
+   返回 {x,y,name,b,town,doorName}：b 为所在建筑（室内人物），town 为所在城镇 key（野外为 null）。 */
+function findNpcHome(name){
+ for(let k of Object.keys(TOWNS))for(let b of TOWNS[k].buildings){
+  if(!b.interior||!b.interior.npcs)continue;
+  let n=b.interior.npcs.find(n=>n.name===name);
+  if(n)return {x:n.x,y:n.y,name:name,b:b,town:k,doorName:guideName(b)};
+ }
+ for(let k of Object.keys(TOWNS))for(let n of TOWNS[k].npcs||[]){
+  if(n.name===name)return {x:n.x,y:n.y,name:name,b:null,town:k};
+ }
+ for(let b of BUILDINGS){
+  if(!b.interior||!b.interior.npcs)continue;
+  let n=b.interior.npcs.find(n=>n.name===name);
+  if(n)return {x:n.x,y:n.y,name:name,b:b,town:null,doorName:guideName(b)};
+ }
+ for(let list of [VILLAGERS,AMBIENT,STORY_NPCS,REALM_NPCS,POND_NPCS,VIGNETTES,EXTRA_NPCS]){
+  let n=(list||[]).find(n=>n.name===name);
+  if(n&&Number.isFinite(n.x)&&Number.isFinite(n.y))return {x:n.x,y:n.y,name:name,b:null,town:null};
+ }
+ return null;
+}
+/* 主线践行小任务的当前目标：只读既有任务数据——deliver 步取 to（送信对象），
+   talk 步取 targets 中第一位未谈者；其余步型（采集/施咒/净化/拾页/拾珠）无固定人物地点目标，
+   返回 null，回落到善知识本人。步骤完成（已送达/已谈齐）同样返回 null，自动切回老师。 */
+function vtGuideDest(){
+ let t=currentTarget();
+ if(!t||!t.vt||!t.asked||t.visited||!VT[t.id])return null;
+ let st=vtStep(t);if(!st)return null;
+ let name=null,v=vtState(t);
+ if(st.type==='deliver'&&!v.delivered)name=st.to;
+ else if(st.type==='talk'){let g=st.targets.find(g=>!v.talked[g.name]);if(g)name=g.name}
+ if(!name)return null;
+ return findNpcHome(name);
+}
+/* 通用引路：把「某人所在」解析成当前世界里的下一站（本处/出门/城门/本镇建筑门/最近出口）。 */
+function routeTo(dest){
+ let spot=(x,y,name)=>({x,y,name});
+ let door=d=>spot(d.doorX,d.doorY,d===dest.b&&dest.doorName?dest.doorName:d.label);
+ let home=dest.b?dest.b.id:(dest.town||'out');
+ if(world===home)return spot(dest.x,dest.y,dest.name);
  if(world!=='out'&&!isTownWorld()){
   let i=interiorOf(world);return i?spot(i.doorX,i.doorY,'出门'):null;
  }
- if(town===world)return door(b);
- let dest=town?buildingById('gate_'+town):b;
- if(world==='out')return dest?door(dest):null;
- let x=dest?dest.doorX:t.x,y=dest?dest.doorY:t.y;
+ if(dest.town&&world===dest.town)return dest.b?door(dest.b):spot(dest.x,dest.y,dest.name);
+ let gate=dest.town?buildingById('gate_'+dest.town):dest.b;
+ if(world==='out')return gate?door(gate):spot(dest.x,dest.y,dest.name);
+ let rx=gate?gate.doorX:dest.x,ry=gate?gate.doorY:dest.y;
  let exits=curBuildings().filter(c=>c.townExit);
- function dist(c){return c.exitTo?Math.hypot(x-c.exitTo[0],y-c.exitTo[1]):0}
+ function dist(c){return c.exitTo?Math.hypot(rx-c.exitTo[0],ry-c.exitTo[1]):0}
  return door(exits.sort((a,b)=>dist(a)-dist(b))[0]);
+}
+function mainStop(){
+ let t=currentTarget();if(!t)return null;
+ if(t.reuse)t=teacherById(t.reuse);
+ let vd=vtGuideDest();
+ if(vd)return routeTo(vd);
+ let b=t.inside&&buildingById(t.inside),town=t.town||Object.keys(TOWNS).find(k=>TOWNS[k].buildings.includes(b));
+ return routeTo({x:t.x,y:t.y,name:t.name,b:b||null,town:town||null});
 }
 var walkGuide=true,fieldKey='',trailField;
 function walkingPath(){
@@ -17467,6 +17518,13 @@ function journeyMap(){
  }
  if(target)dot(target.x,target.y,4.5,'#e44931');
  dot((player.x+8>>4),(player.y+12>>4),3.6,'white');
+ /* 四边方位标注：本地图约定上北、下南、左西、右东，标在画布四边中点 */
+ g.font='bold 12px sans-serif';
+ [['北',220,11],['南',220,301],['西',12,156],['东',428,156]].forEach(function(d){
+  let hw=g.measureText(d[0]).width/2+5;
+  g.fillStyle='#493420eb';g.fillRect(d[1]-hw,d[2]-8,hw*2,16);
+  g.fillStyle='#fff1c6';g.fillText(d[0],d[1],d[2]+.5);
+ });
   document.getElementById('walkToggle').textContent=walkGuide?'收起引路':'开启引路';
  document.getElementById('walkTitle').textContent=(tw?tw.name:inside?buildingById(world).label:'南行舆图')+'　·　'+(target?'往 '+target.name:'参访圆满');
  mapTools(w,h,ox,oy,scale,seen,people);
@@ -17596,7 +17654,7 @@ function houseArt(b){
  ctx.save();ctx.fillStyle='#442b1a40';ctx.beginPath();ctx.ellipse(x+w/2,y-2,w*.56,5,0,0,7);ctx.fill();
  ctx.imageSmoothingEnabled=true;ctx.drawImage(src,x-3,y-dh,dw,dh);
  if(isNight()&&!b.cave&&!b.town&&treasures.length){prop(treasures[14],x+9,y-14,15);prop(treasures[14],x+w-9,y-14,15)}
- let name=b.label.includes('民居')?'民居':b.label.split(' · ')[0],cx=x+w/2,cy=y-dh*.46;
+ let name=b.label.includes('民居')?(b.interior&&b.interior.name||'民居'):b.label.split(' · ')[0],cx=x+w/2,cy=y-dh*.46;
  if(name.length>6&&b.label.includes('民居'))name='民居';
  ctx.font='bold 8px serif';ctx.textAlign='center';ctx.textBaseline='middle';
  let size=Math.min(w+1,ctx.measureText(name).width+8);
