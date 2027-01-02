@@ -625,7 +625,7 @@
               对话・进门・出门・休整：E 或空格（手机 A 键）&nbsp;·&nbsp; 挥杖：J（手机 B 键）<br />
               咒语：K 施放已装备的咒（手机点「咒」键）；换装备在笔记本物品页，数字键 1–4 也可直放<br />
               笔记本：N 键或右上角按钮 &nbsp;·&nbsp; 服食草药：H 键<br />
-              体力开局两颗心、四点血：受击少一点（半颗心），靠草药、红心、寺庙休整与亲手做的斋饭回复。累计收集经书满 10、30、50 本，上限各加一颗心，封顶五颗心。苹果树可以爬上去用手杖敲果子；菜园、山林、水边、市集能采素食材料，在灶台与火塘处生火做饭。背包与任务都在笔记本里，手机点下方「背包」「任务」按钮直达。体力耗尽回福城重来，参访进度不丢。
+              体力开局两颗心、四点血：受击少一点（半颗心），靠草药、红心、寺庙休整与亲手做的斋饭回复。累计收集经书每满五本，上限加一颗心，封顶五颗心。苹果树可以爬上去用手杖敲果子；菜园、山林、水边、市集能采素食材料，在灶台与火塘处生火做饭。背包与任务都在笔记本里，手机点下方「背包」「任务」按钮直达。体力耗尽回福城重来，参访进度不丢。
             </div>
             <button class="go" id="startBtn" type="button">启程参访</button>
             <button class="go" id="continueBtn" type="button" style="display:none">继续行程</button>
@@ -10323,8 +10323,8 @@ extraTalk = function(n){
 /* ---------- player & state ---------- */
 var player = { x: 10*TILE, y: 8*TILE, dir:'up', frame:0, moving:false, hp:4, maxHp:4, invuln:0, swing:0, swingCd:0, flashRed:0,
   mana:10, maxMana:10, spellCds:{ wen:0, guan:0, xinjing:0, yaoshi:0 }, climb:null };
-/* 体力口径（新制）：开局两颗心＝四点血，一点＝半颗心。累计收集经书（经页）满 10、30、50 本，
-   上限依次 +1 颗心（+2 点），封顶五颗心＝十点。扣了就是扣了，无自动回复、无切场景回复 */
+/* 体力口径（现行）：开局两颗心＝四点血，一点＝半颗心。累计收集经书（经页）每积满五本，
+   上限 +1 颗心（+2 点）：5 本三颗心、10 本四颗心、15 本五颗心封顶＝十点。扣了就是扣了，无自动回复、无切场景回复 */
 var healPool = 0, healTimer = 0;
 var stage = 0;
 var herbsGot = 0, beadGot = false;
@@ -10354,7 +10354,8 @@ function grantStaff(i, silent){
 /* ---------- 经书与体力上限：累计收集计，永不扣减 ---------- */
 var pagesTotal = 0;
 function maxHpForPages(n){
-  return 4 + (n >= 10 ? 2 : 0) + (n >= 30 ? 2 : 0) + (n >= 50 ? 2 : 0);
+  /* 现行口径（用户定，2027-01-02）：经页每积满五张，上限增一颗心（+2 点），封顶五颗心 */
+  return Math.min(10, 4 + 2 * Math.floor(n / 5));
 }
 function checkPageThresholds(){
   var nm = maxHpForPages(pagesTotal);
@@ -10364,8 +10365,8 @@ function checkPageThresholds(){
     addFloater(player.x + 8, player.y - 10, '上限提升', '#ffd75e');
     spawnBurst(player.x + 8, player.y + 6, '#ffd75e', 16);
     sfx.dharma();
-    toast('累计收集经书 ' + pagesTotal + ' 本，心量渐广，体力上限提升至 ' + (nm / 2) + ' 颗心', 3800);
-    diary('累计收集经书 ' + pagesTotal + ' 本，体力上限提升至 ' + (nm / 2) + ' 颗心（' + nm + ' 点）。经书之数按累计计，用掉、送出都不扣减。');
+    toast('经页积满五张，心量渐广，体力上限提升至 ' + (nm / 2) + ' 颗心（累计经书 ' + pagesTotal + ' 本）', 3800);
+    diary('经页积满五张，体力上限增一颗心，至 ' + (nm / 2) + ' 颗心（' + nm + ' 点）。累计收集经书 ' + pagesTotal + ' 本；经书之数按累计计，用掉、送出都不扣减。');
   }
 }
 /* ---------- 明目效力（山药苹果羹）：时限内夜里光晕大开 ---------- */
@@ -17165,6 +17166,113 @@ for(let l of LANDMARKS){
   n+=clearGrid(tw.tiles,tw.w,tw.h,tf);
  });
  window.__rocksCleared=n;
+})();
+/* 通则扩展（用户定，2027-01-02）：南山隐者的路途也要疏通，各种 NPC 的道路都要疏通。
+   每位 NPC 站位周边一圈不得有岩石堵住接近格；被岩石围困的 NPC 逐层剥开岩层接回主路网；
+   远离路线的山体景观岩石不动。城镇内 NPC 同例。 */
+(function(){
+ var n=0;
+ function clearRock(g,x,y,W,H){
+  if(x>=0&&y>=0&&x<W&&y<H&&(g[y][x]==='M'||g[y][x]==='H')){ g[y][x]='P'; n++; return true; }
+  return false;
+ }
+ function apron(g,cx,cy,W,H){
+  for(var dy=-1;dy<=1;dy++)for(var dx=-1;dx<=1;dx++){ if(dx||dy) clearRock(g,cx+dx,cy+dy,W,H); }
+ }
+ /* —— 世界图 NPC 站位收集（静态名单 + 固定动态点，与 allNPCs 的世界图口径一致） —— */
+ var pts=[];
+ function push(x,y){ if(typeof x==='number'&&typeof y==='number') pts.push([x,y]); }
+ TEACHERS.forEach(function(t){ if(!t.inside&&!t.town&&!t.reuse) push(t.x,t.y); });
+ VILLAGERS.forEach(function(v){ push(v.x,v.y); });
+ AMBIENT.forEach(function(a){ push(a.x,a.y); });
+ STORY_NPCS.forEach(function(a){ push(a.x,a.y); });
+ REALM_NPCS.forEach(function(a){ push(a.x,a.y); });
+ POND_NPCS.forEach(function(a){ push(a.x,a.y); });
+ EXTRA_NPCS.forEach(function(a){ push(a.x,a.y); });
+ VIGNETTES.forEach(function(v){ push(v.x,v.y); });
+ if(typeof WILD_ANIMALS!=='undefined') WILD_ANIMALS.forEach(function(a){ push(a.x,a.y); });
+ [[68,93],[124,145],[42,29],[127,146],[128,98],[173,60],[100,71],[39,64],[44,70],[57,74],
+  [90,77],[88,75],[87,79],[111,45],[106,75],[104,72],[108,72],[65,107],[48,65],[33,80],
+  [6,55],[4,54],[8,54],[6,58],[174,54]].forEach(function(p){ push(p[0],p[1]); });
+ if(typeof BANDIT_SITE!=='undefined'){
+  push(BANDIT_SITE.x,BANDIT_SITE.y); push(BANDIT_SITE.x-1,BANDIT_SITE.y+1);
+  push(BANDIT_SITE.x+1,BANDIT_SITE.y+1); push(BANDIT_SITE.x,BANDIT_SITE.y+2);
+ }
+ /* 1) 每位 NPC 周边 3×3 清岩：接近格不得被岩石堵住（河上天女两侧的崖石同例清除） */
+ pts.forEach(function(p){ apron(map,p[0],p[1],MAP_W,MAP_H); });
+ /* 2) 南山隐者专项：自北侧大路（y=108）南下至隐者面前的通道与东侧接回路，清岩成路 */
+ var hz=VIGNETTES.filter(function(v){ return v.id==='yinzi'; })[0];
+ if(hz){
+  for(var y=109;y<=112;y++)for(var x=23;x<=24;x++) clearRock(map,x,y,MAP_W,MAP_H);
+  for(var x2=25;x2<=28;x2++) clearRock(map,x2,112,MAP_W,MAP_H);
+ }
+ /* 3) 围困剥离：BFS（地块口径同 solidAt 的世界图部分，不计 NPC 占位）自福城各门落点出发，
+       仍无可达相邻可站格的 NPC，在其周边逐层剥离贴着可走地面的岩石，直到接通或层数用尽 */
+ function tileSolidOn(g,x,y){
+  if(x<0||y<0||x>=MAP_W||y>=MAP_H) return true;
+  if(SOLID[g[y][x]]) return true;
+  for(var i=0;i<TOWERS.length;i++) if(TOWERS[i].x===x&&TOWERS[i].y===y) return true;
+  for(var j=0;j<LANDMARKS.length;j++){
+   var lm=LANDMARKS[j];
+   if(lm.solidTiles){ for(var s=0;s<lm.solidTiles.length;s++) if(lm.solidTiles[s][0]===x&&lm.solidTiles[s][1]===y) return true; }
+   else if(x>=lm.x&&x<lm.x+lm.w&&y>=lm.y&&y<lm.y+lm.h) return true;
+  }
+  for(var b=0;b<BUILDINGS.length;b++){
+   var bb=BUILDINGS[b];
+   if(y===bb.doorY&&doorTilesOf(bb).indexOf(x)>=0) continue;
+   if(x>=bb.x&&x<bb.x+bb.w&&y>=bb.y+1&&y<bb.y+bb.h) return true;
+  }
+  return false;
+ }
+ var occ={};
+ pts.forEach(function(p){ occ[p[0]+','+p[1]]=1; });
+ function bfsReach(){
+  var seen={},q=[];
+  TOWNS.fucheng.buildings.forEach(function(b){
+   if(b.townExit&&b.exitTo){ var x=b.exitTo[0],y=b.exitTo[1],k=x+','+y;
+    if(!tileSolidOn(map,x,y)&&!seen[k]){ seen[k]=1; q.push([x,y]); } }
+  });
+  while(q.length){
+   var c=q.shift(),x=c[0],y=c[1];
+   [[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){
+    var nx=x+d[0],ny=y+d[1],k=nx+','+ny;
+    if(seen[k]||occ[k]||tileSolidOn(map,nx,ny)) return;
+    seen[k]=1; q.push([nx,ny]);
+   });
+  }
+  return seen;
+ }
+ function hasConn(px,py,reach){
+  return [[1,0],[-1,0],[0,1],[0,-1]].some(function(d){
+   var nx=px+d[0],ny=py+d[1];
+   return !!reach[nx+','+ny]&&!occ[nx+','+ny];
+  });
+ }
+ var reach=bfsReach();
+ pts.forEach(function(p){
+  if(hasConn(p[0],p[1],reach)) return;
+  for(var r=5;r<=13;r++){
+   var x0=Math.max(0,p[0]-r),x1=Math.min(MAP_W-1,p[0]+r),y0=Math.max(0,p[1]-r),y1=Math.min(MAP_H-1,p[1]+r);
+   var src=map.map(function(row){ return row.slice(); }),changed=false;
+   for(var y=y0;y<=y1;y++)for(var x=x0;x<=x1;x++){
+    if(!(src[y][x]==='M'||src[y][x]==='H')) continue;
+    var open=[[1,0],[-1,0],[0,1],[0,-1]].some(function(d){
+     var nx=x+d[0],ny=y+d[1];
+     return nx>=0&&ny>=0&&nx<MAP_W&&ny<MAP_H&&!tileSolidOn(src,nx,ny);
+    });
+    if(open){ map[y][x]='P'; n++; changed=true; }
+   }
+   reach=bfsReach();
+   if(hasConn(p[0],p[1],reach)||!changed) break;
+  }
+ });
+ /* 4) 城镇：各镇 NPC 周边清岩同例 */
+ Object.keys(TOWNS).forEach(function(k){
+  var tw=TOWNS[k];
+  tw.npcs.forEach(function(nn){ apron(tw.tiles,nn.x,nn.y,tw.w,tw.h); });
+  TEACHERS.forEach(function(t){ if(t.town===k&&!t.reuse) apron(tw.tiles,t.x,t.y,tw.w,tw.h); });
+ });
+ window.__npcRocksCleared=n;
 })();
 var pin=null, mapHit=null,choices=[],arrivals=[];
 function inRoom(){return world!=='out'&&!isTownWorld()?interiorOf(world):null}
